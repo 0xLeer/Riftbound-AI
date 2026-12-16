@@ -25,7 +25,7 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | Kreuzvalidierung als Skript (`crossval.py`) | erledigt | #2 |
 | Bot: reaktive Decks halten Ressourcen offen (Befund: hilft nicht, Sim hängt an Einheiten-Might) | erledigt | #3 |
 | Bot: Mehrfachangriffe durch Bereitmachen (Befund: hilft nicht, zu selten) | erledigt | #4 |
-| Mechanik: Sand-Soldaten / WEAPONMASTER (Azir) | offen | #5 |
+| Mechanik: Sand-Soldaten / WEAPONMASTER (Azir): Azir-Fehler −27 → −12 Pkt. | erledigt | #5 |
 | Mechanik: Ausrüstung wird zur Einheit (Orianna) | offen | #6 |
 | Mechanik: Tausch- und Kopiereffekte | offen | #7 |
 | Mechanik: XP/Level, Flow, Show Off, Predict, Equip-Kosten | offen | #8 |
@@ -75,6 +75,5 @@ Stands mit Rangkorrelation **≥ 0,6** voraus; ein Update dauert **≤ 30 Min.**
 
 ## Nächster Schritt
 
-**#5 Mechanik: Sand-Soldaten / WEAPONMASTER (Azir).** Azir wird um 27 Pkt. unterschätzt, und die
-Fehleranalyse (`scripts/sim_bias.py`) zeigt, dass Ausrüstung in der Simulation zu wenig bewirkt.
-Fertig, wenn Matchup-r auf Seed 1 und 2 um mehr als 0,05 steigt oder der Befund dokumentiert ist.
+**#7 Mechanik: Tausch- und Kopiereffekte** (Switcheroo, Tideturner, Mirror Image). Umgesetzt und
+gemessen; Übernahme nach dem Zusatzkriterium im Skill `sim-verbessern`.

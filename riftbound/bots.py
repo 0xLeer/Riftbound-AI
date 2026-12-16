@@ -97,6 +97,12 @@ class GreedyBot:
             or (is_unit_card(a.card) and n_units < 2)                       # ohne Einheiten nichts zu verteidigen
             or (is_spell(a.card) and {k for k, _ in script_for(a.card).on("resolve")} & REMOVAL))]
 
+        # 0) Azir: nach einer gespielten Ausrüstung sofort einen Sand-Soldaten erzeugen (WEAPONMASTER holt sie)
+        if game.legends[p].is_("azir") and me.gear_played:
+            legend = [a for a in actions if isinstance(a, UseLegend)]
+            if legend:
+                return legend[0]
+
         # 1) Entfernung gegen Einheiten an Schlachtfeldern (macht Felder frei / schützt eigene)
         removal = [a for a in plays if is_spell(a.card) and
                    {k for k, _ in script_for(a.card).on("resolve")} & REMOVAL]
@@ -107,7 +113,7 @@ class GreedyBot:
 
         # 2) Einheiten (teuerste zuerst, Champion bevorzugt) und Ausrüstung
         units = [a for a in plays if is_unit_card(a.card)]
-        gear = [a for a in plays if is_gear(a.card) and game.all_units(p)]
+        gear = [a for a in plays if is_gear(a.card) and (game.all_units(p) or game.legends[p].is_("azir"))]
         if units or gear:
             def value(a: PlayCard):
                 c = a.card

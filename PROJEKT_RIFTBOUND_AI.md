@@ -161,6 +161,18 @@ einen gewinnbaren Kampf führen kann. Ergebnis Seed 1 / 2: Matchup-r +0,20 / +0,
 MAE 23,1 / 23,8 (vorher 23,3 / 23,9), Spearman +0,31 / +0,33 (vorher +0,32 / +0,32). Im Rauschen,
 nicht übernommen. Solche Karten sind in den Turnierlisten selten (Irelia: 1× Ride the Wind).
 
+**#5 Azir: Sand-Soldaten mit WEAPONMASTER (16.12.2026).** Sand-Soldaten (Legende, Guards!, Arise!)
+holen sich beim Erscheinen eine Ausrüstung (lose zuerst, sonst von einer Einheit mit mehreren);
+Arise! erzeugt einen Soldaten je Ausrüstung und macht zwei bereit; der Bot spielt bei Azir
+Ausrüstung auch ohne Einheit und nutzt danach sofort die Legende. Seed 1 / 2: Matchup-r +0,21 / +0,16
+(vorher +0,20 / +0,15), MAE 22,6 / 23,3 (vorher 23,3 / 23,9), Feld-r +0,27 / +0,22 (vorher +0,25 / +0,21),
+Spearman +0,34 / +0,34 (vorher +0,32 / +0,32). Azir gegen das Feld: Simulation 24 % → 39–40 %, echt 51 %.
+Alle Werte auf beiden Seeds besser, die Matchup-r aber unter der 0,05-Schwelle.
+Nach Parser-Runde 1 (PR #25) neu gemessen: Ausgangswert r +0,20 / +0,16, MAE 22,8 / 23,7,
+Feld-r +0,29 / +0,25, Spearman +0,33 / +0,32 → mit Azir r +0,22 / +0,17, MAE 22,1 / 22,8,
+Feld-r +0,30 / +0,26, Spearman +0,36 / +0,34; Azir 22–23 % → 37–39 % (echt 51 %). Übernommen nach
+dem Zusatzkriterium für Legenden-Mechaniken.
+
 **Bekannte systematische Fehler:** Simulierte Matchups streuen ~3× so stark wie echte.
 Aggro-Decks mit vielen Einheiten werden überschätzt (Rengar, Fiora, Kai'Sa, Mordekaiser).
 Reaktive Decks und Decks mit Spezialmechaniken werden unterschätzt (Irelia, Azir, Lillia, Ornn).

@@ -39,13 +39,14 @@ MAX_TURNS = 80
 MAX_SHOWDOWN_STEPS = 8
 
 _uid = itertools.count()
+SAND_SOLDIER = "Sand Soldier"
 _token_cache: dict = {}
 
 
-def token_card(might: int, temporary: bool) -> Card:
-    key = (might, temporary)
+def token_card(might: int, temporary: bool, name: str | None = None) -> Card:
+    key = (might, temporary, name)
     if key not in _token_cache:
-        _token_cache[key] = Card(id=f"token-{might}{'t' if temporary else ''}", name=f"Token {might}",
+        _token_cache[key] = Card(id=f"token-{might}{'t' if temporary else ''}", name=name or f"Token {might}",
                                  set_id="token", card_type="Token Unit", domains=(), energy=0, power=0,
                                  might=might, text="TEMPORARY" if temporary else "", rarity=None)
     return _token_cache[key]
@@ -1100,10 +1101,43 @@ class Game:
         loc = -1
         if prm.get("here"):
             loc = bf if bf is not None else (self.location(me) if me is not None else -1)
-        for _ in range(prm["count"]):
-            t = Unit(token_card(prm["might"], prm.get("temporary", False)), p, exhausted=not prm.get("ready"),
-                     token=True, temporary=prm.get("temporary", False))
+        count = prm["count"]
+        if prm.get("per") == "equipment":
+            count = len([g for g in self.all_gear(p) if is_gear(g.card)])
+        name = SAND_SOLDIER if prm.get("sand") else None
+        made = []
+        for _ in range(count):
+            t = Unit(token_card(prm["might"], prm.get("temporary", False), name), p,
+                     exhausted=not prm.get("ready"), token=True, temporary=prm.get("temporary", False))
             self._place(t, loc)
+            made.append(t)
+            if name and self.legends[p].is_("azir"):
+                self._weaponmaster(t)
+        self._last_tokens = made
+
+    def _fx_ready_tokens(self, p, prm, bf, me):
+        """Arise!: "Then ready two of them." """
+        for t in getattr(self, "_last_tokens", [])[:prm["n"]]:
+            t.exhausted = False
+
+    def _weaponmaster(self, u: Unit) -> None:
+        """WEAPONMASTER: beim Ausspielen eine eigene Ausrüstung an diese Einheit anlegen
+        (Equip-Kosten um R reduziert, hier also kostenlos), auch wenn sie schon angelegt ist.
+        Bevorzugt nicht angelegte Ausrüstung, sonst die stärkste von einer Einheit mit mehreren."""
+        ps = self.players[u.owner]
+        loose = [g for g in ps.gear if g.script.static.get("equip")]
+        if loose:
+            g = max(loose, key=lambda g: g.might)
+            ps.gear.remove(g)
+        else:
+            donors = [v for v in self.all_units(u.owner) if v is not u and len(v.gear) >= 2]
+            if not donors:
+                return
+            v = max(donors, key=lambda v: len(v.gear))
+            g = max(v.gear, key=lambda g: g.might)
+            v.gear.remove(g)
+        u.gear.append(g)
+        self.choose_friendly(u)
 
     # ---------- Effekte aus dem erweiterten Parser (Stufe 2, #11) ----------
 

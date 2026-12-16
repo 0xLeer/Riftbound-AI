@@ -39,6 +39,12 @@ für vorher und nachher, damit Zufall nicht als Fortschritt zählt.
   auf beiden Seeds. Ein Anstieg unter ~0,05 bei der Matchup-r liegt im Seed-Rauschen
   und zählt nicht. Sonst die Änderung verwerfen (`git checkout riftbound/`) und das
   Ergebnis trotzdem dokumentieren: Auch "hilft nicht" ist ein Befund.
+- **Zusatzkriterium für Mechaniken einzelner Legenden** (Kemal, 16.12.2026): Eine Legende ist
+  nur 1/24 des Felds und kann die Matchup-r allein kaum um 0,05 heben. Eine solche Änderung wird
+  übernommen, wenn (a) der Fehler dieser Legende gegen das Feld (Simulation − echt, aus
+  `results/matchup_validation.md`) auf beiden Seeds klar kleiner wird (mehr als ~3 Pkt.) und
+  (b) keine Gesamtzahl (Matchup-r, MAE, Feld-r, Spearman, Kreuzvalidierung) auf einem Seed
+  schlechter wird.
 - Gemischtes Ergebnis: dem Nutzer offen vorlegen, nicht schönreden.
 
 ## 5. Dokumentieren

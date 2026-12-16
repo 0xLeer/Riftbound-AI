@@ -205,8 +205,17 @@ def _p(m): return ("ready", {"all": "your units" in m[0].lower()})
 
 @pat(r"(?:play|create) (a|an|one|two|three|four) (ready )?(\d+) might [\w' ]*?unit tokens?(?: with temporary)?(?: to your base| here| there)?")
 def _p(m):
-    return ("tokens", {"count": _n(m[1]), "might": int(m[3]), "ready": bool(m[2]),
-                       "temporary": "temporary" in m[0].lower(), "here": m[0].lower().endswith(("here", "there"))})
+    prm = {"count": _n(m[1]), "might": int(m[3]), "ready": bool(m[2]),
+           "temporary": "temporary" in m[0].lower(), "here": m[0].lower().endswith(("here", "there"))}
+    full = m.string.lower()
+    if "sand soldier" in m[0].lower():
+        prm["sand"] = True                       # Azir: Sand Soldiers haben WEAPONMASTER
+    if "for each equipment you control" in full:
+        prm["per"] = "equipment"                 # Arise!
+    return ("tokens", prm)
+
+@pat(r"then ready (two|three) of them")
+def _p(m): return ("ready_tokens", {"n": _n(m[1])})
 
 @pat(r"(?:play|create) (two|three|four|a) (ready )?(\d+) might")
 def _p(m): return ("tokens", {"count": _n(m[1]), "might": int(m[3]), "ready": bool(m[2])})
