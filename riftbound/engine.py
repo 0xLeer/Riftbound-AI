@@ -408,7 +408,7 @@ class Game:
         for v in self.all_units(u.owner):      # Stammes-Effekte: "Your Mechs have ..." (inkl. der Quelle selbst)
             st = v.script.static
             for tag, kws in st.get("tribe_kw", ()):
-                if tag in u.card.tags:
+                if tag in u.card.tags or (tag == "__token__" and u.token):
                     aura = {**aura, **kws}
             for tag, n in st.get("tribe_might", ()):
                 if tag in u.card.tags or (tag == "__token__" and u.token):
@@ -424,6 +424,13 @@ class Game:
                 m += v.script.static["aura"]
         for cond, n in u.script.static.get("cond_might", ()):
             m += n * self._cond_might(u, cond)
+        if loc >= 0 and u.buff > 0:
+            m += sum(v.script.static.get("buffed_aura", 0) for v in self.battlefields[loc].units
+                     if v is not u and v.owner == u.owner)
+        for src in [*self.all_units(u.owner), *self.players[u.owner].gear]:
+            tm = src.script.static.get("team_might")
+            if tm:   # Ephemeral Ward / Rage Amplifier
+                m += tm[1] if getattr(src, "empowered", False) else tm[0]
         u.mighty = m >= 5
         return max(0, m)
 
@@ -456,6 +463,18 @@ class Game:
         if cond == "crowd2":     # Steadfast Outrider: 2+ andere eigene Einheiten/Ausrüstung am Schlachtfeld
             gear_here = sum(g.loc == loc for g in self.players[u.owner].gear) if loc >= 0 else 0
             return int(loc >= 0 and sum(v is not u and v.owner == u.owner for v in here) + gear_here >= 2)
+        if cond == "per_buffed_here":
+            return sum(v.buff > 0 for v in here if v.owner == u.owner) if loc >= 0 else 0
+        if cond == "attacking_with_other":
+            return int(self._cond_might(u, "attacking") and any(v is not u and v.owner == u.owner for v in here))
+        if cond.startswith("runes"):
+            return int(len(self.players[u.owner].runes) >= int(cond[5:]))
+        if cond == "per_temp_here":
+            return sum(v.temporary for v in here if v.owner == u.owner) if loc >= 0 else 0
+        if cond == "per_name_here":
+            return sum(v is not u and v.owner == u.owner and v.card.name == u.card.name for v in here) if loc >= 0 else 0
+        if cond == "deploy_gear_here":
+            return int(loc >= 0 and any(g.loc == loc for g in self.players[u.owner].gear))
         if cond == "attacking":
             return int(loc >= 0 and self.active == u.owner and bool(self.battlefields[loc].units_of(1 - u.owner)))
         return 0
@@ -562,6 +581,8 @@ class Game:
     # ---------- Punkte ----------
 
     def _gain_points(self, p: int, n: int) -> None:
+        if any(v.script.static.get("no_opp_score") and self.location(v) >= 0 for v in self.all_units(1 - p)):
+            return                                   # Tianna Crownguard
         self.players[p].points += n
         if self.players[p].points >= WIN_POINTS and self.winner is None:
             self.winner = p
@@ -670,6 +691,8 @@ class Game:
                 e -= n * len(self.players[p].trash)
             elif cond == "per_name_trash":
                 e -= n * sum(c.name == card.name for c in self.players[p].trash)
+            elif cond.startswith("ctrl_tag:") and any(cond[9:] in v.card.tags for v in self.all_units(p)):
+                e -= n
             elif cond == "per_mighty":
                 e -= n * sum(self.might(u) >= 5 for u in self.all_units(p))
             elif cond == "highest_might":
@@ -835,6 +858,12 @@ class Game:
                 return True
             if kind == "buff" and self.all_units(p):
                 return True
+            if kind == "burn":
+                return True
+            if kind == "wheel" and len(self.players[p].hand) <= 2:
+                return True
+            if kind == "kill_all_gear" and len(self.all_gear(1 - p)) > len(self.all_gear(p)):
+                return True
         return False
 
     def _spell_has_use(self, p: int, card: Card, combat_bf: int | None) -> bool:
@@ -872,6 +901,12 @@ class Game:
             if kind == "mirror" and any(self.all_units(q) for q in (0, 1)):
                 return True
             if kind == "buff" and self.all_units(p):
+                return True
+            if kind == "burn":
+                return True
+            if kind == "wheel" and len(self.players[p].hand) <= 2:
+                return True
+            if kind == "kill_all_gear" and len(self.all_gear(1 - p)) > len(self.all_gear(p)):
                 return True
         return False
 
@@ -986,6 +1021,8 @@ class Game:
             if any(v.has("vex_stun") and self.location(v) >= 0 for v in self.all_units(1 - p)):
                 u.stunned = u.cant_move = True
             self._trigger(u, "play", loc=dest)
+            for g in [g for g in self.players[p].gear if g.script.static.get("kill_on_unit_play")]:
+                self._remove_gear(p, g)            # Ephemeral Ward
             self.legends[p].on_card_played(card, u, a.from_champion_zone)
             if dest >= 0 and combat_bf is None:
                 bf = self.battlefields[dest]
@@ -1386,8 +1423,9 @@ class Game:
         name = SAND_SOLDIER if prm.get("sand") else None
         made = []
         for _ in range(count):
+            ready = prm.get("ready") or any(v.script.static.get("tokens_ready") for v in self.all_units(p))
             t = Unit(token_card(prm["might"], prm.get("temporary", False), name, prm.get("tag")), p,
-                     exhausted=not prm.get("ready"), token=True, temporary=prm.get("temporary", False))
+                     exhausted=not ready, token=True, temporary=prm.get("temporary", False))
             self._place(t, loc)
             made.append(t)
             if name and self.legends[p].is_("azir"):
@@ -1511,10 +1549,24 @@ class Game:
 
     def _fx_double_might(self, p, prm, bf, me):
         """Last Stand: Might einer eigenen Einheit bis Zugende verdoppeln."""
-        u = self._best_friendly(p, bf)
+        u = me if prm.get("self") else self._best_friendly(p, bf)
         if u:
             self.choose_friendly(u)
             u.temp += self.might(u)
+            if prm.get("temporary"):
+                u.temporary = True               # Last Stand: stirbt zu Beginn des nächsten eigenen Zugs
+
+    def _fx_reveal_draw(self, p, prm, bf, me):
+        """Apprentice Smith, Raving Witness: oberste Karte aufdecken; passt sie, ziehen, sonst recyceln."""
+        lib = self.players[p].library
+        if not lib:
+            return
+        c = lib[-1]
+        f = prm["filter"]
+        ok = is_gear(c) if f == "gear" else is_spell(c) if f == "spell" else is_unit_card(c) if f == "unit" else \
+            (is_unit_card(c) and (c.might or 0) >= 5)
+        lib.pop()
+        (self.players[p].hand.append(c) if ok else lib.insert(0, c))
 
     def _fx_kill_damaged(self, p, prm, bf, me):
         """Warwick: alle beschädigten gegnerischen Einheiten hier töten."""
@@ -1661,14 +1713,34 @@ class Game:
             if gs:
                 self._remove_gear(q, min(gs, key=lambda g: g.card.energy + g.card.power))
 
+    def _fx_kill_all_gear(self, p, prm, bf, me):
+        for q in (p, 1 - p):
+            for g in list(self.all_gear(q)):
+                self._remove_gear(q, g)
+
+    def _fx_wheel(self, p, prm, bf, me):
+        """Invert Timeline: beide werfen die Hand ab und ziehen 4."""
+        for q in (p, 1 - p):
+            ps = self.players[q]
+            ps.trash.extend(ps.hand)
+            ps.hand = []
+            self._draw(q, 4)
+
+    def _fx_recall_self(self, p, prm, bf, me):
+        if me is not None and self.location(me) >= 0:
+            self._remove_from_board(me)
+            self.players[me.owner].base.append(me)
+
     def _fx_bounce_all(self, p, prm, bf, me):
         for q in (p, 1 - p):
             for u in list(self.all_units(q)):
+                if self.might(u) > prm.get("max_might", 99):
+                    continue
                 self._remove_from_board(u)
                 if not u.token:
                     self.players[q].hand.append(u.card)
                 self.players[q].hand.extend(g.card for g in u.gear)
-            for g in list(self.players[q].gear):
+            for g in list(self.players[q].gear) if not prm.get("units_only") else ():
                 self._remove_gear(q, g, to="hand")
 
     def _fx_heal_here(self, p, prm, bf, me):
@@ -1801,6 +1873,8 @@ class Game:
             ps.trash.append(u.card)
         ps.trash.extend(g.card for g in u.gear if g.card is not gold_card())
         self._trigger(u, "death", loc=loc)
+        if u.script.on("death") and any(v.script.static.get("deathknell_twice") for v in self.all_units(u.owner)):
+            self._trigger(u, "death", loc=loc)       # Karthus: Deathknell ein zweites Mal
 
     def _lethal(self, u: Unit) -> bool:
         """Tödlicher Schaden: verhinderter Schaden zählt nicht, Imperial Decree tötet bei jedem Schaden."""

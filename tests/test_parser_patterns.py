@@ -629,3 +629,64 @@ def test_runde8_auren_und_kosten(decks):
     g.players[0].trash = list(g.players[0].trash) + [trash] * 3
     n = len(g.players[0].trash)
     assert g.cost(0, trash)[0] == max(0, 7 - n)
+
+
+# ---------- Runde 9 ----------
+
+@pytest.mark.parametrize("text,kind", [
+    ("When I move, reveal the top card of your Main Deck. If it's a gear, draw it. Otherwise, recycle it.", "reveal_draw"),
+    ("Double a friendly unit's Might this turn. Give it TEMPORARY.", "double_might"),
+    ("Kill all gear.", "kill_all_gear"),
+    ("When you play me, return all units with 2 Might or less to their owners' hands.", "bounce_all"),
+    ("Each player discards their hand, then draws 4.", "wheel"),
+    ("Move a unit from a battlefield to its base.", "displace"),
+    ("When you play me, play four Gold gear tokens exhausted.", "gold"),
+])
+def test_runde9_effekte(text, kind):
+    sc = script_for(card(text))
+    alle = [k for ev in sc.triggers for k, _ in sc.on(ev)]
+    assert kind in alle and sc.coverage == 1.0, sc.unparsed
+
+
+def test_runde9_statiken(decks):
+    texte = ["Your units have +2 Might.", "Your token units have TANK.", "Your tokens enter ready.",
+             "While I'm at a battlefield, opponents can't score points.",
+             "Your DEATHKNELL effects trigger an additional time.",
+             "I get +1 Might for each buffed friendly unit at my battlefield.",
+             "Other buffed friendly units at my battlefield have +2 Might.",
+             "I have +2 Might while I'm attacking with another unit.",
+             "While you have 8+ runes, I have +4 Might.",
+             "I cost 2 less to play from anywhere other than your hand."]
+    for t in texte:
+        sc = script_for(card(t, "Unit", name="T-" + t[:12], might=2))
+        assert sc.coverage == 1.0, (t, sc.unparsed)
+    g = Game(decks[0], decks[1], seed=1)
+    ward = Unit(card("Your units have +2 Might.", "Unit", name="Ward-T", might=1), 0)
+    tianna = Unit(card("While I'm at a battlefield, opponents can't score points.", "Unit", name="Tianna-T", might=3), 1)
+    g.players[0].base.append(ward)
+    assert g.might(ward) == 3
+    g.battlefields[0].units.append(tianna)
+    vorher = g.players[0].points
+    g._gain_points(0, 1)
+    assert g.players[0].points == vorher
+    yi = Unit(card("While you have 8+ runes, I have +4 Might.", "Unit", name="Yi-T", might=3), 1)
+    assert g.might(yi) == 3
+
+
+def test_keyword_zeilen_mit_komma_und_kleinschreibung():
+    from riftbound.cards import parse_keywords
+    assert parse_keywords("ASSAULT 2\n, SHIELD 2 (+2 Might while I'm an attacker or defender.)")["SHIELD"] == 2
+    assert parse_keywords("Ganking (I can move from battlefield to battlefield.)")["GANKING"] == 1
+
+
+def test_runde9_engine_effekte(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    g._fx_wheel(0, {}, None, None)
+    assert len(g.players[0].hand) == 4 and len(g.players[1].hand) == 4
+    lib = g.players[0].library
+    oben = lib[-1]
+    g._fx_reveal_draw(0, {"filter": "unit"}, None, None)
+    assert (oben in g.players[0].hand) == (oben.card_type.endswith("Unit")) or lib[0] is oben
+    g.players[1].gear.append(GearInst(card("", "Gear", name="Zahnrad-T")))
+    g._fx_kill_all_gear(0, {}, None, None)
+    assert not g.all_gear(1)
