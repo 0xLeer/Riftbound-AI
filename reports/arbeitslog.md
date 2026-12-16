@@ -17,6 +17,23 @@ Vorlage:
 
 ---
 
+## 2026-12-17 · #43 / PR #46 · Parser-Runden 8+9
+
+- **Ziel:** Mehr Kartentexte verstehen (Abdeckung je Karte, #43), ohne Sim-Werte zu verschlechtern.
+- **Versucht:** Runde 8/8b (Burn, Einheiten bereit, Might verdoppeln, Keyword-Auren, Kostensenkungen,
+  Might nach Punkten/Ablage) und Runde 9 (Aufdecken+Ziehen, Team-Auren, Tianna, Karthus, Token-Auren,
+  Keyword-Zeilen). Review-Fixes: Ephemeral Ward stirbt auch als Einheit, `enter_ready_turn` wird am
+  Zugende zurückgesetzt, neuer Test `test_review_runde8_9`. CI-Ratsche MIN_COVERAGE 0.914.
+- **Nicht funktioniert:** Ursprünglich enthielt PR 46 die Runden 8 bis 17 in einem Stück. Nach der
+  neuen Regel (höchstens 2 Parser-Runden je PR) zurückgeschnitten; Runden 10 bis 17 liegen auf
+  `backup/runden-8-17` und kommen paarweise. Der code-reviewer fand in den späteren Runden echte
+  Regelfehler (Fiora ohne Eins-gegen-eins-Bedingung, Bullet Time erschöpft Runen statt Power zu zahlen,
+  Stormbringer ohne Bewegungs-Auslöser, EMPOWERED-Effekte immer aktiv, Possession ändert den Besitzer);
+  sie werden in den Folge-PRs behoben.
+- **Messwerte:** siehe PR-Text (Lookahead, 40 Partien, Seed 1+2, Basis main cf79be0/ae8f160).
+  Abdeckung Turnierlisten 90,9 → 91,5 %, je Karte 63,5 → 68,0 %. Tests 169 → 185.
+- **Offene Fragen:** keine.
+
 ## 2026-12-17 · PR #47 · Arbeitslog als feste Regel
 
 - **Ziel:** Jede abgeschlossene Aufgabe nachvollziehbar festhalten, auch Fehlschläge.
