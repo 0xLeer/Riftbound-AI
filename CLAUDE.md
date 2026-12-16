@@ -31,6 +31,11 @@ Ausführlicher Projektstand: `PROJEKT_RIFTBOUND_AI.md`. Vor Code-Änderungen ode
   Was dort landet, soll Kemal vorher selbst gesehen und freigegeben haben, damit keine
   ungeprüfte Engine-Änderung oder Datenänderung die Empfehlungen verfälscht.
   Der Hook `.claude/hooks/merge_sperre.py` blockiert solche Befehle (Test: `tests/test_merge_sperre.py`).
+- **Arbeitslog führen: `reports/arbeitslog.md`.** Nach jeder abgeschlossenen Aufgabe ein
+  Eintrag (neueste oben) mit Datum, Issue-/PR-Nummer, Ziel, was versucht wurde, was nicht
+  funktioniert hat (und warum), Messwerte vorher/nachher und offenen Fragen. Kurz und
+  sachlich, auch bei Fehlschlägen. Der Eintrag gehört in denselben PR wie die Änderung.
+  Vorlage steht oben in der Datei.
 - **Lokal statt Cloud, wenn es besser passt.** Sollte eine Aufgabe besser lokal auf Kemals PC
   in Claude Code laufen (lange Simulationen, Browser-Exporte, lokale Dateien), das **vorher**
   sagen: mit Begründung und einer Schritt-für-Schritt-Anleitung für die Einrichtung.
@@ -56,6 +61,7 @@ scripts/     meta_radar.py (Hauptwerkzeug), best_deck.py, consensus_list.py, imp
 data/        Karten, Turnierlisten, Platzierungen, Winrate-Matrix, history/ (archivierte Matrizen)
 results/     meta_radar.html/.md, empfehlung.md, matchup_validation.md, Berichte
 tests/       pytest (Engine-Regeln, Daten-Schutz, Merge-Sperre)
+reports/     arbeitslog.md (ein Eintrag je abgeschlossener Aufgabe)
 ROADMAP.md   Stufen, Aufgaben, Status, Ziel-Messwerte
 .claude/     Skills, Subagents, Hooks
 ```

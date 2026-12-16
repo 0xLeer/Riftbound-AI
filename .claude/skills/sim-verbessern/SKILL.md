@@ -58,4 +58,5 @@ für vorher und nachher, damit Zufall nicht als Fortschritt zählt.
 - `results/matchup_validation.md` mit dem neuen Stand committen.
 - Weiterhin klar sagen: Die Simulation ist Forschungswerkzeug, solange die
   kreuzvalidierte Matchup-Vorhersage nicht besser als 50 % ist.
+- Eintrag in `reports/arbeitslog.md` im selben PR (auch bei verworfener Änderung).
 - Im PR `Closes #<nr>` angeben; nach dem Merge `ROADMAP.md` aktualisieren.
