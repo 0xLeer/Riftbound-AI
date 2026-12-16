@@ -208,6 +208,24 @@ Matchup-r +0,20 / +0,17 (Greedy +0,21 / +0,18), MAE 23,3 / 22,9 (Greedy mit 100 
 Stärke allein +0,7 %. Die Rangfolge gegen das Feld wird deutlich besser, die Matchup-Vorhersage nur
 wenig. Dauer der vollen Messung gut 2,5 Stunden (`scripts/messung.py`).
 
+**#42 Stärkere Bots (16.12.2026): drei Varianten, alle verworfen.** Gemessen auf Code 089bb67 gegen die
+Lookahead-Messbasis (40 Partien, Seed 1 / 2).
+1. *Showdown-Reaktionen vorausrechnen* (jede Option plus Passen auf Kopien durchspielen, Showdown mit
+   GreedyBots zu Ende, Kampf auflösen, bewerten): MAE 21,2 / 22,2 (vorher 23,3 / 22,9), Spearman +0,41 / +0,44
+   (+0,35 / +0,42), Feld-r +0,41 / +0,39 (+0,39 / +0,41), aber Matchup-r +0,19 / +0,14 (+0,20 / +0,17) und
+   Kreuzvalidierung Stärke + Simulation +1,3 % / −0,2 % (+1,4 % / +0,4 %). Gemischt, Matchup-Vorhersage nicht
+   besser, daher nicht übernommen. Messung dauert mit dieser Variante gut 3,5 Stunden.
+   Patch: `stufe1-patches/42_showdown_lookahead.patch`.
+2. *Konter vorausrechnen* (Kontern und Nicht-Kontern auf Kopien durchspielen, ca. 0,65 Konter je Partie):
+   Feld-r Seed 1 +0,29 statt +0,39 (über dem Rauschen), Seed 2 +0,41 (gleich), Matchup-r +0,18 / +0,18,
+   MAE 22,2 / 22,6. Nach den Matchups abgebrochen. Patch: `stufe1-patches/42_konter_lookahead.patch`.
+3. *Bewertungsgewichte per Self-Play* (`scripts/tune_weights.py`, jedes Gewicht halbiert und verdoppelt,
+   400 Partien Lookahead gegen Lookahead): keine Änderung gewinnt mehr als 52,2 %, Might halbieren
+   verliert klar (43 %). Die Gewichte liegen schon in einem lokalen Optimum, nichts zu messen.
+
+Folgerung: Besseres Spiel der Bots bewegt die Matchup-Korrelation nicht über ~0,2. Die Lücke liegt
+eher darin, was die Engine von den Karten versteht (Stufe 2), als darin, wie die Bots spielen.
+
 **#8 EQUIP-Kosten (16.12.2026): verworfen.** Anlegen kostet 1 Power der Domäne (eine Rune recyceln),
 QUICK-DRAW kostenlos, lose Ausrüstung wird zu Beginn der Hauptphase angelegt. Matchup-r −0,01, MAE
 +0,5 / +0,3, Spearman −0,02 / −0,03. Patch: `stufe1-patches/equip.patch`.
