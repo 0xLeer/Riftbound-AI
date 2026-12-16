@@ -240,7 +240,8 @@ PlayUnit = PlayCard  # Rückwärtskompatibilität
 Action = PlayCard | Move | Pass | UseLegend | Activate | Empower | Hide
 
 # Effekte, die nur im Kampf etwas bringen
-COMBAT_EFFECTS = {"prevent", "decree", "base_might", "temp_kw", "pump", "shrink", "shrink_all", "stun", "pump_all", "save", "pump_shrink", "fight",
+COMBAT_EFFECTS = {"prevent", "decree", "base_might", "temp_kw", "pump", "shrink", "shrink_all", "stun", "pump_all",
+                  "save", "pump_shrink", "fight", "swap_might",
                   "bounce", "bounce_both", "kill", "damage", "displace", "pump_self",
                   "might_damage", "might_damage_all", "banish", "tuck"}
 REMOVAL = {"kill", "bounce", "damage", "displace", "fight", "bounce_both", "damage_all",
@@ -763,6 +764,10 @@ class Game:
                 return True
             if kind == "move_friendly" and combat_bf is None and self.players[p].base:
                 return True
+            if kind == "swap_might" and combat_bf is not None and self._swap_pair(p, combat_bf):
+                return True
+            if kind == "mirror" and any(self.all_units(q) for q in (0, 1)):
+                return True
             if kind == "buff" and self.all_units(p):
                 return True
         return False
@@ -796,6 +801,10 @@ class Game:
                     len(enemies) >= max(1, len(self.battlefields[combat_bf].units_of(p))):
                 return True
             if kind == "move_friendly" and combat_bf is None and self.players[p].base:
+                return True
+            if kind == "swap_might" and combat_bf is not None and self._swap_pair(p, combat_bf):
+                return True
+            if kind == "mirror" and any(self.all_units(q) for q in (0, 1)):
                 return True
             if kind == "buff" and self.all_units(p):
                 return True
@@ -1307,6 +1316,59 @@ class Game:
         """Arise!: "Then ready two of them." """
         for t in getattr(self, "_last_tokens", [])[:prm["n"]]:
             t.exhausted = False
+
+    # ----- Tausch- und Kopiereffekte (#7) -----
+
+    def _swap_pair(self, p: int, i: int):
+        """Switcheroo: schwächste eigene und stärkste gegnerische Einheit am Schlachtfeld, wenn sich der Tausch lohnt."""
+        bf = self.battlefields[i]
+        mine, theirs = bf.units_of(p), bf.units_of(1 - p)
+        if not mine or not theirs:
+            return None
+        u = min(mine, key=lambda u: self.might(u))
+        t = max(theirs, key=lambda t: self.might(t))
+        return (u, t) if self.might(t) > self.might(u) else None
+
+    def _fx_swap_might(self, p, prm, bf, me):
+        """Switcheroo: "Swap the Mights of two units at the same battlefield this turn." """
+        for i in ([bf] if bf is not None else range(len(self.battlefields))):
+            pair = self._swap_pair(p, i)
+            if pair:
+                u, t = pair
+                d = self.might(t) - self.might(u)
+                u.temp += d
+                t.temp -= d
+                return
+
+    def _fx_swap_places(self, p, prm, bf, me):
+        """Tideturner: "Move me to its location and it to my original location." Nur genutzt, wenn
+        Tideturner an einem Schlachtfeld erscheint (verdeckt gespielt) und eine stärkere Einheit in der
+        Basis steht: die kommt dann direkt ins Schlachtfeld."""
+        if me is None:
+            return
+        loc = self.location(me)
+        if loc < 0:
+            return
+        cands = [u for u in self.players[p].base if u is not me and self.might(u) > self.might(me)]
+        if not cands:
+            return
+        u = max(cands, key=lambda u: self.might(u))
+        self.players[p].base.remove(u)
+        self.battlefields[loc].units.remove(me)
+        self.battlefields[loc].units.append(u)
+        self.players[p].base.append(me)
+        self.choose_friendly(u)
+        self.log(f"tauscht {me.card.name} mit {u.card.name} (BF{loc})", p)
+
+    def _fx_mirror(self, p, prm, bf, me):
+        """Mirror Image: bereite Kopie der stärksten Einheit als Token mit TEMPORARY in die eigene Basis."""
+        units = [u for q in (0, 1) for u in self.all_units(q)]
+        if not units:
+            return
+        src = max(units, key=lambda u: u.card.might or 0)
+        t = Unit(src.card, p, exhausted=False, token=True, temporary=True)
+        self.players[p].base.append(t)
+        self.log(f"Spiegelbild von {src.card.name}", p)
 
     def _weaponmaster(self, u: Unit) -> None:
         """WEAPONMASTER: beim Ausspielen eine eigene Ausrüstung an diese Einheit anlegen
