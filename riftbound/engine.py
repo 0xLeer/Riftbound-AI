@@ -43,12 +43,14 @@ SAND_SOLDIER = "Sand Soldier"
 _token_cache: dict = {}
 
 
-def token_card(might: int, temporary: bool, name: str | None = None) -> Card:
-    key = (might, temporary, name)
+def token_card(might: int, temporary: bool, name: str | None = None, tag: str | None = None) -> Card:
+    key = (might, temporary, name, tag)
     if key not in _token_cache:
-        _token_cache[key] = Card(id=f"token-{might}{'t' if temporary else ''}", name=name or f"Token {might}",
+        _token_cache[key] = Card(id=f"token-{might}{'t' if temporary else ''}{tag or ''}",
+                                 name=name or (f"{tag} {might}" if tag else f"Token {might}"),
                                  set_id="token", card_type="Token Unit", domains=(), energy=0, power=0,
-                                 might=might, text="TEMPORARY" if temporary else "", rarity=None)
+                                 might=might, text="TEMPORARY" if temporary else "", rarity=None,
+                                 tags=(tag,) if tag else ())
     return _token_cache[key]
 
 
@@ -390,9 +392,18 @@ class Game:
             for g in self.players[u.owner].gear:
                 if g.loc == loc and g.script.static.get("here_kw"):
                     aura = {**aura, **g.script.static["here_kw"]}
+        tribe_m = 0
+        for v in self.all_units(u.owner):      # Stammes-Effekte: "Your Mechs have ..." (inkl. der Quelle selbst)
+            st = v.script.static
+            for tag, kws in st.get("tribe_kw", ()):
+                if tag in u.card.tags:
+                    aura = {**aura, **kws}
+            for tag, n in st.get("tribe_might", ()):
+                if tag in u.card.tags or (tag == "__token__" and u.token):
+                    tribe_m += n
         if aura != u.aura_kw:
             u.aura_kw = aura
-        m = u.card.might + u.buff + u.temp + sum(g.might for g in u.gear)
+        m = u.card.might + u.buff + u.temp + tribe_m + sum(g.might for g in u.gear)
         emp = u.script.static.get("empower")
         if emp and u.empowered:
             m += emp["bonus"] * u.empowered
@@ -418,6 +429,17 @@ class Game:
             return int(any(e.stunned for e in here if e.owner != u.owner))
         if cond == "per_token":
             return sum(v.token for v in self.all_units(u.owner))
+        if cond == "per_gear":
+            return len([g for g in self.all_gear(u.owner) if is_gear(g.card)])
+        if cond == "per_exhausted_other":
+            return sum(v.exhausted and v is not u for v in self.all_units(u.owner))
+        if cond == "buffed":
+            return int(u.buff > 0)
+        if cond == "alone_bf":
+            return int(loc >= 0 and not any(v is not u and v.owner == u.owner for v in here))
+        if cond == "crowd2":     # Steadfast Outrider: 2+ andere eigene Einheiten/Ausrüstung am Schlachtfeld
+            gear_here = sum(g.loc == loc for g in self.players[u.owner].gear) if loc >= 0 else 0
+            return int(loc >= 0 and sum(v is not u and v.owner == u.owner for v in here) + gear_here >= 2)
         if cond == "attacking":
             return int(loc >= 0 and self.active == u.owner and bool(self.battlefields[loc].units_of(1 - u.owner)))
         return 0
@@ -624,6 +646,10 @@ class Game:
                 if nd and self.location(u) >= 0:
                     e, pw = e - nd["energy"], max(0, pw - nd["power"])
                     break
+        for u in self.all_units(p):            # Herald of Scales: "Your Dragons' Energy costs are reduced by 2"
+            td = u.script.static.get("tribe_discount")
+            if td and td[0] in card.tags and e > 1:
+                e = max(1, e - td[1])
         if script_for(card).static.get("buff_free") and any(u.buff for u in self.all_units(p)):
             e, pw = 0, 0
         if accelerate:
@@ -845,7 +871,7 @@ class Game:
             emp = u.script.static["empower"]
             alt = emp.get("alt")
             if alt is None:
-                plan = self._payment_plan(p, emp["energy"], emp["power"], ())
+                plan = self._payment_plan(p, self._empower_energy(p, emp), emp["power"], ())
                 if plan is None:
                     return
                 self._pay(p, plan)
@@ -896,7 +922,9 @@ class Game:
         if a.dest >= 0 and not is_spell(card):
             ps.played_to_bf = True
         if is_unit_card(card):
-            ready = a.accelerate or sc.static.get("enter_ready", False)
+            ready = a.accelerate or sc.static.get("enter_ready", False) or \
+                (sc.static.get("enter_ready_if") and any(sc.static["enter_ready_if"] in v.card.tags
+                                                          for v in self.all_units(p)))
             u = Unit(card, p, exhausted=not ready)
             if sc.static.get("opt_kill"):   # Zusatzkosten "kill a friendly unit or gear": Token/Gold opfern
                 fodder = [v for v in self.all_units(p) if v.token and v is not u]
@@ -1201,8 +1229,14 @@ class Game:
             mine.damage += self.might(t)
 
     def _fx_pump(self, p, prm, bf, me):
-        u = self._best_friendly(p, bf)
-        if u:
+        chosen = []
+        for _ in range(prm.get("count", 1)):
+            cands = [v for v in (self.battlefields[bf].units_of(p) if bf is not None else self.all_units(p))
+                     if v not in chosen]
+            if not cands:
+                return
+            u = max(cands, key=lambda u: (not u.stunned, self.might(u), u.value))
+            chosen.append(u)
             self.choose_friendly(u)
             if prm.get("attack_only"):
                 u.temp_attack += prm["n"]
@@ -1252,7 +1286,7 @@ class Game:
 
     def _fx_pump_all(self, p, prm, bf, me):
         for u in self.all_units(p):
-            if u is not me:
+            if u is not me and (not prm.get("tag") or prm["tag"] in u.card.tags):
                 u.temp += prm["n"]
 
     def _fx_pump_shrink(self, p, prm, bf, me):
@@ -1285,8 +1319,10 @@ class Game:
         self.legends[u.owner].on_friendly_chosen(u)
 
     def _fx_buff(self, p, prm, bf, me):
-        cands = [u for u in self.all_units(p) if u.buff == 0 and u is not me]
-        if cands:
+        for _ in range(prm.get("count", 1)):
+            cands = [u for u in self.all_units(p) if u.buff == 0 and u is not me]
+            if not cands:
+                return
             u = max(cands, key=lambda u: self.might(u))
             u.buff = 1
             self.choose_friendly(u)
@@ -1315,7 +1351,7 @@ class Game:
         name = SAND_SOLDIER if prm.get("sand") else None
         made = []
         for _ in range(count):
-            t = Unit(token_card(prm["might"], prm.get("temporary", False), name), p,
+            t = Unit(token_card(prm["might"], prm.get("temporary", False), name, prm.get("tag")), p,
                      exhausted=not prm.get("ready"), token=True, temporary=prm.get("temporary", False))
             self._place(t, loc)
             made.append(t)
@@ -1421,10 +1457,20 @@ class Game:
     def _fx_damage_everyone(self, p, prm, bf, me):
         if prm.get("where") == "base":
             us = self.players[0].base + self.players[1].base
+        elif prm.get("where") == "here":       # Kog'Maw: alle Einheiten an meinem Schlachtfeld
+            loc = self.location(me) if me is not None else (bf if bf is not None else -1)
+            us = list(self.battlefields[loc].units) if loc >= 0 else []
         else:
             us = [u for b in self.battlefields for u in b.units]
         for u in list(us):
             u.damage += prm["n"]
+
+    def _fx_kill_damaged(self, p, prm, bf, me):
+        """Warwick: alle beschädigten gegnerischen Einheiten hier töten."""
+        loc = bf if bf is not None else (self.location(me) if me is not None else -1)
+        if loc >= 0:
+            for u in [u for u in self.battlefields[loc].units_of(1 - p) if u.damage > 0]:
+                self._kill(u)
 
     def _fx_kill_all(self, p, prm, bf, me):
         for q in (p, 1 - p):
@@ -1717,10 +1763,20 @@ class Game:
         praktisch immer vom Gegner; die Quelle wird nicht einzeln verfolgt)."""
         return any(v.script.static.get("deathtouch") for v in self.all_units(p))
 
+    def _empower_energy(self, p: int, emp: dict) -> int:
+        """Energiekosten von Empower, ggf. gesenkt nach Runenzahl (Frostcoat Mother, Baccai Sandspinner)."""
+        e = emp["energy"]
+        red = emp.get("reduce")
+        if red:
+            n, few = red
+            runes = len(self.players[p].runes)
+            e -= n * runes if few is None else (n if runes <= few else 0)
+        return max(0, e)
+
     def _empower_payable(self, p: int, u: Unit, emp: dict) -> bool:
         alt = emp.get("alt")
         if alt is None:
-            return self._payment_plan(p, emp["energy"], emp["power"], ()) is not None
+            return self._payment_plan(p, self._empower_energy(p, emp), emp["power"], ()) is not None
         if alt == "sac":
             return any(v is not u for v in self.all_units(p))
         if alt == "discard":
@@ -1800,7 +1856,8 @@ class Game:
         return opts
 
     def _assign(self, total: int, targets: list[Unit]) -> None:
-        order = sorted(targets, key=lambda u: (not u.kw("TANK"), u.has("backline"), self.might(u) - u.damage))
+        order = sorted(targets, key=lambda u: (u.has("damage_last"), not u.kw("TANK"), u.has("backline"),
+                                               self.might(u) - u.damage))
         for u in order:
             if total <= 0:
                 break
@@ -1811,7 +1868,7 @@ class Game:
             total -= dealt
 
     def combat_power(self, u: Unit, attacking: bool) -> int:
-        if u.stunned:
+        if u.stunned or u.has("no_combat"):
             return 0
         m = self.might(u)
         loc = self.location(u)
