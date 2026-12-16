@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: 16.12.2026 (nach PR #1, mit #2). Status: **offen** / **in Arbeit** / **erledigt**.
+Stand: 16.12.2026 (nach PR #1, #22, #23). Status: **offen** / **in Arbeit** / **erledigt**.
 Jede offene Aufgabe hat ein GitHub-Issue mit Label `stufe-1` bis `stufe-4`.
 Ein PR, der eine Aufgabe erledigt, schreibt `Closes #<nr>` in die Beschreibung.
 Nach jedem gemergten PR wird diese Datei aktualisiert (siehe `CLAUDE.md`).
@@ -21,6 +21,7 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | LookaheadBot (66 % gegen GreedyBot) | erledigt | – |
 | Matchup-Validierung `matchups.py` | erledigt | – |
 | Arbeitsumfeld (CLAUDE.md, Skills, Hooks, CI) und reproduzierbare Messbasis | erledigt | PR #1 |
+| Merge-Sperre: nur Kemal merged (Hook + Regel) | erledigt | PR #23 |
 | Kreuzvalidierung als Skript (`crossval.py`) | erledigt | #2 |
 | Bot: reaktive Decks halten Ressourcen offen | offen | #3 |
 | Bot: Mehrfachangriffe durch Bereitmachen | offen | #4 |
