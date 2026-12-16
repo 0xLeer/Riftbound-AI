@@ -165,6 +165,10 @@ def _p(m): return ("kill_gear", {"max_energy": int(m[1]) if m[1] else 99})
 @pat(r"return (?:a|an enemy) gear to its owner's hand")
 def _p(m): return ("bounce_gear", {})
 
+@pat(r"^blink (a|a friendly) unit to (the same location|any battlefield|base)$")
+def _p(m): return ("blink", {"friendly_only": "friendly" in m[1].lower(),
+                             "where": "base" if m[2].lower() == "base" else "same"})
+
 @pat(r"^kill all units$")
 def _p(m): return ("kill_all", {})
 
@@ -294,6 +298,8 @@ def parse_ability(line: str) -> dict | None:
         return None
     eff = re.sub(r"^\s*(?:ACTION|REACTION)\s*", "", eff.replace("—", " ")).strip()
     speed = "reaction" if "REACTION" in line else "action" if "ACTION" in line else "normal"
+    if re.fullmatch(r"kill this\.?", eff.strip(), re.I):
+        return {**c, "kill_self": True, "speed": speed, "effects": [], "sacrifice": True, "line": line.strip()}
     m = re.search(r"ADD (\d+)", eff)
     if m:
         return {**c, "add_energy": int(m[1]), "speed": speed, "effects": []}
@@ -337,6 +343,9 @@ STATIC_SENTENCES = [
     (r"^attach it to a unit you control", "equip"),
     (r"as an additional cost to play me$", "opt_cost"),
     (r"^this enters exhausted$", "enters_exhausted"),
+    (r"^i have an additional \+\d+ might$", "attach_bonus"),
+    (r"^ignore this spell's cost$", "buff_free"),
+    (r"^this costs \d+ less if you've played a unit or gear to a battlefield this turn$", "self_discount"),
     (r"^(?:this|i) costs? \d+ less$|energy cost is reduced by the highest might|"
      r"^this costs \d+ less if you control something that's empowered$", "self_discount"),
     (r"^i can be empowered up to|^i have \+\d+ might for each time i'm empowered|^i have \+\d+ might$", "empower"),
@@ -358,6 +367,7 @@ COND_MIGHT = [
 SELF_DISCOUNT = [
     (r"If an opponent's score is within (\d+) points of the Victory Score, this costs (\d+) less", "opp_near_win"),
     (r"This costs (\d+) less if you control something that's EMPOWERED", "own_empowered"),
+    (r"This costs (\d+) less if you've played a unit or gear to a battlefield this turn", "played_to_bf"),
 ]
 
 # Kostenzeilen von Keywords (EQUIP, EMPOWER): Parameter, keine Effektsätze
@@ -437,6 +447,11 @@ def script_for(card: Card) -> Script:
         sc.static["opt_cost"] = {"energy": int(m[1] or 0), "power": len(m[2])}
     if re.search(r"This enters exhausted", text):
         sc.static["enters_exhausted"] = True
+    m = re.search(r"If this was attached to me this turn, I have an additional \+(\d+) Might", text)
+    if m:
+        sc.static["attach_bonus"] = int(m[1])          # Brutalizer: +N im Zug des Anlegens
+    if re.search(r"you may spend a buff as an additional cost\. If you do, ignore this spell's cost", text):
+        sc.static["buff_free"] = True                  # Call to Glory
 
     # Empower: "EMPOWER\n7" (Kosten) und "EMPOWERED\n[>] I have +7 Might"
     m = re.search(r"EMPOWER\s*\n?\s*—?\s*(\d*)(R*)(?: or [\dR]+)?\s*(?:\(|\n|$)", text)  # "1 or R": Energie-Variante
@@ -495,6 +510,8 @@ def script_for(card: Card) -> Script:
                 events = ["resolve"]
             else:
                 events = ["static"]
+        clean = re.sub(r"Banish (a|a friendly) unit, then (?:its owner )?plays? it to (the same location|any battlefield|base), "
+                       r"ignoring its cost", lambda m: f"blink {m[1].lower()} unit to {m[2]}", clean, flags=re.I)
         prelude = None      # "Choose a unit." – Zielwahl, deren Wirkung im nächsten Satz steht
         for sentence in re.split(r"(?<=[.!])\s+|\.$|, then ", clean):
             if_paid = bool(re.match(r"(?:you may )?if you paid the additional cost", sentence.strip(), re.I))
@@ -531,6 +548,13 @@ def script_for(card: Card) -> Script:
             sc.unparsed.append(prelude)
     if "Spell" in card.card_type and sc.counter is not None:
         sc.triggers.setdefault("resolve", [])
+    for ab in [a for a in sc.abilities if a.get("sacrifice")]:
+        # "R, exhaust: Kill this" – Wirkung sind die Effekte beim Verlassen des Spielfelds
+        ab["effects"] = list(sc.on("death"))
+        if not ab["effects"]:
+            sc.abilities.remove(ab)
+            sc.understood -= 1
+            sc.unparsed.append(ab["line"])
     return sc
 
 

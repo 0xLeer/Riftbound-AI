@@ -179,6 +179,7 @@ class PlayerState:
     points: int = 0
     cards_played: int = 0
     gear_played: bool = False
+    played_to_bf: bool = False   # in diesem Zug eine Einheit/Ausrüstung auf ein Schlachtfeld gespielt
     extra_turns: int = 0
 
 
@@ -338,7 +339,7 @@ class Game:
             gs += u.gear
         return gs
 
-    def _remove_gear(self, p: int, g) -> None:
+    def _remove_gear(self, p: int, g, trigger: bool = False) -> None:
         ps = self.players[p]
         if g in ps.gear:
             ps.gear.remove(g)
@@ -347,6 +348,8 @@ class Game:
                 u.gear.remove(g)
         if g.card is not gold_card():
             ps.trash.append(g.card)
+        # Effekte beim Verlassen ("When this leaves the board", DEATHKNELL) lösen bei Ausrüstung
+        # bewusst noch nicht aus: gemessen verschlechtert das Feld-r (PR Parser Runde 3), offen für Kemal.
 
     def location(self, u: Unit) -> int:
         for i, bf in enumerate(self.battlefields):
@@ -419,6 +422,7 @@ class Game:
         self.scored_this_turn = set()
         ps.cards_played = 0
         ps.gear_played = False
+        ps.played_to_bf = False
         self.legends[p].on_turn_start()
         for r in ps.runes:
             r.exhausted = False
@@ -426,9 +430,11 @@ class Game:
             u.exhausted = False
         for g in self.all_gear(p):
             g.exhausted = False
-        # temporäre Einheiten sterben vor dem Werten
+        # temporäre Einheiten und Ausrüstung sterben vor dem Werten
         for u in [u for u in self.all_units(p) if u.temporary]:
             self._kill(u)
+        for g in [g for g in self.all_gear(p) if g.script.static.get("temporary")]:
+            self._remove_gear(p, g)
         for i, bf in enumerate(self.battlefields):
             if bf.controller == p and bf.units_of(p) and self.winner is None:
                 self._score(p, i, "hält")
@@ -578,8 +584,12 @@ class Game:
                 e -= n
             elif cond == "own_empowered" and any(u.empowered for u in self.all_units(p)):
                 e -= n
+            elif cond == "played_to_bf" and self.players[p].played_to_bf:
+                e -= n
             elif cond == "highest_might":
                 e -= max((self.might(u) for u in self.all_units(p)), default=0)
+        if script_for(card).static.get("buff_free") and any(u.buff for u in self.all_units(p)):
+            e, pw = 0, 0
         if accelerate:
             e, pw = e + 1, pw + 1
         return max(0, e), pw
@@ -689,7 +699,8 @@ class Game:
             src.exhausted = True
         if ab["kill_self"]:
             if isinstance(src, GearInst):
-                self._remove_gear(p, src)
+                # Opfer-Fähigkeit: ihre Effekte SIND die Effekte beim Verlassen, nicht doppelt auslösen
+                self._remove_gear(p, src, trigger=not ab.get("sacrifice"))
             else:
                 self._kill(src)
         self.log(f"aktiviert {src.card.name}", p)
@@ -706,7 +717,7 @@ class Game:
                 return True
             if kind in ("kill", "damage", "bounce", "displace", "fight", "bounce_both", "stun", "shrink",
                         "damage_all", "shrink_all", "might_damage", "might_damage_all", "banish", "tuck",
-                        "kill_all", "damage_everyone") and enemies_bf:
+                        "kill_all", "damage_everyone", "blink") and enemies_bf:
                 return True
             if kind in ("kill_gear", "bounce_gear") and self.all_gear(1 - p):
                 return True
@@ -734,7 +745,7 @@ class Game:
                 return True
             if kind in ("kill", "damage", "bounce", "displace", "fight", "bounce_both", "stun", "shrink",
                         "damage_all", "shrink_all", "might_damage", "might_damage_all", "banish", "tuck",
-                        "kill_all", "damage_everyone") and enemies_bf:
+                        "kill_all", "damage_everyone", "blink") and enemies_bf:
                 return True
             if kind in ("kill_gear", "bounce_gear") and self.all_gear(1 - p):
                 return True
@@ -806,6 +817,12 @@ class Game:
             (ps.champion_zone if a.from_champion_zone else ps.hand).remove(card)
         ps.cards_played += 1
         sc = script_for(card)
+        if sc.static.get("buff_free") and e == 0 and pw == 0 and card.energy + card.power > 0:
+            buffed = [u for u in self.all_units(p) if u.buff]
+            if buffed:   # Call to Glory: Buff als Zusatzkosten ausgegeben
+                min(buffed, key=lambda u: self.might(u)).buff = 0
+        if a.dest >= 0 and not is_spell(card):
+            ps.played_to_bf = True
         if is_unit_card(card):
             ready = a.accelerate or sc.static.get("enter_ready", False)
             u = Unit(card, p, exhausted=not ready)
@@ -839,6 +856,7 @@ class Game:
             gi = GearInst(card, exhausted=bool(sc.static.get("enters_exhausted")))
             if target is not None:
                 target.gear.append(gi)
+                target.temp += sc.static.get("attach_bonus", 0)
                 self.choose_friendly(target)
             else:
                 ps.gear.append(gi)
@@ -1323,6 +1341,30 @@ class Game:
             ps.trash.remove(c)
             self._resolve(p, script_for(c).on("resolve"), source=c, combat_bf=bf)
             ps.library.insert(0, c)
+
+    def _fx_blink(self, p, prm, bf, me):
+        """Verbannen und sofort neu spielen: heilt, löst 'play' erneut aus, Buffs/Ausrüstung fallen ab."""
+        own = self.battlefields[bf].units_of(p) if bf is not None else self.all_units(p)
+        own = [u for u in own if not u.token]
+        cands = [u for u in own if u.damage > 0 or u.stunned or u.script.on("play")]
+        if cands:
+            u = max(cands, key=lambda u: (u.damage > 0, u.value))
+        elif not prm.get("friendly_only"):
+            enemy = [u for u in self._enemy_targets(p, bf) if u.buff or u.gear or u.temp > 0]
+            if not enemy:
+                return
+            u = max(enemy, key=lambda u: (u.temp + u.buff + len(u.gear), u.value))
+        else:
+            return
+        loc = -1 if prm.get("where") == "base" else self.location(u)
+        self._remove_from_board(u)
+        q = u.owner
+        self.players[q].gear.extend(GearInst(g.card, exhausted=True) for g in u.gear)
+        if u.token:
+            return
+        n = Unit(u.card, q, exhausted=True)
+        self._place(n, loc)
+        self._trigger(n, "play", loc=loc)
 
     # ---------- Tod ----------
 
