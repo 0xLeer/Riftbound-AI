@@ -484,3 +484,48 @@ def test_ausruestung_verlassen_loest_aus(decks):
     before = len(g.players[p].base)
     g._remove_gear(p, fountain)
     assert len(g.players[p].base) == before + 1        # neuer Sprite-Token
+
+
+# ---------- Runde 7: Empowered-Keywords, Empower-Kostensenkung, Kampf-Statiken ----------
+
+def test_empowered_keywords_nur_wenn_empowered():
+    c = card("EMPOWER\n3 (3: Empower me.)\nEMPOWERED\n[>] I have +2 Might and GANKING.", "Unit", name="Hunter-T", might=3)
+    sc = script_for(c)
+    assert sc.static["empowered_kw"] == {"times": 1, "kws": {"GANKING": 1}} and sc.coverage == 1.0
+    u = Unit(c, 0)
+    assert u.kw("GANKING") == 0
+    u.empowered = 1
+    assert u.kw("GANKING") == 1
+
+
+def test_empower_kosten_je_rune(decks):
+    c = card("EMPOWER\n12. This ability costs 1 less for each rune you control. (Pay the cost: Empower me.)\n"
+             "EMPOWERED\n[>] I have +3 Might.", "Unit", name="Frost-T", might=5)
+    sc = script_for(c)
+    assert sc.static["empower"]["reduce"] == (1, None) and sc.coverage == 1.0
+    g = Game(decks[0], decks[1], seed=1)
+    p = g.active
+    assert g._empower_energy(p, sc.static["empower"]) == max(0, 12 - len(g.players[p].runes))
+
+
+@pytest.mark.parametrize("text,kind", [
+    ("Give friendly units +2 Might this turn.", "pump_all"),
+    ("Give two friendly units each +2 Might this turn.", "pump"),
+])
+def test_runde7_effekte(text, kind):
+    sc = script_for(card(text))
+    assert kind in kinds(sc) and sc.coverage == 1.0, sc.unparsed
+
+
+def test_kein_kampfschaden_und_schaden_zuletzt(decks):
+    ez = card("I don't deal combat damage.", "Unit", name="Ez-T", might=4)
+    cait = card("I must be assigned combat damage last.", "Unit", name="Cait-T", might=1)
+    assert script_for(ez).coverage == 1.0 and script_for(cait).coverage == 1.0
+    g = Game(decks[0], decks[1], seed=1)
+    u = Unit(ez, 0)
+    g.battlefields[0].units.append(u)
+    assert g.combat_power(u, True) == 0
+    c, o = Unit(cait, 1), Unit(card("", "Unit", name="Anderer", might=3), 1)
+    g.battlefields[1].units += [c, o]
+    g._assign(3, [c, o])
+    assert c.damage == 0 and o.damage == 3

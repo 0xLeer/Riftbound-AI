@@ -122,8 +122,11 @@ def _p(m): return ("shrink_all", {"n": int(m[2]), "here": bool(m[1])})
 @pat(r"give (?:a unit|an enemy unit|it) -(\d+) might")
 def _p(m): return ("shrink", {"n": int(m[1])})
 
-@pat(r"give your other units \+(\d+) might|other friendly units (?:here )?have \+(\d+) might")
-def _p(m): return ("pump_all", {"n": int(m[1] or m[2])})
+@pat(r"give two friendly units each \+(\d+) might this turn")
+def _p(m): return ("pump", {"n": int(m[1]), "count": 2})
+
+@pat(r"give your other units \+(\d+) might|other friendly units (?:here )?have \+(\d+) might|give friendly units \+(\d+) might this turn")
+def _p(m): return ("pump_all", {"n": int(m[1] or m[2] or m[3])})
 
 @pat(r"give (?:a|another|a friendly|another friendly) unit \+(\d+) might this turn and another unit -(\d+) might")
 def _p(m): return ("pump_shrink", {"n": int(m[1]), "m": int(m[2])})
@@ -432,11 +435,15 @@ STATIC_SENTENCES = [
     (r"^ignore this spell's cost$", "buff_free"),
     (r"^any amount of your damage is enough to kill enemy units$", "deathtouch"),
     (r"^play me to an open battlefield$", "play_to_open"),
+    (r"^i don't deal combat damage$", "no_combat"),
+    (r"^i must be assigned combat damage last$", "damage_last"),
     (r"^friendly units may be played to open battlefields$", "play_to_open_all"),
     (r"^this costs \d+ less if you've played a unit or gear to a battlefield this turn$", "self_discount"),
     (r"^(?:this|i) costs? \d+ less$|energy cost is reduced by the highest might|"
      r"^this costs \d+ less if you control something that's empowered$", "self_discount"),
     (r"^i can be empowered up to|^i have \+\d+ might for each time i'm empowered|^i have \+\d+ might$", "empower"),
+    (r"^i have (?:\+\d+ might)?(?:,? and |, )?(?:(?:deflect|ganking|shield|assault|tank)(?: \d+)?(?:, and |, | and )?)+$", "empowered_kw"),
+    (r"^this ability costs \d+ less (?:for each rune you control|if you control \d+ or fewer runes)$", "empower"),
 ]
 
 # Bedingte Might-Boni: (Satzmuster, Bedingung). Gruppe "n" = Bonus.
@@ -459,7 +466,7 @@ SELF_DISCOUNT = [
 ]
 
 # Kostenzeilen von Keywords (EQUIP, EMPOWER): Parameter, keine Effektsätze
-KEYWORD_COST_LINE = re.compile(r"^(?:spend \d+ xp|equip [\dR]+|[\dR]+(?: (?:or|/) [\dR]+)+|"
+KEYWORD_COST_LINE = re.compile(r"^(?:spend \d+ xp|equip [\dR]+|[\dR]+(?: (?:or|/) [\dR]+)+|\d+\.|"
                                r"[\dR]+ or exhaust a friendly unit)\.?$", re.I)
 
 TRIGGERS = [
@@ -549,6 +556,10 @@ def script_for(card: Card) -> Script:
     if m:   # Kayle: Keywords ab N-mal Empowered
         sc.static["empowered_kw"] = {"times": _n(m[1]) if m[1] else 1,
                                      "kws": {k: int(n or 1) for k, n in re.findall(r"([A-Z]+)(?: (\d+))?", m[2])}}
+    if re.search(r"I don't deal combat damage", text):
+        sc.static["no_combat"] = True                  # Ezreal - Dashing
+    if re.search(r"I must be assigned combat damage last", text):
+        sc.static["damage_last"] = True                # Caitlyn - Patrolling
     if re.search(r"You may play me to an open battlefield", text):
         sc.static["play_to_open"] = True               # Sneaky Deckhand, Ocean Drake
     if re.search(r"Friendly units may be played to open battlefields", text):
@@ -564,16 +575,24 @@ def script_for(card: Card) -> Script:
         sc.static["buff_free"] = True                  # Call to Glory
 
     # Empower: "EMPOWER\n7" (Kosten) und "EMPOWERED\n[>] I have +7 Might"
-    m = re.search(r"EMPOWER\s*\n?\s*—?\s*(\d*)(R*)(?: or [\dR]+)?\s*(?:\(|\n|$)", text)  # "1 or R": Energie-Variante
+    m = re.search(r"EMPOWER\s*\n?\s*—?\s*(\d*)(R*)(?: or [\dR]+)?\.?\s*(?:\(|\n|$|This ability costs)", text)  # "1 or R": Energie-Variante
+    # "EMPOWERED\n[>] I have +2 Might and GANKING" / "I have DEFLECT and SHIELD 3": Keywords nur im Empowered-Zustand
+    ekw = re.search(r"EMPOWERED\s*\n?\s*(?:\[>\])?\s*I have (?:\+\d+ Might)?(?:,? and |, )?"
+                    r"((?:(?:DEFLECT|GANKING|SHIELD|ASSAULT|TANK)(?: \d+)?(?:, and |, | and )?)+)", text)
+    if ekw and "empowered_kw" not in sc.static:
+        sc.static["empowered_kw"] = {"times": 1, "kws": {k: int(n or 1) for k, n in re.findall(r"([A-Z]+)(?: (\d+))?", ekw[1])}}
     if m and (m[1] or m[2]):
         bonus = re.search(r"EMPOWERED\s*\n?\s*(?:\[>\])?\s*I have \+(\d+) Might", text)
         each = re.search(r"\+(\d+) Might for each time I'm EMPOWERED", text)
         times = re.search(r"EMPOWERED up to (\w+) times", text)
         on_emp = re.search(r"When I become EMPOWERED", text)
-        if bonus or each or on_emp:
+        if bonus or each or on_emp or ekw:
             sc.static["empower"] = {"energy": int(m[1] or 0), "power": len(m[2]),
                                     "bonus": int((bonus or each)[1]) if (bonus or each) else 0,
                                     "max": _n(times[1]) if times else 1}
+            red = re.search(r"This ability costs (\d+) less (for each rune you control|if you control (\d+) or fewer runes)", text)
+            if red:   # Frostcoat Mother / Grumpy Rockbear: -1 je Rune; Baccai Sandspinner: -3 bei <= 4 Runen
+                sc.static["empower"]["reduce"] = (int(red[1]), int(red[3]) if red[3] else None)
     else:
         bonus = re.search(r"EMPOWERED\s*\n?\s*(?:\[>\])?\s*I have \+(\d+) Might", text)
         alt = re.search(r"EMPOWER\s*\n\s*—\s*(Kill a friendly unit|Discard 1|Discard a spell)\s*(?:\(|\n|$)", text)
@@ -646,6 +665,8 @@ def script_for(card: Card) -> Script:
         for sentence in re.split(r"(?<=[.!])\s+|\.$|, then ", clean):
             if_paid = bool(re.match(r"(?:you may )?if you paid the additional cost", sentence.strip(), re.I))
             sentence = re.sub(r"^(?:you may |if [^,]+, )", "", sentence.strip(), flags=re.I)
+            if re.fullmatch(r"\d+\.?", sentence) and "empower" in sc.static:
+                continue        # Empower-Kosten "12. This ability costs ..."
             if not sentence or sentence.lower().startswith(("as you play", "as an additional cost",
                                                               "choose a friendly unit and an enemy unit")):
                 continue

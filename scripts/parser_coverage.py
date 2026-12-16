@@ -86,7 +86,10 @@ def build(cards, decks, only_set: str | None = None, top: int = 40) -> tuple[lis
     for sid, cs in sorted(by_set.items(), key=lambda x: -len(x[1])):
         und, tot = tally((c, 1) for c in cs)
         L.append(f"| {sid} | {len(cs)} | {tot} | {und} | {pct(und, tot):.1%} |")
-    L.append("")
+    alle = [c for cs in by_set.values() for c in cs]
+    und, tot = tally((c, 1) for c in alle)
+    L.append(f"| **alle** | {len(alle)} | {tot} | {und} | **{pct(und, tot):.1%}** |")
+    L += ["", "Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die gewichtete.", ""]
 
     # Nicht verstandene Sätze, gewichtet nach Kopien in den Turnierlisten
     sent: Counter = Counter()

@@ -845,7 +845,7 @@ class Game:
             emp = u.script.static["empower"]
             alt = emp.get("alt")
             if alt is None:
-                plan = self._payment_plan(p, emp["energy"], emp["power"], ())
+                plan = self._payment_plan(p, self._empower_energy(p, emp), emp["power"], ())
                 if plan is None:
                     return
                 self._pay(p, plan)
@@ -1201,8 +1201,14 @@ class Game:
             mine.damage += self.might(t)
 
     def _fx_pump(self, p, prm, bf, me):
-        u = self._best_friendly(p, bf)
-        if u:
+        chosen = []
+        for _ in range(prm.get("count", 1)):
+            cands = [v for v in (self.battlefields[bf].units_of(p) if bf is not None else self.all_units(p))
+                     if v not in chosen]
+            if not cands:
+                return
+            u = max(cands, key=lambda u: (not u.stunned, self.might(u), u.value))
+            chosen.append(u)
             self.choose_friendly(u)
             if prm.get("attack_only"):
                 u.temp_attack += prm["n"]
@@ -1717,10 +1723,20 @@ class Game:
         praktisch immer vom Gegner; die Quelle wird nicht einzeln verfolgt)."""
         return any(v.script.static.get("deathtouch") for v in self.all_units(p))
 
+    def _empower_energy(self, p: int, emp: dict) -> int:
+        """Energiekosten von Empower, ggf. gesenkt nach Runenzahl (Frostcoat Mother, Baccai Sandspinner)."""
+        e = emp["energy"]
+        red = emp.get("reduce")
+        if red:
+            n, few = red
+            runes = len(self.players[p].runes)
+            e -= n * runes if few is None else (n if runes <= few else 0)
+        return max(0, e)
+
     def _empower_payable(self, p: int, u: Unit, emp: dict) -> bool:
         alt = emp.get("alt")
         if alt is None:
-            return self._payment_plan(p, emp["energy"], emp["power"], ()) is not None
+            return self._payment_plan(p, self._empower_energy(p, emp), emp["power"], ()) is not None
         if alt == "sac":
             return any(v is not u for v in self.all_units(p))
         if alt == "discard":
@@ -1800,7 +1816,8 @@ class Game:
         return opts
 
     def _assign(self, total: int, targets: list[Unit]) -> None:
-        order = sorted(targets, key=lambda u: (not u.kw("TANK"), u.has("backline"), self.might(u) - u.damage))
+        order = sorted(targets, key=lambda u: (u.has("damage_last"), not u.kw("TANK"), u.has("backline"),
+                                               self.might(u) - u.damage))
         for u in order:
             if total <= 0:
                 break
@@ -1811,7 +1828,7 @@ class Game:
             total -= dealt
 
     def combat_power(self, u: Unit, attacking: bool) -> int:
-        if u.stunned:
+        if u.stunned or u.has("no_combat"):
             return 0
         m = self.might(u)
         loc = self.location(u)

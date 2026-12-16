@@ -6,23 +6,26 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 ## Turnierlisten
 
 - 249 Listen, 479 verschiedene Karten
-- **gewichtet nach Kopien: 90.5%** (13728 von 15169 Sätzen)
-- jede Karte einmal: 72.8% (507 von 696 Sätzen)
+- **gewichtet nach Kopien: 90.6%** (13748 von 15169 Sätzen)
+- jede Karte einmal: 73.7% (513 von 696 Sätzen)
 
 ## Je Set (jede Karte einmal, ohne Runen, Schlachtfelder, Legenden)
 
 | Set | Karten | Sätze | verstanden | Abdeckung |
 |---|---|---|---|---|
-| ogn | 271 | 350 | 219 | 62.6% |
-| unl | 196 | 306 | 199 | 65.0% |
-| sfd | 196 | 259 | 154 | 59.5% |
-| ven | 148 | 235 | 137 | 58.3% |
-| rad | 141 | 226 | 126 | 55.8% |
-| ogs | 20 | 22 | 15 | 68.2% |
-| opp | 5 | 6 | 3 | 50.0% |
+| ogn | 271 | 350 | 222 | 63.4% |
+| unl | 196 | 306 | 200 | 65.4% |
+| sfd | 196 | 259 | 157 | 60.6% |
+| ven | 148 | 232 | 150 | 64.7% |
+| rad | 141 | 226 | 127 | 56.2% |
+| ogs | 20 | 22 | 16 | 72.7% |
+| opp | 5 | 6 | 4 | 66.7% |
 | spiritforged | 3 | 5 | 1 | 20.0% |
 | origins | 2 | 3 | 0 | 0.0% |
 | pr | 1 | 1 | 1 | 100.0% |
+| **alle** | 983 | 1410 | 878 | **62.3%** |
+
+Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die gewichtete.
 
 ## Häufigste nicht verstandene Textmuster (Turnierlisten, gewichtet nach Kopien)
 
@@ -64,10 +67,10 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 12 | choose a spell with energy cost no more than n |
 | 12 | pay r |
 | 12 | gain control of it and you may make new choices for it |
-| 12 | i don't deal combat damage |
 | 11 | return it to its owner's hand instead of putting it in their trash |
 | 10 | channel that many runes plus n exhausted rune instead |
 | 10 | return a friendly gear to its owner's hand as an additional cost to play me |
+| 10 | i cost n less |
 
 ## Häufigste nicht verstandene Sätze (Turnierlisten)
 
@@ -108,8 +111,8 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 12 | Choose a spell with Energy cost no more than 4. | Rebuttal |
 | 12 | pay R. | Rebuttal |
 | 12 | gain control of it and you may make new choices for it. | Rebuttal |
-| 12 | I don't deal combat damage | Galio - Indefatigable, Graves - Blasting Through |
 | 11 | Return it to its owner's hand instead of putting it in their trash | Abandon |
 | 10 | BURN 2 | Burn Away, Kennen - Storm of Shuriken |
 | 10 | channel that many runes plus 1 exhausted rune instead | Seraphic Wyvern |
 | 10 | return a friendly gear to its owner's hand as an additional cost to play me. | Skystrike Squadron |
+| 10 | I cost 2 less | Skystrike Squadron |
