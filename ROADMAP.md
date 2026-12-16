@@ -29,7 +29,7 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | Mechanik: Ausrüstung wird zur Einheit (Orianna): verworfen, Feld-r fällt | erledigt | #6 |
 | Mechanik: Tausch- und Kopiereffekte (Vex-Fehler −6 → −1 Pkt.) | erledigt | #7 |
 | Mechanik: Equip-Kosten und XP/Level verworfen (schlechter), Show Off schon abgedeckt | erledigt | #8 |
-| Bot: LookaheadBot als Messbot (Feld-r +0,41 / +0,40 statt +0,23 / +0,28) | offen | #37 |
+| Bot: LookaheadBot als Messbot (40 Partien): Feld-r +0,39 / +0,41 statt +0,31 / +0,29 | erledigt | #37 |
 | Fähigkeiten der restlichen Legenden: Evelynn verworfen, fehlende Legenden schon überschätzt | erledigt | #9 |
 
 ## Stufe 2: Neue Sets automatisch einlesen
@@ -77,6 +77,8 @@ Stands mit Rangkorrelation **≥ 0,6** voraus; ein Update dauert **≤ 30 Min.**
 
 ## Nächster Schritt
 
-**#37 LookaheadBot als Messbot.** Größter Hebel bisher: Feld-r +0,41 / +0,40 statt +0,23 / +0,28
-(20 Partien je Matchup). Wartet auf Kemals Entscheidung zu Partienzahl und Laufort (Cloud oder lokal).
-Fertig, wenn die neue Messbasis mit LookaheadBot in CLAUDE.md steht.
+Alle Stufe-1-Aufgaben aus der ursprünglichen Liste sind erledigt; das Ziel ist nicht erreicht
+(Kreuzvalidierung mit LookaheadBot: Stärke + Simulation +1,4 % / +0,4 % gegen Stärke +0,7 %).
+Nächster Hebel laut Befunden: die Bots selbst (Self-Play/MCTS, offene Baustelle 5), weil die
+Simulation sonst an der Einheiten-Might hängt (`scripts/sim_bias.py`). Dafür ein neues Issue anlegen,
+bevor gearbeitet wird.

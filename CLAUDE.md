@@ -71,9 +71,11 @@ python scripts/consensus_list.py Sett        # Konsens-Liste einer Legende
 python scripts/best_deck.py                  # erwartete Siegquote gegen das Feld
 python scripts/fetch_data.py                 # Kartendaten (Galerie, Riftcodex) + data/sets.json aktualisieren
 python scripts/import_meta.py                # meta_top3.json übernehmen, meldet fehlende Karten
-python scripts/matchups.py --games 100 --legends 24 --seed 1 --procs 4   # Sim vs. echte Matchups (ca. 25 s)
-python scripts/validate.py --games 40 --seed 1 --procs 4                 # Sim vs. echte Legenden-Siegquoten (ca. 15 s)
-python scripts/crossval.py --games 100 --legends 24 --seed 1 2 --procs 4 # kreuzvalidierte Matchup-Vorhersage (ca. 45 s)
+python scripts/messung.py                    # komplette Messung (LookaheadBot, Seed 1+2, crossval), gut 2,5 h
+python scripts/messung.py --schnell          # Vorprüfung mit GreedyBot (ca. 2 Min.), entscheidet nicht
+python scripts/matchups.py --games 40 --legends 24 --seed 1 --procs 4 --bot lookahead   # Sim vs. echte Matchups (ca. 20 Min.)
+python scripts/validate.py --games 40 --seed 1 --procs 4 --bot lookahead                # Sim vs. echte Legenden-Siegquoten (ca. 30 Min.)
+python scripts/crossval.py --games 40 --legends 24 --seed 1 2 --procs 4 --bot lookahead # kreuzvalidierte Matchup-Vorhersage (ca. 40 Min.)
 python scripts/parser_coverage.py            # Parser-Abdeckung + nicht verstandene Texte -> results/parser_coverage.md
 python scripts/parser_coverage.py --check    # wie in der CI: 0 fehlende Karten, Abdeckung >= MIN_COVERAGE (nach Parser-Runden anheben)
 ```
@@ -87,16 +89,26 @@ python scripts/parser_coverage.py --check    # wie in der CI: 0 fehlende Karten,
 | 165 Matchups Sim vs. echt (`matchups.py`) | r = +0,16, mittlerer Fehler 23,6 Pkt. (Rauschen echt: 5,6) |
 | Siegquote gegen das Feld Sim vs. echt (`matchups.py`) | r = +0,19 |
 | Kreuzvalidierte Matchup-Vorhersage (`crossval.py`) | nicht besser als pauschal 50 % (Skill +0,8 % / −0,7 %) |
-| LookaheadBot vs. GreedyBot | 66 % Siege, Simulation dadurch nicht realistischer |
+| LookaheadBot vs. GreedyBot | 66 % Siege; als Messbot Feld-r +0,39 / +0,41 statt +0,31 / +0,29 (#37) |
 
-**Messbasis für Vergleiche** (Code-Stand nach #31, Parser-Runde 6 / #11 und Ausrüstungs-Effekten beim Verlassen, reproduzierbar, Befehle wie oben):
+**Messbasis für Vergleiche** (seit #37 mit **LookaheadBot, 40 Partien**; Code-Stand 32e6466 nach Parser-Runde 6,
+reproduzierbar, Befehle wie oben). Entscheidungen über Engine/Bot nur mit dieser Messung; die Greedy-Werte
+dienen als schnelle Vorprüfung.
 
-| Messung | Seed 1 | Seed 2 |
+| Messung (LookaheadBot, 40 Partien) | Seed 1 | Seed 2 |
 |---|---|---|
-| `matchups.py`: Matchup-r / MAE / Feld-r | +0,21 / 21,5 / +0,30 | +0,18 / 21,2 / +0,27 |
-| `validate.py`: Spearman vs. echte Siegquoten | +0,37 | +0,40 |
-| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation (Stand Runde 3) | +0,7 % / +0,7 % / +0,6 % | −0,6 % / +0,7 % / −0,5 % |
-| `parser_coverage.py`: Parser-Abdeckung Turnierlisten | 90,5 % | |
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,20 / 23,3 / +0,39 | +0,17 / 22,9 / +0,41 |
+| `validate.py`: Spearman vs. echte Siegquoten | +0,35 | +0,42 |
+| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +2,0 % / +0,7 % / +1,4 % | +0,9 % / +0,7 % / +0,4 % |
+| `parser_coverage.py`: Parser-Abdeckung Turnierlisten | 90,0 % | |
+
+| Vorprüfung (GreedyBot, 100 Partien, `--schnell`) | Seed 1 | Seed 2 |
+|---|---|---|
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,21 / 22,4 / +0,31 | +0,18 / 22,2 / +0,29 |
+| `validate.py`: Spearman (40 Partien) | +0,36 | +0,41 |
+
+Der MAE ist mit 40 Partien je Matchup durch Stichprobenrauschen etwas höher als mit 100; Vergleiche
+deshalb immer mit gleicher Partienzahl.
 
 Skill = 1 − Fehler(Modell) / Fehler(pauschal 50 %), Leave-one-out über die 165 Matchups.
 Skill > 0 heißt besser als 50 %; das Rauschen der echten Daten lässt höchstens +65 % zu.

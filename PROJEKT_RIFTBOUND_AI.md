@@ -201,6 +201,13 @@ nicht übernommen (Patch: `stufe1-patches/xp_level.patch`). Show Off: Die häufi
 Battle Preparations) liest der Parser schon ohne die Bedingung, also so, als würde immer gezeigt; das
 ist fast immer möglich, daher keine Änderung. Flow und Predict wurden nicht einzeln umgesetzt.
 
+**#37 LookaheadBot als Messbot (16.12.2026, Entscheidung Kemal: 40 Partien).** Auf Code 32e6466:
+Matchup-r +0,20 / +0,17 (Greedy +0,21 / +0,18), MAE 23,3 / 22,9 (Greedy mit 100 Partien 22,4 / 22,2;
+40 Partien rauschen stärker), Feld-r +0,39 / +0,41 (Greedy +0,31 / +0,29), Spearman +0,35 / +0,42
+(Greedy +0,36 / +0,41), Kreuzvalidierung Stärke + Simulation +1,4 % / +0,4 % (Greedy +0,6 % / −0,5 %),
+Stärke allein +0,7 %. Die Rangfolge gegen das Feld wird deutlich besser, die Matchup-Vorhersage nur
+wenig. Dauer der vollen Messung gut 2,5 Stunden (`scripts/messung.py`).
+
 **#8 EQUIP-Kosten (16.12.2026): verworfen.** Anlegen kostet 1 Power der Domäne (eine Rune recyceln),
 QUICK-DRAW kostenlos, lose Ausrüstung wird zu Beginn der Hauptphase angelegt. Matchup-r −0,01, MAE
 +0,5 / +0,3, Spearman −0,02 / −0,03. Patch: `stufe1-patches/equip.patch`.
