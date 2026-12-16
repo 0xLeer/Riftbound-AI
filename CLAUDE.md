@@ -22,6 +22,17 @@ Ausführlicher Projektstand: `PROJEKT_RIFTBOUND_AI.md`. Vor Code-Änderungen ode
   `meta_rows.json`, `meta_field.json`, `winrate_matrix.json`) nie von Hand ändern oder löschen.
   Sie entstehen nur aus Browser-Exporten und `scripts/import_meta.py`. Ein Hook blockiert das.
 - Neue Engine-Regeln bekommen einen Test in `tests/`.
+- **Merges macht nur Kemal.** Claude merged nie nach `main`: kein `git merge`/`git pull`
+  auf `main`, kein `git push` auf `main`, kein `gh pr merge`, keine Merge- oder
+  Auto-Merge-Aufrufe über die GitHub-API oder GitHub-Werkzeuge. Stattdessen den PR fertig
+  machen und melden, dass er bereit ist. Erlaubt bleibt, `main` in den eigenen Feature-Branch zu holen.
+  Begründung: `main` ist die Quelle der Wahrheit für Code, Messbasis und echte Turnierdaten.
+  Was dort landet, soll Kemal vorher selbst gesehen und freigegeben haben, damit keine
+  ungeprüfte Engine-Änderung oder Datenänderung die Empfehlungen verfälscht.
+  Der Hook `.claude/hooks/merge_sperre.py` blockiert solche Befehle (Test: `tests/test_merge_sperre.py`).
+- **Lokal statt Cloud, wenn es besser passt.** Sollte eine Aufgabe besser lokal auf Kemals PC
+  in Claude Code laufen (lange Simulationen, Browser-Exporte, lokale Dateien), das **vorher**
+  sagen: mit Begründung und einer Schritt-für-Schritt-Anleitung für die Einrichtung.
 
 ## Roadmap und nächster Schritt
 
@@ -43,7 +54,7 @@ scripts/     meta_radar.py (Hauptwerkzeug), best_deck.py, consensus_list.py, imp
              matchups.py, validate.py, run_meta.py, run_tournament.py, browser/1-3_*.js (Exporte)
 data/        Karten, Turnierlisten, Platzierungen, Winrate-Matrix, history/ (archivierte Matrizen)
 results/     meta_radar.html/.md, empfehlung.md, matchup_validation.md, Berichte
-tests/       pytest (Engine-Regeln + Hook-Schutz)
+tests/       pytest (Engine-Regeln, Daten-Schutz, Merge-Sperre)
 ROADMAP.md   Stufen, Aufgaben, Status, Ziel-Messwerte
 .claude/     Skills, Subagents, Hooks
 ```
