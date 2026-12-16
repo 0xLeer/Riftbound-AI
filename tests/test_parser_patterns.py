@@ -578,3 +578,140 @@ def test_stammes_effekte(decks):
     assert g.cost(0, drache)[0] == 4
     assert script_for(card("I enter ready if you control another Dragon.", "Unit", name="Dire-T")).static.get(
         "enter_ready") is None
+
+
+# ---------- Runde 8 ----------
+
+@pytest.mark.parametrize("text,kind", [
+    ("Burn 2.", "burn"),
+    ("Units you play this turn enter ready.", "enter_ready_turn"),
+    ("Double a friendly unit's Might this turn.", "double_might"),
+])
+def test_runde8_effekte(text, kind):
+    sc = script_for(card(text))
+    assert kind in kinds(sc) and sc.coverage == 1.0, sc.unparsed
+
+
+def test_runde8_statiken(decks):
+    farron = card("Other friendly units here have ASSAULT.", "Unit", name="Farron-T", might=3)
+    draven = card("My Might is increased by your points.", "Unit", name="Draven-T", might=2)
+    swarm = card("I cost 2 less for each battlefield you've conquered this turn.", "Unit", name="Swarm-T",
+                 might=4, energy=6)
+    for c in (farron, draven, swarm):
+        assert script_for(c).coverage == 1.0, script_for(c).unparsed
+    g = Game(decks[0], decks[1], seed=1)
+    f, o = Unit(farron, 0), Unit(card("", "Unit", name="Mitläufer", might=2), 0)
+    g.battlefields[0].units += [f, o]
+    g.might(o)
+    assert o.kw("ASSAULT") == 1
+    d = Unit(draven, 0)
+    g.players[0].base.append(d)
+    g.players[0].points = 3
+    assert g.might(d) == 5
+    g.players[0].conquered_turn = 2
+    assert g.cost(0, swarm)[0] == 2
+    g._fx_burn(1, {"n": 2}, None, None)
+    assert len(g.players[0].trash) >= 2
+
+
+def test_runde8_auren_und_kosten(decks):
+    mon = card("Friendly units have DEFLECT.", "Gear", name="Monument-T")
+    trash = card("I cost 1 less for each card in your trash.", "Unit", name="Trash-T", might=5, energy=7)
+    for c in (mon, trash):
+        assert script_for(c).coverage == 1.0, script_for(c).unparsed
+    assert script_for(mon).static["all_kw"] == {"DEFLECT": 1}
+    g = Game(decks[0], decks[1], seed=1)
+    u = Unit(card("", "Unit", name="Mitläufer", might=2), 0)
+    g.players[0].base.append(u)
+    g.players[0].base.append(Unit(card("Friendly units have DEFLECT.", "Unit", name="Mon-U", might=1), 0))
+    g.might(u)
+    assert u.kw("DEFLECT") == 1
+    g.players[0].trash = list(g.players[0].trash) + [trash] * 3
+    n = len(g.players[0].trash)
+    assert g.cost(0, trash)[0] == max(0, 7 - n)
+
+
+# ---------- Runde 9 ----------
+
+@pytest.mark.parametrize("text,kind", [
+    ("When I move, reveal the top card of your Main Deck. If it's a gear, draw it. Otherwise, recycle it.", "reveal_draw"),
+    ("Double a friendly unit's Might this turn. Give it TEMPORARY.", "double_might"),
+    ("Kill all gear.", "kill_all_gear"),
+    ("When you play me, return all units with 2 Might or less to their owners' hands.", "bounce_all"),
+    ("Each player discards their hand, then draws 4.", "wheel"),
+    ("Move a unit from a battlefield to its base.", "displace"),
+    ("When you play me, play four Gold gear tokens exhausted.", "gold"),
+])
+def test_runde9_effekte(text, kind):
+    sc = script_for(card(text))
+    alle = [k for ev in sc.triggers for k, _ in sc.on(ev)]
+    assert kind in alle and sc.coverage == 1.0, sc.unparsed
+
+
+def test_runde9_statiken(decks):
+    texte = ["Your units have +2 Might.", "Your token units have TANK.", "Your tokens enter ready.",
+             "While I'm at a battlefield, opponents can't score points.",
+             "Your DEATHKNELL effects trigger an additional time.",
+             "I get +1 Might for each buffed friendly unit at my battlefield.",
+             "Other buffed friendly units at my battlefield have +2 Might.",
+             "I have +2 Might while I'm attacking with another unit.",
+             "While you have 8+ runes, I have +4 Might.",
+             "I cost 2 less to play from anywhere other than your hand."]
+    for t in texte:
+        sc = script_for(card(t, "Unit", name="T-" + t[:12], might=2))
+        assert sc.coverage == 1.0, (t, sc.unparsed)
+    g = Game(decks[0], decks[1], seed=1)
+    ward = Unit(card("Your units have +2 Might.", "Unit", name="Ward-T", might=1), 0)
+    tianna = Unit(card("While I'm at a battlefield, opponents can't score points.", "Unit", name="Tianna-T", might=3), 1)
+    g.players[0].base.append(ward)
+    assert g.might(ward) == 3
+    g.battlefields[0].units.append(tianna)
+    vorher = g.players[0].points
+    g._gain_points(0, 1)
+    assert g.players[0].points == vorher
+    yi = Unit(card("While you have 8+ runes, I have +4 Might.", "Unit", name="Yi-T", might=3), 1)
+    assert g.might(yi) == 3
+
+
+def test_keyword_zeilen_mit_komma_und_kleinschreibung():
+    from riftbound.cards import parse_keywords
+    assert parse_keywords("ASSAULT 2\n, SHIELD 2 (+2 Might while I'm an attacker or defender.)")["SHIELD"] == 2
+    assert parse_keywords("Ganking (I can move from battlefield to battlefield.)")["GANKING"] == 1
+
+
+def test_runde9_engine_effekte(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    g._fx_wheel(0, {}, None, None)
+    assert len(g.players[0].hand) == 4 and len(g.players[1].hand) == 4
+    lib = g.players[0].library
+    oben = lib[-1]
+    g._fx_reveal_draw(0, {"filter": "unit"}, None, None)
+    assert (oben in g.players[0].hand) == (oben.card_type.endswith("Unit")) or lib[0] is oben
+    g.players[1].gear.append(GearInst(card("", "Gear", name="Zahnrad-T")))
+    g._fx_kill_all_gear(0, {}, None, None)
+    assert not g.all_gear(1)
+
+
+def test_review_runde8_9(decks):
+    """Review PR #46: Ephemeral Ward (Einheit) stirbt beim Ausspielen einer Einheit, Karthus doppelt Deathknell,
+    "this turn"-Effekte enden am Zugende."""
+    from riftbound.engine import PlayCard
+    g = Game(decks[0], decks[1], seed=1)
+    ward = Unit(card("Your units have +2 Might.\nWhen you play a unit, kill this.", "Unit", name="Ward-U", might=2), 0)
+    g.players[0].base.append(ward)
+    assert g.might(ward) == 4
+    neu = card("", "Unit", name="Neu-T", might=1, energy=0)
+    g.players[0].hand.append(neu)
+    g.active = 0
+    assert g.play_card(0, PlayCard(neu))
+    assert ward not in g.all_units(0)
+    karthus = Unit(card("Your DEATHKNELL effects trigger an additional time.", "Unit", name="Karthus-T", might=3), 0)
+    g.players[0].base.append(karthus)
+    knell = Unit(card("DEATHKNELL — Draw 1.", "Unit", name="Knell-T", might=1), 0)
+    g.players[0].base.append(knell)
+    hand = len(g.players[0].hand)
+    g._kill(knell)
+    assert len(g.players[0].hand) == hand + 2
+    g.players[1].enter_ready_turn = True
+    g.end_turn()
+    assert not g.players[1].enter_ready_turn

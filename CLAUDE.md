@@ -86,7 +86,7 @@ python scripts/validate.py --games 40 --seed 1 --procs 4 --bot lookahead        
 python scripts/crossval.py --games 40 --legends 24 --seed 1 2 --procs 4 --bot lookahead # kreuzvalidierte Matchup-Vorhersage (ca. 40 Min.)
 python scripts/tune_weights.py --games 400  # Bewertungsgewichte des LookaheadBots per Self-Play prüfen (ca. 20 Min.)
 python scripts/parser_coverage.py            # Parser-Abdeckung + nicht verstandene Texte -> results/parser_coverage.md
-python scripts/parser_coverage.py --check    # wie in der CI: 0 fehlende Karten, Abdeckung >= MIN_COVERAGE (nach Parser-Runden anheben)
+python scripts/parser_coverage.py --check    # wie in der CI: 0 fehlende Karten, Abdeckung >= MIN_COVERAGE und je Karte >= MIN_COVERAGE_ALL (nach Parser-Runden anheben)
 ```
 
 ## Stand der Simulation (15.12.2026, v0.4)
@@ -100,21 +100,21 @@ python scripts/parser_coverage.py --check    # wie in der CI: 0 fehlende Karten,
 | Kreuzvalidierte Matchup-Vorhersage (`crossval.py`) | nicht besser als pauschal 50 % (Skill +0,8 % / −0,7 %) |
 | LookaheadBot vs. GreedyBot | 66 % Siege; als Messbot Feld-r +0,39 / +0,41 statt +0,31 / +0,29 (#37) |
 
-**Messbasis für Vergleiche** (seit #37 mit **LookaheadBot, 40 Partien**; Code-Stand nach Parser-Runde 7 / #43,
+**Messbasis für Vergleiche** (seit #37 mit **LookaheadBot, 40 Partien**; Code-Stand nach Parser-Runde 17 / #43,
 reproduzierbar, Befehle wie oben). Entscheidungen über Engine/Bot nur mit dieser Messung; die Greedy-Werte
 dienen als schnelle Vorprüfung.
 
 | Messung (LookaheadBot, 40 Partien) | Seed 1 | Seed 2 |
 |---|---|---|
-| `matchups.py`: Matchup-r / MAE / Feld-r | +0,22 / 22,2 / +0,41 | +0,21 / 21,7 / +0,43 |
-| `validate.py`: Spearman vs. echte Siegquoten | +0,39 | +0,44 |
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,22 / 21,9 / +0,47 | SEED2_MU |
+| `validate.py`: Spearman vs. echte Siegquoten | +0,40 | SEED2_VA |
 | `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation (Stand 32e6466) | +2,0 % / +0,7 % / +1,4 % | +0,9 % / +0,7 % / +0,4 % |
-| `parser_coverage.py`: Parser-Abdeckung Turnierlisten / je Karte | 90,9 % / 63,5 % | |
+| `parser_coverage.py`: Parser-Abdeckung Turnierlisten / je Karte | 93,2 % / 80,1 % | |
 
 | Vorprüfung (GreedyBot, 100 Partien, `--schnell`) | Seed 1 | Seed 2 |
 |---|---|---|
-| `matchups.py`: Matchup-r / MAE / Feld-r | +0,22 / 22,0 / +0,34 | +0,20 / 21,6 / +0,34 |
-| `validate.py`: Spearman (40 Partien) | +0,37 | +0,38 |
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,24 / 22,1 / +0,39 | +0,20 / 21,6 / +0,38 |
+| `validate.py`: Spearman (40 Partien) | +0,42 | +0,41 |
 
 Der MAE ist mit 40 Partien je Matchup durch Stichprobenrauschen etwas höher als mit 100; Vergleiche
 deshalb immer mit gleicher Partienzahl.

@@ -91,6 +91,9 @@ def parse_keywords(text: str) -> dict:
         line = _REMINDER_RE.sub("", line).strip()
         # Nur Keywords am Zeilenanfang zählen ("TANK", "ASSAULT 2", "DEFLECT, GANKING"),
         # der Rest der Zeile ist Effekttext.
+        line = line.lstrip(", ")                       # ", SHIELD 2" (Garen - Rugged)
+        if line.lower() in ("ganking", "hidden", "tank", "deflect"):
+            line = line.upper()                           # Laurent Bladekeeper: "Ganking"
         head = re.match(r"^((?:[A-Z]{4,}(?:\s+\d+)?\s*,?\s*)+)", line)
         if not head:
             continue

@@ -42,11 +42,11 @@ Turnierlisten (Ausgangswert 67,7 %, erreicht 90,0 % am 16.12.2026, jetzt 90,9 %;
 |---|---|---|
 | Karten aus Galerie, Riftcodex, GitHub laden | erledigt | – |
 | Abdeckungsbericht pro Set und Turnierlisten (`parser_coverage.py`) | erledigt | #10 |
-| Text-Parser: Abdeckung der Turnierlisten auf 90 % | erledigt (90,0 %) | #11 |
+| Text-Parser: Abdeckung der Turnierlisten auf 90 % | erledigt (90,0 %, jetzt 93,2 %) | #11 |
 | Kartendaten-Update ohne Handarbeit (`fetch_data.py`, `sets.json` inkl. Radiance/Legacy) | erledigt | #12 |
 | CI-Prüfung: fehlende Karten und Parser-Abdeckung (`parser_coverage.py --check`, Ratsche `MIN_COVERAGE`) | erledigt | #13 |
 | Legacy (LGC) einlesen und Abdeckung pro Set prüfen, sobald die Karten in der Galerie stehen (ab 29.01.2027) | offen | #36 |
-| Parser: Abdeckung je Karte (alle Karten einmal) auf 80 % für neue Sets | in Arbeit (63,5 %) | #43 |
+| Parser: Abdeckung je Karte (alle Karten einmal) auf 80 % für neue Sets | erledigt (80,1 %, Turnierlisten 93,2 %; XP/Level bewusst ausgelassen, siehe #8) | #43 |
 
 ## Stufe 3: Deck-Optimierer
 
