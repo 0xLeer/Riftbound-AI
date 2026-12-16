@@ -1,0 +1,76 @@
+# Roadmap
+
+Stand: 16.12.2026. Status: **offen** / **in Arbeit** / **erledigt**.
+Jede offene Aufgabe hat ein GitHub-Issue mit Label `stufe-1` bis `stufe-4`.
+Ein PR, der eine Aufgabe erledigt, schreibt `Closes #<nr>` in die Beschreibung.
+Nach jedem gemergten PR wird diese Datei aktualisiert (siehe `CLAUDE.md`).
+
+Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn Stufe 1 ihr Ziel erreicht.
+
+## Stufe 1: Simulation treffsicher machen
+
+**Ziel-Messwert:** kreuzvalidierte Matchup-Vorhersage klar besser als pauschal 50 %, und
+`matchups.py` Matchup-r **≥ +0,40** bei MAE **≤ 15 Pkt.** auf Seed 1 und 2.
+**Stand:** Matchup-r +0,20 / +0,15, MAE 23,3 / 23,9 (Messbasis in `CLAUDE.md`).
+
+| Aufgabe | Status | Issue |
+|---|---|---|
+| Effekt-System, Legenden, Showdowns, Hidden, Empower (v0.2–v0.4) | erledigt | – |
+| LookaheadBot (66 % gegen GreedyBot) | erledigt | – |
+| Matchup-Validierung `matchups.py` | erledigt | – |
+| Arbeitsumfeld (CLAUDE.md, Skills, Hooks, CI) und reproduzierbare Messbasis | in Arbeit | PR #1 |
+| Kreuzvalidierung als Skript | offen | #2 |
+| Bot: reaktive Decks halten Ressourcen offen | offen | #3 |
+| Bot: Mehrfachangriffe durch Bereitmachen | offen | #4 |
+| Mechanik: Sand-Soldaten / WEAPONMASTER (Azir) | offen | #5 |
+| Mechanik: Ausrüstung wird zur Einheit (Orianna) | offen | #6 |
+| Mechanik: Tausch- und Kopiereffekte | offen | #7 |
+| Mechanik: XP/Level, Flow, Show Off, Predict, Equip-Kosten | offen | #8 |
+| Fähigkeiten der restlichen Legenden | offen | #9 |
+
+## Stufe 2: Neue Sets automatisch einlesen
+
+**Ziel-Messwert:** Bei einem neuen Set versteht der Parser **≥ 90 %** der Kartentexte in den
+Turnierlisten (heute ca. 67 %), und `import_meta.py` meldet **0 fehlende Karten**, ohne Handarbeit.
+
+| Aufgabe | Status | Issue |
+|---|---|---|
+| Karten aus Galerie, Riftcodex, GitHub laden | erledigt | – |
+| Abdeckungsbericht pro Set und Turnierlisten | offen | #10 |
+| Text-Parser: Abdeckung der Turnierlisten auf 90 % | offen | #11 |
+| Kartendaten-Update ohne Handarbeit | offen | #12 |
+| CI-Prüfung: fehlende Karten in Turnierlisten | offen | #13 |
+
+## Stufe 3: Deck-Optimierer
+
+**Voraussetzung:** Ziel von Stufe 1 erreicht.
+**Ziel-Messwert:** Vorgeschlagene Liste schlägt die Konsens-Liste in der Simulation gegen das
+Meta-Feld um **≥ 2 Pkt.** auf zwei Seeds, und der Rückwärtstest findet die Änderungen, mit denen
+echte Spieler später besser abgeschnitten haben, häufiger als Zufall.
+
+| Aufgabe | Status | Issue |
+|---|---|---|
+| Konsens-Liste aus Turnierlisten (`consensus_list.py`) | erledigt | – |
+| Kartentausch-Suche gegen das Meta-Feld | offen | #14 |
+| Rückwärtstest mit Verlaufsdaten | offen | #15 |
+| Sideboard-Vorschläge für kritische Matchups | offen | #16 |
+
+## Stufe 4: Meta-Radar-Updates
+
+**Ziel-Messwert:** Erwartete Siegquote eines Stands sagt die echten Siegquoten des nächsten
+Stands mit Rangkorrelation **≥ 0,6** voraus; ein Update dauert **≤ 30 Min.** inkl. Exporte.
+
+| Aufgabe | Status | Issue |
+|---|---|---|
+| Meta-Radar (Tierliste, Matchups, Fokus, Konsens-Listen) | erledigt | – |
+| Automatisches Archiv in `data/history/` | erledigt | – |
+| Skill `meta-update` | in Arbeit | PR #1 |
+| Prognose-Check: Tierliste gegen Folgewoche | offen | #17 |
+| Trendverlauf über mehrere Stände im Meta-Radar | offen | #18 |
+| Export-Dateien beim Import prüfen | offen | #19 |
+| Set- und Bann-Kalender pflegen | offen | #20 |
+
+## Nächster Schritt
+
+**#2 Kreuzvalidierung als Skript.** Der Ziel-Messwert von Stufe 1 muss messbar sein, bevor
+an Bot oder Engine gearbeitet wird.

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Edit(/data/history/**)",
+      "Write(/data/history/**)",
+      "Edit(/data/meta_top3.json)",
+      "Write(/data/meta_top3.json)",
+      "Edit(/data/meta_decks.json)",
+      "Write(/data/meta_decks.json)",
+      "Edit(/data/meta_rows.json)",
+      "Write(/data/meta_rows.json)",
+      "Edit(/data/meta_field.json)",
+      "Write(/data/meta_field.json)",
+      "Edit(/data/winrate_matrix.json)",
+      "Write(/data/winrate_matrix.json)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/daten_schutz.py\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/pytest_nach_aenderung.py\"",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}
