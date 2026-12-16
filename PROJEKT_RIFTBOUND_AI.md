@@ -138,6 +138,22 @@ Verlauf: v0.1 nur Einheiten (+0,09) → v0.2 Effekt-System + Legenden (+0,27 auf
 Reaktionsfenster, Ressourcen zurückhalten → v0.4 Todesschutz, Wählen-Auslöser, Mighty-Keywords,
 Matchup-Validierung, Meta-Radar.
 
+**#3 Reaktive Decks halten Ressourcen offen (16.12.2026): hilft nicht.** Vier Bot-Varianten
+gemessen (Seed 1 / 2, `matchups.py` 100 Partien, 24 Legenden), alle im Seed-Rauschen:
+
+| Variante | Matchup-r | MAE | Feld-r |
+|---|---|---|---|
+| Ausgangswert (main) | +0,20 / +0,15 | 23,3 / 23,9 | +0,25 / +0,21 |
+| Kampftricks nur so weit, wie bezahlbar | +0,20 / +0,15 | 23,1 / 23,9 | +0,25 / +0,21 |
+| Showdown-Schwelle 0,3 statt 0,8, Kosten halbiert | +0,20 / +0,15 | 23,4 / 23,6 | +0,27 / +0,25 |
+| Reserve 0 bzw. 2 Karten statt 1 | +0,19–0,20 / +0,15–0,16 | 23,4–23,6 / 23,6–24,0 | +0,23–0,24 / +0,20–0,24 |
+| Reaktive Entfernung am Ende des gegnerischen Zugs | +0,20 / +0,15 | 23,3 / 23,9 | +0,25 / +0,21 |
+
+Fehleranalyse (`scripts/sim_bias.py`): Die simulierte Siegquote gegen das Feld hängt fast nur an
+der Summe der Einheiten-Might im Deck (r = +0,78; echt nur +0,13). Reaktionen (−0,55) und
+Ausrüstung (−0,59) drücken die simulierte Siegquote, echt kaum. Die Simulation unterschätzt also
+nicht das Zurückhalten von Ressourcen, sondern den Wert von Zaubern und Ausrüstung insgesamt.
+
 **Bekannte systematische Fehler:** Simulierte Matchups streuen ~3× so stark wie echte.
 Aggro-Decks mit vielen Einheiten werden überschätzt (Rengar, Fiora, Kai'Sa, Mordekaiser).
 Reaktive Decks und Decks mit Spezialmechaniken werden unterschätzt (Irelia, Azir, Lillia, Ornn).
