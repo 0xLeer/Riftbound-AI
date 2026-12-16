@@ -8,8 +8,8 @@ Skill = 1 − Fehler(Modell) / Fehler(pauschal 50 %), Fehler nach Partien gewich
 |---|---|---|---|---|---|
 | 50 % | +0.0% | +0.0% | 9.8 Pkt. | 9.8 Pkt. | 50% / 50% |
 | Stärke | +0.7% | +0.7% | 9.8 Pkt. | 9.8 Pkt. | 59% / 59% |
-| Simulation | +0.9% | -0.6% | 9.8 Pkt. | 9.8 Pkt. | 56% / 54% |
-| Stärke + Simulation | +0.8% | -0.5% | 9.8 Pkt. | 9.8 Pkt. | 57% / 60% |
+| Simulation | +0.7% | -0.6% | 9.8 Pkt. | 9.8 Pkt. | 55% / 55% |
+| Stärke + Simulation | +0.6% | -0.5% | 9.8 Pkt. | 9.8 Pkt. | 59% / 61% |
 | (erreichbar) | +65.2% | +65.2% | 5.8 Pkt. | 5.8 Pkt. | |
 
 ## Lesart

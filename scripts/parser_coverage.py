@@ -10,6 +10,7 @@ Aufruf:
   python scripts/parser_coverage.py                 # Bericht -> results/parser_coverage.md
   python scripts/parser_coverage.py --min 0.90      # Exit-Code 1, wenn Turnierlisten < 90 % (für CI)
   python scripts/parser_coverage.py --set rad       # nur ein Set, mit allen offenen Sätzen
+  python scripts/parser_coverage.py --check         # CI (#13): Untergrenze aus MIN_COVERAGE, fehlende Karten = Fehler
 """
 from __future__ import annotations
 
@@ -25,6 +26,11 @@ sys.path.insert(0, str(ROOT))
 from riftbound.cards import load_cards  # noqa: E402
 from riftbound.effects import script_for  # noqa: E402
 from riftbound.meta import load_meta_decks  # noqa: E402
+
+# Untergrenze für die CI (Issue #13). Wird nach jeder Parser-Runde auf den erreichten Wert
+# angehoben (Ratsche), Ziel der Stufe 2 ist 0.90. So kann keine Änderung die Abdeckung senken.
+MIN_COVERAGE = 0.84
+TARGET_COVERAGE = 0.90
 
 # Kartentypen ohne Effekttext, den der Parser übersetzen muss
 SKIP_TYPES = ("Rune", "Battlefield", "Legend")
@@ -106,6 +112,8 @@ def build(cards, decks, only_set: str | None = None, top: int = 40) -> tuple[lis
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--min", type=float, default=None, help="Mindestabdeckung der Turnierlisten (0-1)")
+    ap.add_argument("--check", action="store_true",
+                    help=f"CI: Fehler bei Abdeckung < MIN_COVERAGE ({MIN_COVERAGE:.0%}) oder fehlenden Karten")
     ap.add_argument("--set", dest="only_set", default=None)
     ap.add_argument("--top", type=int, default=40)
     ap.add_argument("--out", default=str(ROOT / "results" / "parser_coverage.md"))
@@ -113,17 +121,27 @@ def main(argv=None) -> int:
 
     cards = load_cards()
     decks, missing = load_meta_decks(cards)
+    if args.check:
+        args.out = args.out if args.out != str(ROOT / "results" / "parser_coverage.md") else None
     lines, meta_cov = build(cards, decks, args.only_set, args.top)
-    if args.only_set is None:
+    if args.only_set is None and args.out:
         Path(args.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines[:12]))
     print(f"Parser-Abdeckung Turnierlisten: {meta_cov:.1%}")
+    rc = 0
     if missing:
         print("Fehlende Kartennamen:", ", ".join(sorted(missing)))
-    if args.min is not None and meta_cov < args.min:
-        print(f"FEHLER: Abdeckung {meta_cov:.1%} liegt unter dem Zielwert {args.min:.0%}")
-        return 1
-    return 0
+        if args.check:
+            print("FEHLER: Turnierlisten enthalten Karten, die in den Kartendaten fehlen. "
+                  "Abhilfe: python scripts/fetch_data.py oder Eintrag in data/extra-cards.json")
+            rc = 1
+    minimum = args.min if args.min is not None else (MIN_COVERAGE if args.check else None)
+    if minimum is not None and meta_cov < minimum:
+        print(f"FEHLER: Abdeckung {meta_cov:.1%} liegt unter der Untergrenze {minimum:.0%}")
+        rc = 1
+    if args.check and rc == 0:
+        print(f"OK: 0 fehlende Karten, Abdeckung {meta_cov:.1%} >= {minimum:.0%} (Ziel {TARGET_COVERAGE:.0%})")
+    return rc
 
 
 if __name__ == "__main__":
