@@ -80,7 +80,7 @@ Stands mit Rangkorrelation **≥ 0,6** voraus; ein Update dauert **≤ 30 Min.**
 ## Nächster Schritt
 
 Stufe 1 ist ohne Ziel abgeschlossen: Weder Legenden-Mechaniken noch stärkere Bots (#42) heben die
-Matchup-r über ~0,2 (Ziel +0,40). Vorschlag: Stufe-1-Arbeit pausieren, bis Stufe 2 den Parser weiter
-ausgebaut hat (nach PR #40 Messbasis neu messen), und dann mit `scripts/messung.py` prüfen, ob die
-Matchup-r steigt. Ein MCTS-Bot ist die verbleibende Bot-Idee, kostet aber ein Vielfaches an Rechenzeit
-(Messung eher lokal über Nacht) und ist nach #42 wenig aussichtsreich.
+Matchup-r über ~0,2 (Ziel +0,40). **Entscheidung Kemal (16.12.2026): Stufe 1 pausiert, Parser zuerst.**
+Stufe 1 wird wieder aufgenommen, wenn Stufe 2 den Parser weiter ausgebaut hat: dann mit
+`scripts/messung.py` (inkl. Kreuzvalidierung) prüfen, ob die Matchup-r steigt. Ein MCTS-Bot bleibt die
+letzte Bot-Idee, ist aber teuer (Messung eher lokal über Nacht) und nach #42 wenig aussichtsreich.
