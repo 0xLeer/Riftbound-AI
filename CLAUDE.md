@@ -23,6 +23,17 @@ Ausführlicher Projektstand: `PROJEKT_RIFTBOUND_AI.md`. Vor Code-Änderungen ode
   Sie entstehen nur aus Browser-Exporten und `scripts/import_meta.py`. Ein Hook blockiert das.
 - Neue Engine-Regeln bekommen einen Test in `tests/`.
 
+## Roadmap und nächster Schritt
+
+- `ROADMAP.md` ist das Tracking: vier Stufen, Aufgaben mit Status, Ziel-Messwert je Stufe.
+  Jede offene Aufgabe hat ein GitHub-Issue (Label `stufe-1` bis `stufe-4`).
+- PRs, die eine Aufgabe erledigen, schreiben `Closes #<nr>` in die Beschreibung.
+- **Nach jedem gemergten PR `ROADMAP.md` aktualisieren:** Status, erreichte Messwerte,
+  Abschnitt "Nächster Schritt". Neue Aufgaben bekommen ein Issue mit Label.
+- Auf die Frage **"Was ist als Nächstes zu tun?"** anhand von `ROADMAP.md` mit genau
+  **einem** konkreten nächsten Schritt antworten (Issue-Nummer, was zu tun ist, woran man
+  erkennt, dass es fertig ist). Keine Liste von Optionen.
+
 ## Aufbau
 
 ```
@@ -33,6 +44,7 @@ scripts/     meta_radar.py (Hauptwerkzeug), best_deck.py, consensus_list.py, imp
 data/        Karten, Turnierlisten, Platzierungen, Winrate-Matrix, history/ (archivierte Matrizen)
 results/     meta_radar.html/.md, empfehlung.md, matchup_validation.md, Berichte
 tests/       pytest (Engine-Regeln + Hook-Schutz)
+ROADMAP.md   Stufen, Aufgaben, Status, Ziel-Messwerte
 .claude/     Skills, Subagents, Hooks
 ```
 
@@ -59,6 +71,7 @@ python scripts/validate.py --games 40 --seed 1 --procs 4                 # Sim v
 | 165 Matchups Sim vs. echt (`matchups.py`) | r = +0,16, mittlerer Fehler 23,6 Pkt. (Rauschen echt: 5,6) |
 | Siegquote gegen das Feld Sim vs. echt (`matchups.py`) | r = +0,19 |
 | Kreuzvalidierte Matchup-Vorhersage | nicht besser als pauschal 50 % |
+| LookaheadBot vs. GreedyBot | 66 % Siege, Simulation dadurch nicht realistischer |
 
 **Messbasis für Vergleiche** (Code-Stand 7cee938, reproduzierbar, Befehle wie oben):
 
@@ -69,7 +82,6 @@ python scripts/validate.py --games 40 --seed 1 --procs 4                 # Sim v
 
 Gleicher Seed liefert exakt gleiche Zahlen. Zwischen Seeds schwankt die Matchup-r um ~0,05:
 Verbesserungen unter diesem Wert sind Rauschen.
-| LookaheadBot vs. GreedyBot | 66 % Siege, Simulation dadurch nicht realistischer |
 
 Bekannte Fehler: simulierte Matchups streuen ~3x so stark wie echte. Aggro-Decks
 (Rengar, Fiora, Kai'Sa, Mordekaiser) werden überschätzt, reaktive Decks und Spezialmechaniken

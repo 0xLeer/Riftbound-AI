@@ -23,7 +23,7 @@ in `CLAUDE.md` vergleichen; weicht sie ab, hat sich Code oder Datenstand geände
 
 ## 2. Genau eine Änderung
 
-- Eine Hypothese aus der Baustellenliste in `CLAUDE.md` (z. B. "reaktive Bots halten
+- Eine offene Aufgabe aus Stufe 1 in `ROADMAP.md` (z. B. #3 "reaktive Bots halten
   Ressourcen offen"). Vorher aufschreiben, welche Zahl sich wie bewegen soll.
 - Regelfragen gegen die offiziellen Core Rules prüfen (Subagent `regel-pruefer`).
 - Neue Regel/Mechanik bekommt einen Test in `tests/`. `pytest` läuft per Hook automatisch.
@@ -49,3 +49,4 @@ für vorher und nachher, damit Zufall nicht als Fortschritt zählt.
 - `results/matchup_validation.md` mit dem neuen Stand committen.
 - Weiterhin klar sagen: Die Simulation ist Forschungswerkzeug, solange die
   kreuzvalidierte Matchup-Vorhersage nicht besser als 50 % ist.
+- Im PR `Closes #<nr>` angeben; nach dem Merge `ROADMAP.md` aktualisieren.
