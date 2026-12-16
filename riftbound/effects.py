@@ -68,6 +68,15 @@ def _p(m): return ("draw", {"n": int(m[1])})
 @pat(r"discard (\d+), then draw (\d+)")
 def _p(m): return ("loot", {"discard": int(m[1]), "draw": int(m[2])})
 
+@pat(r"choose a non-unit card from it, and recycle that card")
+def _p(m): return ("opp_strip", {"nonunit": True, "recycle": True})
+
+@pat(r"choose a card from it, and they discard that card")
+def _p(m): return ("opp_strip", {"nonunit": False, "recycle": False})
+
+@pat(r"an additional \+(\d+) might this turn if it is the only unit you control there")
+def _p(m): return ("pump_if_alone", {"n": int(m[1])})
+
 @pat(r"(?:they|opponent) discards? (\d+)")
 def _p(m): return ("opp_discard", {"n": int(m[1])})
 
@@ -124,6 +133,19 @@ def _p(m): return ("pump", {"n": int(m[1])})
 
 @pat(r"give (?:me|myself) \+(\d+) might")
 def _p(m): return ("pump_self", {"n": int(m[1])})
+
+@pat(r"give (a unit|a friendly unit|it|me|friendly units there|friendly units here|your other units here) "
+     r"((?:(?:ganking|tank|deflect|shield|assault)(?: \d+)?(?:,? and |, )?)+) this turn")
+def _p(m):
+    kws = {k.upper(): int(n or 1) for k, n in re.findall(r"(ganking|tank|deflect|shield|assault)(?: (\d+))?", m[2], re.I)}
+    who = m[1].lower()
+    return ("temp_kw", {"kws": kws, "who": "self" if who == "me" else "all" if "units" in who else "one"})
+
+@pat(r"its controller plays a gold gear token")
+def _p(m): return ("gold", {"opp": True})
+
+@pat(r"^exhaust all friendly units$")
+def _p(m): return ("exhaust_own", {})
 
 @pat(r"give (?:a unit|a friendly unit) assault (\d+)")
 def _p(m): return ("pump", {"n": int(m[1]), "attack_only": True})
@@ -201,7 +223,7 @@ def _p(m): return ("displace", {})
 def _p(m): return ("ready", {})
 
 @pat(r"ready (?:a|another|a friendly|another friendly) (?:friendly )?unit|ready me|ready your units")
-def _p(m): return ("ready", {"all": "your units" in m[0].lower()})
+def _p(m): return ("ready", {"all": "your units" in m[0].lower(), "self": m[0].lower() == "ready me"})
 
 @pat(r"(?:play|create) (a|an|one|two|three|four) (ready )?(\d+) might [\w' ]*?unit tokens?(?: with temporary)?(?: to your base| here| there)?")
 def _p(m):
@@ -312,6 +334,11 @@ STATIC_SENTENCES = [
     (r"i enter ready", "enter_ready"),
     (r"^(?:if i would die, )?kill [\w' ]+ instead|^heal me, exhaust me, and recall me", "death_shield"),
     (r"^while i'm mighty, i have", "mighty_kw"),
+    (r"^attach it to a unit you control", "equip"),
+    (r"as an additional cost to play me$", "opt_cost"),
+    (r"^this enters exhausted$", "enters_exhausted"),
+    (r"^(?:this|i) costs? \d+ less$|energy cost is reduced by the highest might|"
+     r"^this costs \d+ less if you control something that's empowered$", "self_discount"),
     (r"^i can be empowered up to|^i have \+\d+ might for each time i'm empowered|^i have \+\d+ might$", "empower"),
 ]
 
@@ -325,6 +352,12 @@ COND_MIGHT = [
      "exactly_one_other"),
     (r"^i have \+(?P<n>\d+) might for each token unit you control$", "per_token"),
     (r"^i have \+(?P<n>\d+) might while i'm attacking$|^while i'm attacking, i have \+(?P<n2>\d+) might$", "attacking"),
+]
+
+# Kostensenkung der Karte selbst: (Muster im ganzen Text, Bedingung)
+SELF_DISCOUNT = [
+    (r"If an opponent's score is within (\d+) points of the Victory Score, this costs (\d+) less", "opp_near_win"),
+    (r"This costs (\d+) less if you control something that's EMPOWERED", "own_empowered"),
 ]
 
 # Kostenzeilen von Keywords (EQUIP, EMPOWER): Parameter, keine Effektsätze
@@ -389,8 +422,21 @@ def script_for(card: Card) -> Script:
         sc.counter = {"min_power": int(re.search(r"Power cost (\d+) or more", text)[1])}
     elif re.search(r"Counter an enemy spell or ability that chooses", text):
         sc.counter = {"protect": True}
-    elif re.search(r"Counter a spell", text):
+    elif re.search(r"Counter (?:a|that) spell|\bcounter it\b", text):
         sc.counter = {}
+
+    for rx, cond in SELF_DISCOUNT:
+        m = re.search(rx, text)
+        if m:
+            nums = [int(x) for x in m.groups()]
+            sc.static.setdefault("self_discount", []).append((cond, nums[-1], nums[0] if len(nums) > 1 else 0))
+    if re.search(r"Energy cost is reduced by the highest Might among units you control", text):
+        sc.static.setdefault("self_discount", []).append(("highest_might", 0, 0))
+    m = re.search(r"(?:You may )?pay (\d*)(R*) as an additional cost to play me", text, re.I)
+    if m and (m[1] or m[2]):
+        sc.static["opt_cost"] = {"energy": int(m[1] or 0), "power": len(m[2])}
+    if re.search(r"This enters exhausted", text):
+        sc.static["enters_exhausted"] = True
 
     # Empower: "EMPOWER\n7" (Kosten) und "EMPOWERED\n[>] I have +7 Might"
     m = re.search(r"EMPOWER\s*\n?\s*—?\s*(\d*)(R*)(?: or [\dR]+)?\s*(?:\(|\n|$)", text)  # "1 or R": Energie-Variante
@@ -451,12 +497,15 @@ def script_for(card: Card) -> Script:
                 events = ["static"]
         prelude = None      # "Choose a unit." – Zielwahl, deren Wirkung im nächsten Satz steht
         for sentence in re.split(r"(?<=[.!])\s+|\.$|, then ", clean):
+            if_paid = bool(re.match(r"(?:you may )?if you paid the additional cost", sentence.strip(), re.I))
             sentence = re.sub(r"^(?:you may |if [^,]+, )", "", sentence.strip(), flags=re.I)
             if not sentence or sentence.lower().startswith(("as you play", "as an additional cost",
                                                               "choose a friendly unit and an enemy unit")):
                 continue
             sc.sentences += 1
             effs = parse_sentence(sentence)
+            if if_paid and "opt_cost" in sc.static:
+                effs = [(k, {**prm, "if_paid": True}) for k, prm in effs]
             low = sentence.lower().strip(" .")
             if not effs and prelude is None and re.match(r"^choose (?:an?|up to one|another|one) [^.]*$", low):
                 prelude = sentence
