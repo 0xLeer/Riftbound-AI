@@ -13,9 +13,12 @@ Regel: Eine Verbesserung gilt nur, wenn die Messzahl steigt. Immer gleiche Param
 Arbeitskopie muss sauber sein (`git status`). Dann für Seed 1 und Seed 2:
 
 ```bash
-python scripts/matchups.py --games 100 --legends 24 --seed 1 --procs 4 | tail -2
-python scripts/validate.py --games 40 --seed 1 --procs 4 | grep "Winrate-Matrix"
+python scripts/messung.py              # LookaheadBot, 40 Partien, Seed 1+2 + crossval (gut 2,5 h)
+python scripts/messung.py --schnell    # Vorprüfung mit GreedyBot (ca. 2 Min.)
 ```
+Seit #37 entscheidet die Messung mit dem LookaheadBot (40 Partien je Matchup bzw. je Deck).
+Die Vorprüfung mit `--schnell` zeigt nur, ob sich eine lange Messung lohnt. Lange Messungen
+im Hintergrund starten; passt es besser, lokal auf Kemals PC laufen lassen (CLAUDE.md).
 Notieren: Matchup-Korrelation r, mittlerer Fehler (MAE), Korrelation gegen das Feld
 (`matchups.py`) und Spearman gegen echte Siegquoten (`validate.py`). Mit der Messbasis
 in `CLAUDE.md` vergleichen; weicht sie ab, hat sich Code oder Datenstand geändert.
