@@ -18,7 +18,7 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | Effekt-System, Legenden, Showdowns, Hidden, Empower (v0.2–v0.4) | erledigt | – |
 | LookaheadBot (66 % gegen GreedyBot) | erledigt | – |
 | Matchup-Validierung `matchups.py` | erledigt | – |
-| Arbeitsumfeld (CLAUDE.md, Skills, Hooks, CI) und reproduzierbare Messbasis | in Arbeit | PR #1 |
+| Arbeitsumfeld (CLAUDE.md, Skills, Hooks, CI) und reproduzierbare Messbasis | erledigt | PR #1 |
 | Kreuzvalidierung als Skript | offen | #2 |
 | Bot: reaktive Decks halten Ressourcen offen | offen | #3 |
 | Bot: Mehrfachangriffe durch Bereitmachen | offen | #4 |
@@ -64,7 +64,7 @@ Stands mit Rangkorrelation **≥ 0,6** voraus; ein Update dauert **≤ 30 Min.**
 |---|---|---|
 | Meta-Radar (Tierliste, Matchups, Fokus, Konsens-Listen) | erledigt | – |
 | Automatisches Archiv in `data/history/` | erledigt | – |
-| Skill `meta-update` | in Arbeit | PR #1 |
+| Skill `meta-update` | erledigt | PR #1 |
 | Prognose-Check: Tierliste gegen Folgewoche | offen | #17 |
 | Trendverlauf über mehrere Stände im Meta-Radar | offen | #18 |
 | Export-Dateien beim Import prüfen | offen | #19 |
