@@ -28,7 +28,8 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | Mechanik: Sand-Soldaten / WEAPONMASTER (Azir): Azir-Fehler −27 → −12 Pkt. | erledigt | #5 |
 | Mechanik: Ausrüstung wird zur Einheit (Orianna): verworfen, Feld-r fällt | erledigt | #6 |
 | Mechanik: Tausch- und Kopiereffekte (Vex-Fehler −6 → −1 Pkt.) | erledigt | #7 |
-| Mechanik: Equip-Kosten verworfen (schlechter); XP/Level, Flow, Show Off, Predict offen | in Arbeit | #8 |
+| Mechanik: Equip-Kosten und XP/Level verworfen (schlechter), Show Off schon abgedeckt | erledigt | #8 |
+| Bot: LookaheadBot als Messbot (Feld-r +0,41 / +0,40 statt +0,23 / +0,28) | offen | #37 |
 | Fähigkeiten der restlichen Legenden: Evelynn verworfen, fehlende Legenden schon überschätzt | erledigt | #9 |
 
 ## Stufe 2: Neue Sets automatisch einlesen
@@ -75,5 +76,6 @@ Stands mit Rangkorrelation **≥ 0,6** voraus; ein Update dauert **≤ 30 Min.**
 
 ## Nächster Schritt
 
-**LookaheadBot als Messbot (neue Aufgabe).** Größter Hebel bisher: Feld-r +0,41 / +0,40 statt
-+0,23 / +0,28 (20 Partien je Matchup). Danach #8 Rest (XP/Level, Flow, Show Off, Predict).
+**#37 LookaheadBot als Messbot.** Größter Hebel bisher: Feld-r +0,41 / +0,40 statt +0,23 / +0,28
+(20 Partien je Matchup). Wartet auf Kemals Entscheidung zu Partienzahl und Laufort (Cloud oder lokal).
+Fertig, wenn die neue Messbasis mit LookaheadBot in CLAUDE.md steht.
