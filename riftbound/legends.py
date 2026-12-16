@@ -225,6 +225,7 @@ class Legend:
             if plan:
                 g._pay(p, plan)
                 self.ready = False
-                g._fx_tokens(p, {"count": 1, "might": 2 if self.is_("azir") else 1, "ready": False}, None, None)
+                g._fx_tokens(p, {"count": 1, "might": 2 if self.is_("azir") else 1, "ready": False,
+                                 "sand": self.is_("azir")}, None, None)
                 return True
         return False
