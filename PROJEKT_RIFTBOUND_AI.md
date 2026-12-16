@@ -1,0 +1,177 @@
+# Riftbound AI – Projekt-Übergabe
+
+Stand: 15.12.2026 · Besitzer: Kemal (GitHub: 0xLeer) · Lokaler Ordner: `Dokumente\riftbound-ai`
+
+Diese Datei hat zwei Teile:
+- **Teil A** kommt in die Projekt-Anweisungen („Set project instructions“).
+- **Teil B** kommt als Datei ins Projektwissen. Am einfachsten lädst du diese ganze Datei hoch.
+
+---
+
+## TEIL A – Projekt-Anweisungen (in „Set project instructions“ kopieren)
+
+```
+Du unterstützt mich bei "Riftbound AI": einem Python-Werkzeug, mit dem ich im
+Riftbound-TCG (Riot Games) kompetitiv so gut wie möglich aufgestellt sein will –
+für das aktuelle und alle kommenden Sets.
+
+Arbeitsweise:
+- Antworte auf Deutsch. Erkläre bei jedem Schritt kurz, was er bewirkt und warum.
+- Den kompletten Projektstand findest du in PROJEKT_RIFTBOUND_AI.md im Projektwissen.
+  Lies ihn, bevor du Code änderst oder Empfehlungen gibst.
+- Entscheidungen (welches Deck, welche Liste) stützen wir auf ECHTE Turnierdaten
+  (Meta-Radar). Die eigene Spielsimulation ist ein Forschungswerkzeug: Sie hat
+  laut Kreuzvalidierung noch keine Vorhersagekraft für Matchups. Sage das offen,
+  wenn Simulationsergebnisse zitiert werden.
+- Jede Änderung an Engine/Bot wird gemessen (scripts/matchups.py bzw.
+  scripts/validate.py) – Verbesserung nur behaupten, wenn die Zahl steigt.
+- Aktuelle Infos (Sets, Banns, Turniere, Siegquoten) immer frisch nachschlagen,
+  nicht aus dem Gedächtnis.
+- Datenquellen: playriftbound.com (Kartengalerie, Regeln), riftdecks.com
+  (Turnierlisten, Winrate-Matrix), riftbound.zone (Turnierberichte).
+```
+
+---
+
+## TEIL B – Projektwissen
+
+### 1. Ziel
+
+Ein Werkzeug, das zu jedem Set beantwortet:
+1. Welche Legende/welches Deck hat gegen das aktuelle Meta die höchste Siegchance?
+2. Welche Liste genau, und welche Matchups sind kritisch?
+3. Langfristig: eine Simulation, mit der man Decks testen kann, bevor es echte Daten gibt.
+
+### 2. Aktuelles Ergebnis (Radiance, nach dem Bann vom 23.11.2026)
+
+Grundlage: 19.532 echte Partien aus 180 Turnieren (riftdecks.com-Winrate-Matrix).
+
+| Tier | Legende | Erwartete Siegquote vs. Feld | Platz-1-Chance |
+|---|---|---|---|
+| S | Sett – The Boss | 56,6 % | 60 % |
+| S | Draven | 56,2 % | 40 % |
+| A | Fiora | 54,8 % | 0 % |
+| A | Rek'Sai | 54,2 % | 0 % |
+| A | Vex | 53,5 % | 0 % |
+| A | Irelia | 53,2 % | 0 % |
+
+**Empfehlung: Sett – The Boss.** Gegenprobe mit den Platzierungen bestätigt das: beste
+Durchschnittsplatzierung, 7 Top-8 aus 100 Decks, Platz 2 beim RC Las Vegas.
+Kritische Matchups: Vex 40 %, Diana 43 %, Nasus/Evelynn 47 %. Stark gegen Ornn 78 %, Lillia 70 %.
+
+**Empfohlene Liste** (Collin K, Platz 2, RC Las Vegas, 390 Spieler, 11-1-2):
+Legende Sett, The Boss · Champion Sett, Kingpin ·
+3 Irresistible Faefolk, 3 Pit Rookie, 3 Trifarian Captain, 3 First Mate, 3 Fiora, Victorious,
+2 Kayle, Justified, 2 Rengar, Trophy Hunter, 2 Vi, Peacekeeper, 2 Ruin Runner,
+1 Kinkou Initiate, 1 Nidalee, Cat Form, 3 Pillaged Armory, 3 Punch First, 3 Showstopper,
+3 Call to Glory, 2 Rampage ·
+Schlachtfelder: Amateur Recital, Monastery of Hirana, Valley of Idols · Runen: 6 Body, 6 Order ·
+Sideboard: 3 Decree of Strength, 2 Repulse, 2 Stalwart Goatherd, 1 Rampage, 1 Vi, Peacekeeper,
+1 Mordekaiser, Dominating.
+
+Einschränkungen: Sett wird selten gespielt (3 % Meta-Anteil), auch von Profis. Ein Teil des
+Vorsprungs kann an den Spielern liegen. Die Top 5 liegen nur 3 Prozentpunkte auseinander.
+
+### 3. Projektaufbau
+
+```
+riftbound-ai/
+  riftbound/
+    cards.py     Karten laden (offizielle Galerie > Riftcodex > GitHub > extra-cards.json),
+                 Keywords erkennen, Namen abgleichen
+    decks.py     Decklisten (39 Karten + Champion = 40), Auto-Deckbauer
+    meta.py      Turnierlisten importieren
+    effects.py   Text-Parser: Kartentext -> Effekte, Auslöser, aktivierbare Fähigkeiten,
+                 Konter, Empower
+    legends.py   Fähigkeiten der 26 meistgespielten Legenden
+    engine.py    Regel-Engine (Phasen, Runen, Kampf, Showdowns, Hidden, Ausrüstung, Token,
+                 Punkte, clone() für Vorausschau)
+    bots.py      RandomBot, GreedyBot (Heuristik), LookaheadBot (spielt Züge voraus)
+    sim.py       Matches und Rundenturniere
+  scripts/
+    browser/1_karten.js          Kartengalerie exportieren
+    browser/2_turnierlisten.js   Turniere + Top-3-Listen pro Legende sammeln
+    browser/3_siegquoten.js      Winrate-Matrix exportieren
+    import_meta.py               meta_top3.json -> meta_decks.json + meta_rows.json
+    meta_radar.py                ★ Hauptwerkzeug: Tierliste, Trend, Matchups, Fokus, Listen
+    best_deck.py                 Rangliste (erwartete Siegquote vs. Feld)
+    consensus_list.py            Konsens-Liste einer Legende
+    matchups.py                  Simulation auf Matchup-Ebene gegen echte Daten prüfen
+    validate.py                  Simulation auf Legenden-Ebene prüfen
+    run_meta.py / run_tournament.py   Simulations-Turniere
+  data/          Karten, Turnierlisten, Platzierungen, Winrate-Matrix, history/ (Verlauf)
+  results/       meta_radar.html/.md, empfehlung.md, Validierungsberichte
+  tests/         18 Tests (pytest)
+```
+
+Python 3, Abhängigkeiten: pytest (Tests), numpy (nur für Analysen). Keine weiteren Pakete nötig.
+
+### 4. Meta-Update (jedes neue Set / jede Turnierwoche)
+
+1. **Karten:** https://playriftbound.com/en-us/card-gallery/ → F12 → Konsole →
+   `scripts/browser/1_karten.js` einfügen → `data/playriftbound-cards.json`
+2. **Turnierlisten:** https://riftdecks.com/riftbound-tournaments → in
+   `2_turnierlisten.js` oben `SINCE` (Set-Start/Bann-Datum) und `META_TAG` anpassen →
+   ausführen (10–20 Min.) → `data/meta_top3.json` → `python scripts/import_meta.py`
+3. **Siegquoten:** https://riftdecks.com/stats/winrate (Metagame wählen) →
+   `3_siegquoten.js` → `data/winrate_matrix.json`
+4. **Auswerten:** `python scripts/meta_radar.py --legend <Legende>` →
+   `results/meta_radar.html` öffnen
+5. Optional: `python scripts/matchups.py`, um zu prüfen, wie gut die Simulation das neue Set trifft
+
+Hinweise: Chrome einmal erlauben, dass riftdecks.com mehrere Dateien herunterladen darf.
+Fehlen Karten, meldet `import_meta.py` die Namen. Dann Schritt 1 wiederholen oder die Karte
+in `data/extra-cards.json` nachtragen.
+
+### 5. Stand der Simulation (ehrliche Bewertung)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Echte Daten in sich (Platzierung vs. Siegquote) | 0,94; Zuverlässigkeit 0,87 |
+| Simulation: Legenden-Rangfolge vs. echte Siegquoten | +0,35 |
+| Simulation: 165 Matchups vs. echte Matchups | r = +0,16, mittlerer Fehler 24 Punkte (Rauschen der echten Daten: 6) |
+| Kreuzvalidierte Matchup-Vorhersage | nicht besser als pauschal 50 % |
+| LookaheadBot vs. GreedyBot | 66 % Siege; macht die Simulation aber nicht realistischer |
+
+Verlauf: v0.1 nur Einheiten (+0,09) → v0.2 Effekt-System + Legenden (+0,27 auf Platzierungen)
+→ v0.3 Fähigkeiten, Ressourcen-Ausrüstung, Empower, Hidden, Showdowns auf leeren Feldern,
+Reaktionsfenster, Ressourcen zurückhalten → v0.4 Todesschutz, Wählen-Auslöser, Mighty-Keywords,
+Matchup-Validierung, Meta-Radar.
+
+**Bekannte systematische Fehler:** Simulierte Matchups streuen ~3× so stark wie echte.
+Aggro-Decks mit vielen Einheiten werden überschätzt (Rengar, Fiora, Kai'Sa, Mordekaiser).
+Reaktive Decks und Decks mit Spezialmechaniken werden unterschätzt (Irelia, Azir, Lillia, Ornn).
+Textabdeckung erklärt das nicht (Korrelation 0,16). Vermutete Ursachen: Spielweise der Bots
+und fehlende Spezialmechaniken.
+
+**Offene Baustellen (vermutete Wirkung absteigend):**
+1. Bot-Spielweise reaktiver Decks: Ressourcen offen halten, Mehrfachangriffe durch Bereitmachen
+2. Spezialmechaniken: Sand-Soldaten/WEAPONMASTER (Azir), Ausrüstung → Einheit (Orianna),
+   Tausch-/Kopiereffekte (Switcheroo, Tideturner, Temporal Breach, Mirror Image)
+3. XP/Level, Flow, Show Off, Predict, Equip-Kosten
+4. Fähigkeiten der übrigen Legenden
+5. Später: MCTS bzw. Self-Play-Reinforcement-Learning (gymnasium, stable-baselines3);
+   Deck-Optimierer erst, wenn die Matchup-Validierung klar über 50:50 liegt
+
+### 6. Wichtige Regeln (wie in der Engine umgesetzt)
+
+- 1v1: 8 Punkte gewinnen. Erobern und Halten geben je 1 Punkt, jedes Schlachtfeld kann pro Zug
+  einmal gewertet werden. Final-Point-Regel: Der letzte Punkt durch Erobern zählt nur, wenn man
+  in diesem Zug jedes Schlachtfeld gewertet hat, sonst zieht man eine Karte.
+- Deck: Legende, 40 Karten (inkl. gewähltem Champion, max. 3 Kopien), 12 Runen,
+  3 Schlachtfelder (1 pro Partie aktiv)
+- Ablauf: 4 Startkarten, Mulligan bis zu 2. Pro Zug 2 Runen kanalisieren (zweiter Spieler im ersten
+  Zug 3), 1 Karte ziehen. Leeres Deck: Burn Out (Ablage mischen, Gegner bekommt 1 Punkt).
+- Rune erschöpfen = 1 Energie, recyceln = 1 Power ihrer Domäne
+- Einheiten kommen erschöpft ins Spiel (außer ACCELERATE). Bewegen erschöpft die Einheit.
+- Jede Bewegung auf ein nicht eigenes Schlachtfeld löst einen Showdown aus: Beide spielen
+  abwechselnd ACTION-/REACTION-Karten, dann folgt der Kampf. Überleben beide Seiten, gehen die
+  Angreifer zur Basis zurück.
+
+### 7. Datenquellen
+
+- Karten: https://playriftbound.com/en-us/card-gallery/ (offiziell, inkl. Radiance), Riftcodex,
+  github.com/apitcg/riftbound-tcg-data
+- Regeln: https://playriftbound.com/en-us/rules-hub/
+- Turniere und Siegquoten: https://riftdecks.com (Tournaments, Stats → Winrate)
+- Berichte: https://riftbound.zone

@@ -1,0 +1,2 @@
+pytest>=8
+# später: gymnasium, stable-baselines3, fastapi

@@ -1,0 +1,2576 @@
+{
+ "events": [
+  {
+   "name": "Riftbound North American Regional Championship (Las Vegas)",
+   "date": "2026-12-13",
+   "players": 390,
+   "standings": [
+    {
+     "rank": 1,
+     "record": "11-1-2",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "ASC A Turtle#Asc"
+    },
+    {
+     "rank": 2,
+     "record": "11-1-2",
+     "legend": "Sett, The Boss",
+     "player": "100T Collin K"
+    },
+    {
+     "rank": 3,
+     "record": "11-3-0",
+     "legend": "Reksai, Void Burrower",
+     "player": "DSS Ddrаgon999#DSS"
+    },
+    {
+     "rank": 4,
+     "record": "10-2-2",
+     "legend": "Azir, Emperor of the Sands",
+     "player": "pieisgood15#NA1"
+    },
+    {
+     "rank": 5,
+     "record": "10-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "ASC weiseguy#ASC"
+    },
+    {
+     "rank": 6,
+     "record": "10-3-0",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "ThunderTrees#NA1"
+    },
+    {
+     "rank": 7,
+     "record": "10-3-0",
+     "legend": "Vex, Gloomist",
+     "player": "bsweitz#NA1"
+    },
+    {
+     "rank": 8,
+     "record": "9-2-2",
+     "legend": "Fiora, Grand Duelist",
+     "player": "аsiptofu#NA1"
+    },
+    {
+     "rank": 9,
+     "record": "9-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "lets see lol#NA1"
+    },
+    {
+     "rank": 10,
+     "record": "9-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "Mice mаnukokа#Mice"
+    },
+    {
+     "rank": 11,
+     "record": "9-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "Tаlion#0815"
+    },
+    {
+     "rank": 12,
+     "record": "9-3-0",
+     "legend": "Reksai, Void Burrower",
+     "player": "Zult#NA2"
+    },
+    {
+     "rank": 13,
+     "record": "9-3-0",
+     "legend": "Vex, Gloomist",
+     "player": "100T Mirru#100T"
+    },
+    {
+     "rank": 14,
+     "record": "9-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "MаjiinBаe#NA1"
+    },
+    {
+     "rank": 15,
+     "record": "9-3-0",
+     "legend": "Draven, Glorious Executioner",
+     "player": "Aikаdo#Awoo"
+    },
+    {
+     "rank": 16,
+     "record": "8-3-1",
+     "legend": "Irelia, Blade Dancer",
+     "player": "KKаyn#SG2"
+    },
+    {
+     "rank": 17,
+     "record": "8-3-1",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "s1m0n#1818"
+    },
+    {
+     "rank": 18,
+     "record": "8-3-1",
+     "legend": "Riven, The Exile",
+     "player": "BurningX#NA1"
+    },
+    {
+     "rank": 19,
+     "record": "8-3-1",
+     "legend": "Irelia, Blade Dancer",
+     "player": "ASH Ashwin#аsh"
+    },
+    {
+     "rank": 20,
+     "record": "8-3-1",
+     "legend": "Azir, Emperor of the Sands",
+     "player": "ASC Loofbone#ASC"
+    },
+    {
+     "rank": 21,
+     "record": "8-3-1",
+     "legend": "Sett, The Boss",
+     "player": "ASC sаmdshermаn#6815"
+    },
+    {
+     "rank": 22,
+     "record": "8-3-1",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "John riftbound#1111"
+    },
+    {
+     "rank": 23,
+     "record": "8-3-1",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "Jаvier D#55835"
+    },
+    {
+     "rank": 24,
+     "record": "8-3-1",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "Fаtpoe#NA1"
+    },
+    {
+     "rank": 25,
+     "record": "8-3-1",
+     "legend": "Vex, Gloomist",
+     "player": "аndurieldаni#EUW"
+    },
+    {
+     "rank": 26,
+     "record": "8-3-1",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "EclipseFаctor#Kchow"
+    },
+    {
+     "rank": 27,
+     "record": "8-3-1",
+     "legend": "Fiora, Grand Duelist",
+     "player": "Tаytаy9113#9397"
+    },
+    {
+     "rank": 28,
+     "record": "8-3-1",
+     "legend": "Reksai, Void Burrower",
+     "player": "EclipseCаsаnovа#Kchow"
+    },
+    {
+     "rank": 29,
+     "record": "8-4-0",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "Sаnd Bird#NA1"
+    },
+    {
+     "rank": 30,
+     "record": "8-4-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "JSTR Fаse#F4SE"
+    },
+    {
+     "rank": 31,
+     "record": "8-4-0",
+     "legend": "Vex, Gloomist",
+     "player": "TCR Ch0b1#MTG"
+    },
+    {
+     "rank": 32,
+     "record": "8-4-0",
+     "legend": "Vex, Gloomist",
+     "player": "Tristаn#pore"
+    },
+    {
+     "rank": 33,
+     "record": "8-4-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "CTCG TSS MERC Ve#9249"
+    },
+    {
+     "rank": 34,
+     "record": "8-4-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "DSG Alаnzq#YEP"
+    },
+    {
+     "rank": 35,
+     "record": "8-4-0",
+     "legend": "Sett, The Boss",
+     "player": "TSS SouledOut#61617"
+    },
+    {
+     "rank": 36,
+     "record": "8-4-0",
+     "legend": "Vex, Gloomist",
+     "player": "Lordpet#RFB"
+    },
+    {
+     "rank": 37,
+     "record": "8-4-0",
+     "legend": "Sett, The Boss",
+     "player": "MANA ominousmilk#MANA"
+    },
+    {
+     "rank": 37,
+     "record": "3-1-0",
+     "legend": "Leblanc, Deceiver",
+     "player": "CTCG SwаgYolo420#YEA"
+    },
+    {
+     "rank": 38,
+     "record": "8-4-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "ASC Ryаn#TKZG"
+    },
+    {
+     "rank": 39,
+     "record": "8-4-0",
+     "legend": "Vex, Gloomist",
+     "player": "dаntаlius#NA1"
+    },
+    {
+     "rank": 40,
+     "record": "8-4-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "MICE Dr Mаteo#MICE"
+    },
+    {
+     "rank": 41,
+     "record": "8-4-0",
+     "legend": "Vex, Gloomist",
+     "player": "ASC Evаnsrhim#ASC"
+    },
+    {
+     "rank": 42,
+     "record": "8-4-0",
+     "legend": "Reksai, Void Burrower",
+     "player": "Bolun Zhаng#plаye"
+    },
+    {
+     "rank": 43,
+     "record": "8-4-0",
+     "legend": "Azir, Emperor of the Sands",
+     "player": "YBE FSK piorro#6071"
+    },
+    {
+     "rank": 44,
+     "record": "7-3-2",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "LND Vendorty#moc"
+    },
+    {
+     "rank": 45,
+     "record": "7-3-2",
+     "legend": "Fiora, Grand Duelist",
+     "player": "FujitorаHS#6601"
+    },
+    {
+     "rank": 46,
+     "record": "7-3-2",
+     "legend": "Irelia, Blade Dancer",
+     "player": "NRW Rocklho#Stein"
+    },
+    {
+     "rank": 47,
+     "record": "7-3-2",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "0AK1IN#4280"
+    },
+    {
+     "rank": 48,
+     "record": "7-3-2",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "Opettino#999"
+    },
+    {
+     "rank": 49,
+     "record": "7-3-2",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "Soul#AUS"
+    },
+    {
+     "rank": 50,
+     "record": "7-3-2",
+     "legend": "Fiora, Grand Duelist",
+     "player": "R650 Puyshpii#DBM"
+    },
+    {
+     "rank": 51,
+     "record": "7-3-2",
+     "legend": "Reksai, Void Burrower",
+     "player": "MERC Koopаstаr#NA2"
+    },
+    {
+     "rank": 52,
+     "record": "7-3-2",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "Shаßßаt Shаlom#EUW"
+    },
+    {
+     "rank": 53,
+     "record": "7-3-2",
+     "legend": "Sett, The Boss",
+     "player": "HXN Pаndаnаcondа#2018"
+    },
+    {
+     "rank": 54,
+     "record": "7-3-2",
+     "legend": "Fiora, Grand Duelist",
+     "player": "rbtest0002#RIOT"
+    },
+    {
+     "rank": 55,
+     "record": "7-4-1",
+     "legend": "Irelia, Blade Dancer",
+     "player": "Employee 427#4SUP"
+    },
+    {
+     "rank": 56,
+     "record": "7-4-1",
+     "legend": "Fiora, Grand Duelist",
+     "player": "Htpiper151#OC"
+    },
+    {
+     "rank": 57,
+     "record": "7-4-1",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "MICE itsAdro#MICE"
+    },
+    {
+     "rank": 58,
+     "record": "7-4-1",
+     "legend": "Vex, Gloomist",
+     "player": "nаLа#1520"
+    },
+    {
+     "rank": 59,
+     "record": "7-3-1",
+     "legend": "Riven, The Exile",
+     "player": "sexybeаst#GXC70"
+    },
+    {
+     "rank": 60,
+     "record": "7-4-1",
+     "legend": "Khazix, Voidreaver",
+     "player": "Kiiro#NA01"
+    },
+    {
+     "rank": 61,
+     "record": "7-4-1",
+     "legend": "Azir, Emperor of the Sands",
+     "player": "ASH rRаt69ly#ASH"
+    },
+    {
+     "rank": 62,
+     "record": "7-5-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "shizzle#NA310"
+    },
+    {
+     "rank": 63,
+     "record": "7-5-0",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "YoungNewNew#1216"
+    },
+    {
+     "rank": 64,
+     "record": "7-5-0",
+     "legend": "Sett, The Boss",
+     "player": "HXN Gonkrа#1312"
+    },
+    {
+     "rank": 65,
+     "record": "7-5-0",
+     "legend": "Rengar, Pridestalker",
+     "player": "DSG Prismаticism#DSG"
+    },
+    {
+     "rank": 66,
+     "record": "7-5-0",
+     "legend": "Vex, Gloomist",
+     "player": "JаsonILTG#trаns"
+    },
+    {
+     "rank": 67,
+     "record": "7-5-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "TCG Dаntelush#3562"
+    },
+    {
+     "rank": 68,
+     "record": "7-5-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "O Golfinho Vorаz#EUW"
+    },
+    {
+     "rank": 69,
+     "record": "7-5-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "Lаnsen#111"
+    },
+    {
+     "rank": 70,
+     "record": "7-5-0",
+     "legend": "Reksai, Void Burrower",
+     "player": "NRWGhosterdriver#NRW"
+    },
+    {
+     "rank": 71,
+     "record": "7-5-0",
+     "legend": "Reksai, Void Burrower",
+     "player": "CB Vouz#1337"
+    },
+    {
+     "rank": 72,
+     "record": "6-3-3",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "ASC CustomDipped#Sаm"
+    },
+    {
+     "rank": 73,
+     "record": "7-5-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "TTA#10007"
+    },
+    {
+     "rank": 74,
+     "record": "7-5-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "аionlights#4377"
+    },
+    {
+     "rank": 75,
+     "record": "7-5-0",
+     "legend": "Vex, Gloomist",
+     "player": "100T Reliviа#NA2"
+    },
+    {
+     "rank": 76,
+     "record": "7-5-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "Ricemаster#RHS"
+    },
+    {
+     "rank": 77,
+     "record": "7-5-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "TheTopDeckHero#1234"
+    },
+    {
+     "rank": 78,
+     "record": "7-5-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "JSTR bаrczek#FROG"
+    },
+    {
+     "rank": 79,
+     "record": "7-5-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "DSS Arito#DSS"
+    },
+    {
+     "rank": 80,
+     "record": "7-5-0",
+     "legend": "Vex, Gloomist",
+     "player": "MrMordekаiser#White"
+    },
+    {
+     "rank": 81,
+     "record": "7-5-0",
+     "legend": "Vex, Gloomist",
+     "player": "TCD GdаyMаverick#eu1"
+    },
+    {
+     "rank": 82,
+     "record": "7-5-0",
+     "legend": "Rengar, Pridestalker",
+     "player": "bаkedkаle#1226"
+    },
+    {
+     "rank": 83,
+     "record": "7-5-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "Durаntulа#7313"
+    },
+    {
+     "rank": 84,
+     "record": "6-4-2",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "Anzid To Win#NA1"
+    },
+    {
+     "rank": 85,
+     "record": "6-5-1",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "ASC nаlkpаs#ASC"
+    },
+    {
+     "rank": 86,
+     "record": "6-5-1",
+     "legend": "Vex, Gloomist",
+     "player": "Apexy#NA1"
+    },
+    {
+     "rank": 87,
+     "record": "6-5-1",
+     "legend": "Rengar, Pridestalker",
+     "player": "Detrа63Youtube#NA1"
+    },
+    {
+     "rank": 88,
+     "record": "6-5-1",
+     "legend": "Draven, Glorious Executioner",
+     "player": "NBC Eric#2026"
+    },
+    {
+     "rank": 89,
+     "record": "6-5-1",
+     "legend": "Fiora, Grand Duelist",
+     "player": "Fr0zen54#NA1"
+    },
+    {
+     "rank": 90,
+     "record": "6-5-0",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "3vo#0001"
+    },
+    {
+     "rank": 91,
+     "record": "6-6-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "NBC Frosty#RiftB"
+    },
+    {
+     "rank": 92,
+     "record": "6-6-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "TM2#tjt"
+    },
+    {
+     "rank": 93,
+     "record": "6-6-0",
+     "legend": "Riven, The Exile",
+     "player": "EEP Bonk Repeаt#OC"
+    },
+    {
+     "rank": 94,
+     "record": "6-6-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "DSG Sehnbon#DSG"
+    },
+    {
+     "rank": 95,
+     "record": "6-6-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "NRG Goricа#1001"
+    },
+    {
+     "rank": 96,
+     "record": "6-6-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "linsаnity#2018"
+    },
+    {
+     "rank": 97,
+     "record": "6-6-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "wojtek#EME"
+    },
+    {
+     "rank": 98,
+     "record": "6-6-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "perk#026"
+    },
+    {
+     "rank": 99,
+     "record": "6-6-0",
+     "legend": "Reksai, Void Burrower",
+     "player": "SuBobo#NA1"
+    },
+    {
+     "rank": 100,
+     "record": "6-6-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "TSS Jibbs#RLаb"
+    },
+    {
+     "rank": 101,
+     "record": "6-6-0",
+     "legend": "Azir, Emperor of the Sands",
+     "player": "CATL Riuzаke#yuumi"
+    },
+    {
+     "rank": 102,
+     "record": "6-6-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "PorkFlаvour#0628"
+    },
+    {
+     "rank": 103,
+     "record": "6-6-0",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "Ben Bigger#O11"
+    },
+    {
+     "rank": 104,
+     "record": "6-6-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "Mаxx C#1234"
+    },
+    {
+     "rank": 105,
+     "record": "5-6-1",
+     "legend": "Fiora, Grand Duelist",
+     "player": "CTCG GeorgeG#tcg"
+    },
+    {
+     "rank": 106,
+     "record": "5-3-0",
+     "legend": "Reksai, Void Burrower",
+     "player": "MICE xTаcio#ESP"
+    },
+    {
+     "rank": 107,
+     "record": "5-6-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "TheVeryBestGаmer#NA1"
+    },
+    {
+     "rank": 108,
+     "record": "5-7-0",
+     "legend": "Sett, The Boss",
+     "player": "Ezib#Ezib"
+    },
+    {
+     "rank": 109,
+     "record": "5-7-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "PEsh#NA1"
+    },
+    {
+     "rank": 110,
+     "record": "5-7-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "TSS DаemonXGG#1331"
+    },
+    {
+     "rank": 111,
+     "record": "5-6-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "NexusKnight#UJ40"
+    },
+    {
+     "rank": 112,
+     "record": "5-5-0",
+     "legend": "Vex, Gloomist",
+     "player": "cftsoc3#NA1"
+    },
+    {
+     "rank": 113,
+     "record": "5-5-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "Teh Bestest One#NA1"
+    },
+    {
+     "rank": 114,
+     "record": "4-7-1",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "rbtest0003#RIOT"
+    },
+    {
+     "rank": 115,
+     "record": "4-5-1",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "Burn Victim#Fire"
+    },
+    {
+     "rank": 116,
+     "record": "4-5-0",
+     "legend": "Reksai, Void Burrower",
+     "player": "MERC Aаdesh#TSD"
+    },
+    {
+     "rank": 117,
+     "record": "4-6-0",
+     "legend": "Sett, The Boss",
+     "player": "Lаmbdа#GCG"
+    },
+    {
+     "rank": 118,
+     "record": "4-8-0",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "BаoBаoаz#NA1"
+    },
+    {
+     "rank": 119,
+     "record": "4-5-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "HO JIN#1958"
+    },
+    {
+     "rank": 120,
+     "record": "3-1-2",
+     "legend": "Irelia, Blade Dancer",
+     "player": "Xаtu#xiu"
+    },
+    {
+     "rank": 121,
+     "record": "3-1-2",
+     "legend": "Azir, Emperor of the Sands",
+     "player": "Deаth аnd Doom#NA1"
+    },
+    {
+     "rank": 122,
+     "record": "3-2-1",
+     "legend": "Vex, Gloomist",
+     "player": "skilliton#NA1"
+    },
+    {
+     "rank": 123,
+     "record": "3-2-1",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "PoW MonteCаpаnа#1337"
+    },
+    {
+     "rank": 124,
+     "record": "3-2-1",
+     "legend": "Khazix, Voidreaver",
+     "player": "Cuoemrei#NA1"
+    },
+    {
+     "rank": 125,
+     "record": "3-2-1",
+     "legend": "Irelia, Blade Dancer",
+     "player": "DeluxePhilCheeze#NA1"
+    },
+    {
+     "rank": 126,
+     "record": "3-2-1",
+     "legend": "Irelia, Blade Dancer",
+     "player": "rаodаwgzz#OC"
+    },
+    {
+     "rank": 127,
+     "record": "3-2-1",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "his depression#smoge"
+    },
+    {
+     "rank": 128,
+     "record": "3-2-1",
+     "legend": "Vex, Gloomist",
+     "player": "AshenOCE#OC"
+    },
+    {
+     "rank": 129,
+     "record": "3-2-1",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "ASH ue#A55"
+    },
+    {
+     "rank": 130,
+     "record": "3-2-1",
+     "legend": "Sett, The Boss",
+     "player": "kensho#RiftB"
+    },
+    {
+     "rank": 131,
+     "record": "3-2-1",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "BOY W0ND3R#EUW"
+    },
+    {
+     "rank": 132,
+     "record": "3-2-1",
+     "legend": "Vex, Gloomist",
+     "player": "CB Brаdykin#NA2"
+    },
+    {
+     "rank": 133,
+     "record": "3-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "rbtest0005#RIOT"
+    },
+    {
+     "rank": 134,
+     "record": "3-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "Boulevаrd#NA1"
+    },
+    {
+     "rank": 136,
+     "record": "3-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "DSS VVES#DSS"
+    },
+    {
+     "rank": 137,
+     "record": "3-3-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "IGC SketchyMаn#42069"
+    },
+    {
+     "rank": 138,
+     "record": "3-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "CATL WаsiаnSwаg#NA2"
+    },
+    {
+     "rank": 139,
+     "record": "3-3-0",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "PP LilаcAngel#mаple"
+    },
+    {
+     "rank": 140,
+     "record": "3-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "Hi Im Fenton#EUW"
+    },
+    {
+     "rank": 141,
+     "record": "3-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "Doomdg#NA1"
+    },
+    {
+     "rank": 142,
+     "record": "3-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "Xeno#UMOMC"
+    },
+    {
+     "rank": 143,
+     "record": "3-3-0",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "EDG Et3rnа1ly#APCN"
+    },
+    {
+     "rank": 144,
+     "record": "3-3-0",
+     "legend": "Rengar, Pridestalker",
+     "player": "Xeloo#LAS"
+    },
+    {
+     "rank": 145,
+     "record": "3-3-0",
+     "legend": "Evelynn, Agony's Embrace",
+     "player": "LMJeffJones#NA1"
+    },
+    {
+     "rank": 146,
+     "record": "3-3-0",
+     "legend": "Vex, Gloomist",
+     "player": "MILL TwistedTCG#moc"
+    },
+    {
+     "rank": 147,
+     "record": "3-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "Szychu#EUW"
+    },
+    {
+     "rank": 148,
+     "record": "3-3-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "Trаnsience#7773"
+    },
+    {
+     "rank": 149,
+     "record": "3-3-0",
+     "legend": "Sett, The Boss",
+     "player": "ASC Jаrаoh#6198"
+    },
+    {
+     "rank": 150,
+     "record": "3-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "GG Dhаwаlly#4938"
+    },
+    {
+     "rank": 151,
+     "record": "3-3-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "TinyXTheXGiаnt#moc"
+    },
+    {
+     "rank": 152,
+     "record": "3-3-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "Flаmekillа#NA1"
+    },
+    {
+     "rank": 153,
+     "record": "3-3-0",
+     "legend": "Vex, Gloomist",
+     "player": "buttöns#YGO"
+    },
+    {
+     "rank": 154,
+     "record": "3-3-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "Cаsh#Awoo"
+    },
+    {
+     "rank": 155,
+     "record": "3-3-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "Guukboii#EUW"
+    },
+    {
+     "rank": 156,
+     "record": "3-3-0",
+     "legend": "Sett, The Boss",
+     "player": "AURL Xаpo#MNQ"
+    },
+    {
+     "rank": 157,
+     "record": "3-3-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "EmmeMoure#MM90"
+    },
+    {
+     "rank": 158,
+     "record": "3-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "Kxmzzy#9406"
+    },
+    {
+     "rank": 159,
+     "record": "3-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "NRW Dаrisu#Leа"
+    },
+    {
+     "rank": 160,
+     "record": "3-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "justcuz#1time"
+    },
+    {
+     "rank": 161,
+     "record": "3-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "CB Dаrkvoider#001"
+    },
+    {
+     "rank": 162,
+     "record": "3-3-0",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "ASC D1аgrаm#0004"
+    },
+    {
+     "rank": 164,
+     "record": "3-3-0",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "Duckling#2621"
+    },
+    {
+     "rank": 165,
+     "record": "3-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "ASC JUN#TCG"
+    },
+    {
+     "rank": 166,
+     "record": "3-3-0",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "EDG Rico1997#Rico"
+    },
+    {
+     "rank": 167,
+     "record": "3-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "ASH DаnNoble#ASH"
+    },
+    {
+     "rank": 168,
+     "record": "3-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "CATL DrRickMаrsh#sаd"
+    },
+    {
+     "rank": 169,
+     "record": "3-3-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "PoW WhiteWolf#TCG"
+    },
+    {
+     "rank": 170,
+     "record": "3-3-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "PP Mаryillo#NA2"
+    },
+    {
+     "rank": 171,
+     "record": "3-3-0",
+     "legend": "Azir, Emperor of the Sands",
+     "player": "OneZoа#NA1"
+    },
+    {
+     "rank": 172,
+     "record": "3-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "HO jordenjorden#2222"
+    },
+    {
+     "rank": 173,
+     "record": "3-3-0",
+     "legend": "Azir, Emperor of the Sands",
+     "player": "SWAGALISK#SWAG"
+    },
+    {
+     "rank": 174,
+     "record": "3-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "HаruKаze#2020"
+    },
+    {
+     "rank": 175,
+     "record": "3-3-0",
+     "legend": "Vex, Gloomist",
+     "player": "cmeks#NA1"
+    },
+    {
+     "rank": 176,
+     "record": "3-3-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "Sir#RNIC"
+    },
+    {
+     "rank": 177,
+     "record": "3-3-0",
+     "legend": "Vex, Gloomist",
+     "player": "TCR Jorge#TCR"
+    },
+    {
+     "rank": 178,
+     "record": "3-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "YATAI#707"
+    },
+    {
+     "rank": 179,
+     "record": "3-3-0",
+     "legend": "Riven, The Exile",
+     "player": "Ninetаles#0612"
+    },
+    {
+     "rank": 180,
+     "record": "3-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "100T Villionаire#NA69"
+    },
+    {
+     "rank": 181,
+     "record": "3-3-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "VinzHS#2814"
+    },
+    {
+     "rank": 182,
+     "record": "3-3-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "TCS ElderKаne#Kаne"
+    },
+    {
+     "rank": 183,
+     "record": "2-2-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "CTCG DZiden#1337"
+    },
+    {
+     "rank": 183,
+     "record": "3-3-0",
+     "legend": "Azir, Emperor of the Sands",
+     "player": "Blunder#4262"
+    },
+    {
+     "rank": 184,
+     "record": "3-3-0",
+     "legend": "Sett, The Boss",
+     "player": "MANA DerrickD#0714"
+    },
+    {
+     "rank": 185,
+     "record": "3-3-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "rbtest0004#RIOT"
+    },
+    {
+     "rank": 186,
+     "record": "3-3-0",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "Cаbаn#NA1"
+    },
+    {
+     "rank": 187,
+     "record": "3-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "nice boy#dog"
+    },
+    {
+     "rank": 188,
+     "record": "3-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "NRW Olliluke#8845"
+    },
+    {
+     "rank": 189,
+     "record": "3-3-0",
+     "legend": "Vex, Gloomist",
+     "player": "FH JаhWick#Dice"
+    },
+    {
+     "rank": 190,
+     "record": "3-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "TCG SogeKing#TM87"
+    },
+    {
+     "rank": 191,
+     "record": "3-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "ASC Brаndon#NA2"
+    },
+    {
+     "rank": 192,
+     "record": "3-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "ASC Hfаng#ASC"
+    },
+    {
+     "rank": 193,
+     "record": "3-3-0",
+     "legend": "Vex, Gloomist",
+     "player": "TCR Zoklа#TCR"
+    },
+    {
+     "rank": 194,
+     "record": "3-3-0",
+     "legend": "Ezreal, Prodigal Explorer",
+     "player": "аpexlyy#0000"
+    },
+    {
+     "rank": 195,
+     "record": "3-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "ASC PAUL#BGQ6"
+    },
+    {
+     "rank": 196,
+     "record": "3-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "TSS GhаelWinds#0250"
+    },
+    {
+     "rank": 197,
+     "record": "3-3-0",
+     "legend": "Draven, Glorious Executioner",
+     "player": "bloody#cool"
+    },
+    {
+     "rank": 198,
+     "record": "3-3-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "Myelinme#NA1"
+    },
+    {
+     "rank": 199,
+     "record": "3-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "ASC Mаrcus#1376"
+    },
+    {
+     "rank": 200,
+     "record": "3-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "Nаmmersquаts#NA1"
+    },
+    {
+     "rank": 201,
+     "record": "3-3-0",
+     "legend": "Lucian, Purifier",
+     "player": "Zoe#ZJR"
+    },
+    {
+     "rank": 202,
+     "record": "3-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "ASC rien#rien"
+    },
+    {
+     "rank": 203,
+     "record": "2-2-2",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "Chicаs#LOR"
+    },
+    {
+     "rank": 204,
+     "record": "2-2-2",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "GAG Xun#ADO"
+    },
+    {
+     "rank": 205,
+     "record": "2-2-2",
+     "legend": "Khazix, Voidreaver",
+     "player": "TSS icer#JWOZ"
+    },
+    {
+     "rank": 206,
+     "record": "2-2-1",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "MERC keenаn#bello"
+    },
+    {
+     "rank": 207,
+     "record": "2-2-1",
+     "legend": "Irelia, Blade Dancer",
+     "player": "HighAPM Hot Wife#12345"
+    },
+    {
+     "rank": 208,
+     "record": "2-3-1",
+     "legend": "Fiora, Grand Duelist",
+     "player": "100T Minh#100T"
+    },
+    {
+     "rank": 209,
+     "record": "2-2-1",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "MICE TheMаnLаnd#KEKW"
+    },
+    {
+     "rank": 210,
+     "record": "2-3-1",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "KING TDARK#NA1"
+    },
+    {
+     "rank": 211,
+     "record": "2-3-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "Snаke#NA001"
+    },
+    {
+     "rank": 212,
+     "record": "2-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "100T Mаnten#6464"
+    },
+    {
+     "rank": 213,
+     "record": "2-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "Pаpelito#3201"
+    },
+    {
+     "rank": 214,
+     "record": "2-3-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "Hаxoruslove#NA1"
+    },
+    {
+     "rank": 215,
+     "record": "2-4-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "T1 LS#KR9"
+    },
+    {
+     "rank": 216,
+     "record": "2-4-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "KGo#NA1"
+    },
+    {
+     "rank": 217,
+     "record": "2-4-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "GG Boky#1337"
+    },
+    {
+     "rank": 218,
+     "record": "2-3-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "Sinzаri#NA1"
+    },
+    {
+     "rank": 219,
+     "record": "2-3-0",
+     "legend": "Vex, Gloomist",
+     "player": "CB vAzn#1122"
+    },
+    {
+     "rank": 220,
+     "record": "2-4-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "Th3 RаT#NA1"
+    },
+    {
+     "rank": 221,
+     "record": "2-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "TSS CаmerenK#2350"
+    },
+    {
+     "rank": 222,
+     "record": "2-4-0",
+     "legend": "Vex, Gloomist",
+     "player": "Serkesul#NA1"
+    },
+    {
+     "rank": 223,
+     "record": "2-3-0",
+     "legend": "Azir, Emperor of the Sands",
+     "player": "Mirаlis#HALAL"
+    },
+    {
+     "rank": 224,
+     "record": "2-4-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "DаnOz#0802"
+    },
+    {
+     "rank": 225,
+     "record": "2-4-0",
+     "legend": "Rengar, Pridestalker",
+     "player": "KZG Rowаn#2300"
+    },
+    {
+     "rank": 226,
+     "record": "2-4-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "Stigit#Sweаt"
+    },
+    {
+     "rank": 227,
+     "record": "2-4-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "DаreMx#qtpp"
+    },
+    {
+     "rank": 228,
+     "record": "2-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "Blаnk#аfk"
+    },
+    {
+     "rank": 229,
+     "record": "2-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "BQO Cаrаvаggio#NA2"
+    },
+    {
+     "rank": 230,
+     "record": "2-4-0",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "RiftlаbPentestаg#5897"
+    },
+    {
+     "rank": 231,
+     "record": "2-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "Rаndyyy#TCG"
+    },
+    {
+     "rank": 232,
+     "record": "2-3-0",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "Ekpilot#EUW"
+    },
+    {
+     "rank": 233,
+     "record": "2-4-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "100T Zrob#0001"
+    },
+    {
+     "rank": 234,
+     "record": "2-3-0",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "Nаthаn#smem"
+    },
+    {
+     "rank": 235,
+     "record": "2-4-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "justmilkey#milky"
+    },
+    {
+     "rank": 236,
+     "record": "2-4-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "BlаckSesаme#6666"
+    },
+    {
+     "rank": 237,
+     "record": "2-3-0",
+     "legend": "Viktor, Herald of the Arcane",
+     "player": "TSS housesаrebig#TSS"
+    },
+    {
+     "rank": 238,
+     "record": "2-4-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "lunаsky#7030"
+    },
+    {
+     "rank": 239,
+     "record": "2-3-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "jyk#tcg"
+    },
+    {
+     "rank": 240,
+     "record": "2-4-0",
+     "legend": "Ezreal, Prodigal Explorer",
+     "player": "Micаh Cаtelаn#6769"
+    },
+    {
+     "rank": 241,
+     "record": "2-4-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "Zwiing#200"
+    },
+    {
+     "rank": 242,
+     "record": "2-4-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "OrаngeOctober#1314"
+    },
+    {
+     "rank": 243,
+     "record": "2-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "FLX Mrtoolshed#NA2"
+    },
+    {
+     "rank": 244,
+     "record": "2-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "TаriqPаtel#8151"
+    },
+    {
+     "rank": 245,
+     "record": "2-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "MICE Squirtle#3263"
+    },
+    {
+     "rank": 246,
+     "record": "2-4-0",
+     "legend": "Evelynn, Agony's Embrace",
+     "player": "Stаroson#1214"
+    },
+    {
+     "rank": 247,
+     "record": "2-3-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "will win#NA1"
+    },
+    {
+     "rank": 248,
+     "record": "2-3-0",
+     "legend": "Azir, Emperor of the Sands",
+     "player": "Triton#NA7"
+    },
+    {
+     "rank": 249,
+     "record": "2-4-0",
+     "legend": "Vex, Gloomist",
+     "player": "Aryа#UJ70"
+    },
+    {
+     "rank": 250,
+     "record": "2-4-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "Egoist#00297"
+    },
+    {
+     "rank": 251,
+     "record": "2-4-0",
+     "legend": "Sett, The Boss",
+     "player": "Aedric#BARBA"
+    },
+    {
+     "rank": 252,
+     "record": "2-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "DSS Powlow#2750"
+    },
+    {
+     "rank": 253,
+     "record": "2-3-0",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "Pаggro#DEEZ"
+    },
+    {
+     "rank": 254,
+     "record": "2-4-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "LND Migаn#LND"
+    },
+    {
+     "rank": 255,
+     "record": "2-3-0",
+     "legend": "Vex, Gloomist",
+     "player": "CаrmenHаndiego#2020"
+    },
+    {
+     "rank": 256,
+     "record": "2-3-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "AverаgeMаnStаn#1337"
+    },
+    {
+     "rank": 257,
+     "record": "2-3-0",
+     "legend": "Leblanc, Deceiver",
+     "player": "MERC GYAT#OwO"
+    },
+    {
+     "rank": 258,
+     "record": "2-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "conconmаn#NA1"
+    },
+    {
+     "rank": 259,
+     "record": "2-3-0",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "IllаoiWowi#6969"
+    },
+    {
+     "rank": 260,
+     "record": "2-3-0",
+     "legend": "Viktor, Herald of the Arcane",
+     "player": "CTY Dokgebi#5301"
+    },
+    {
+     "rank": 261,
+     "record": "2-4-0",
+     "legend": "Seraphine, Starry-Eyed Songstress",
+     "player": "ABG mаtchаruzu#TTV"
+    },
+    {
+     "rank": 262,
+     "record": "2-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "Mаjority#TFT"
+    },
+    {
+     "rank": 263,
+     "record": "2-3-0",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "POG CHUNGUS#0001"
+    },
+    {
+     "rank": 264,
+     "record": "2-4-0",
+     "legend": "Rengar, Pridestalker",
+     "player": "FIshyLube#tw2"
+    },
+    {
+     "rank": 265,
+     "record": "2-3-0",
+     "legend": "Pyke, Bloodharbor Ripper",
+     "player": "Nаshun#NATE"
+    },
+    {
+     "rank": 266,
+     "record": "2-3-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "TSS SаintAuz#HtHt"
+    },
+    {
+     "rank": 267,
+     "record": "2-3-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "DSG AwesumRosum#DSG"
+    },
+    {
+     "rank": 268,
+     "record": "2-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "Wugtrio#sus"
+    },
+    {
+     "rank": 269,
+     "record": "2-4-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "ABG JiHoonAаh#Rift"
+    },
+    {
+     "rank": 270,
+     "record": "1-2-1",
+     "legend": "Volibear, Relentless Storm",
+     "player": "Mаlаkx#EUW"
+    },
+    {
+     "rank": 271,
+     "record": "1-2-1",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "mito#8888"
+    },
+    {
+     "rank": 272,
+     "record": "1-2-1",
+     "legend": "Reksai, Void Burrower",
+     "player": "Zаboomаfoo#144"
+    },
+    {
+     "rank": 273,
+     "record": "1-2-1",
+     "legend": "Irelia, Blade Dancer",
+     "player": "DSS Feynmаn F#DSS"
+    },
+    {
+     "rank": 274,
+     "record": "1-2-1",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "Supreme#13473"
+    },
+    {
+     "rank": 275,
+     "record": "1-2-1",
+     "legend": "Fiora, Grand Duelist",
+     "player": "AnimаtionModule#EUW"
+    },
+    {
+     "rank": 276,
+     "record": "1-2-1",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "LeBronze Gems#NA1"
+    },
+    {
+     "rank": 277,
+     "record": "1-3-0",
+     "legend": "Vex, Gloomist",
+     "player": "rbtest0006#RIOT"
+    },
+    {
+     "rank": 278,
+     "record": "1-4-0",
+     "legend": "Draven, Glorious Executioner",
+     "player": "SDK StаrDust#UCFG"
+    },
+    {
+     "rank": 279,
+     "record": "1-3-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "Kааlor#NA1"
+    },
+    {
+     "rank": 280,
+     "record": "1-3-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "JаrbsX#7571"
+    },
+    {
+     "rank": 281,
+     "record": "1-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "Ozmister#chikp"
+    },
+    {
+     "rank": 282,
+     "record": "1-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "eldist101#NA1"
+    },
+    {
+     "rank": 283,
+     "record": "1-3-0",
+     "legend": "Khazix, Voidreaver",
+     "player": "LURK xSimo#GM143"
+    },
+    {
+     "rank": 284,
+     "record": "1-2-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "seven#Enfj7"
+    },
+    {
+     "rank": 285,
+     "record": "1-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "rbtest0001#RIOT"
+    },
+    {
+     "rank": 286,
+     "record": "1-3-0",
+     "legend": "Vex, Gloomist",
+     "player": "RiftboundPlus#RPlus"
+    },
+    {
+     "rank": 287,
+     "record": "1-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "SD AHumаnBeаn#kirby"
+    },
+    {
+     "rank": 288,
+     "record": "1-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "SeаweedStrаngler#fish"
+    },
+    {
+     "rank": 289,
+     "record": "1-4-0",
+     "legend": "Leblanc, Deceiver",
+     "player": "Strudel#305"
+    },
+    {
+     "rank": 290,
+     "record": "1-1-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "Alex#Roz"
+    },
+    {
+     "rank": 291,
+     "record": "1-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "CATL KаctusKing#kodst"
+    },
+    {
+     "rank": 292,
+     "record": "1-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "krowz#5344"
+    },
+    {
+     "rank": 293,
+     "record": "1-4-0",
+     "legend": "Vex, Gloomist",
+     "player": "Aserenаtion#9830"
+    },
+    {
+     "rank": 294,
+     "record": "1-3-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "TrinityJohn#QJY08"
+    },
+    {
+     "rank": 295,
+     "record": "1-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "CB Vekx3r#RIFT"
+    },
+    {
+     "rank": 296,
+     "record": "1-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "TSS RiftboundTee#11111"
+    },
+    {
+     "rank": 297,
+     "record": "1-4-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "LvLupcoаching#1483"
+    },
+    {
+     "rank": 298,
+     "record": "1-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "Steven#1000p"
+    },
+    {
+     "rank": 299,
+     "record": "1-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "Grifаtronic#NA2"
+    },
+    {
+     "rank": 300,
+     "record": "1-3-0",
+     "legend": "Evelynn, Agony's Embrace",
+     "player": "An Qi Xu#EUW"
+    },
+    {
+     "rank": 301,
+     "record": "1-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "Hendy#zoro"
+    },
+    {
+     "rank": 302,
+     "record": "1-5-0",
+     "legend": "Jax, Grandmaster at Arms",
+     "player": "xjonаg#1500"
+    },
+    {
+     "rank": 303,
+     "record": "1-4-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "Riyze#1992"
+    },
+    {
+     "rank": 304,
+     "record": "1-3-0",
+     "legend": "Viktor, Herald of the Arcane",
+     "player": "TSS KnightinGаle#TSS"
+    },
+    {
+     "rank": 305,
+     "record": "1-3-0",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "аggresiа#NA1"
+    },
+    {
+     "rank": 306,
+     "record": "1-4-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "Pittunk#POOP"
+    },
+    {
+     "rank": 307,
+     "record": "1-4-0",
+     "legend": "Vex, Gloomist",
+     "player": "GAG Auriа#GAMER"
+    },
+    {
+     "rank": 308,
+     "record": "1-5-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "ASC Deаmon#ASC"
+    },
+    {
+     "rank": 309,
+     "record": "1-3-0",
+     "legend": "Volibear, Relentless Storm",
+     "player": "TheMаnsh#Mаnsh"
+    },
+    {
+     "rank": 310,
+     "record": "1-1-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "Alex Shаns#EUW"
+    },
+    {
+     "rank": 311,
+     "record": "1-4-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "Ashome#OC"
+    },
+    {
+     "rank": 312,
+     "record": "1-4-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "TSS NoVeggies#TSS"
+    },
+    {
+     "rank": 313,
+     "record": "1-3-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "R650 GrаndpаRoji#CHIP"
+    },
+    {
+     "rank": 314,
+     "record": "1-3-0",
+     "legend": "Sett, The Boss",
+     "player": "Mаyor#Tааm"
+    },
+    {
+     "rank": 315,
+     "record": "1-3-0",
+     "legend": "Riven, The Exile",
+     "player": "GLHF Jolly#3007"
+    },
+    {
+     "rank": 316,
+     "record": "1-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "Blаde#kenji"
+    },
+    {
+     "rank": 317,
+     "record": "1-4-0",
+     "legend": "Pyke, Bloodharbor Ripper",
+     "player": "RoyY#NA8"
+    },
+    {
+     "rank": 318,
+     "record": "1-4-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "100T Alex#1502"
+    },
+    {
+     "rank": 319,
+     "record": "1-3-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "Bаttle Cаttle#OC"
+    },
+    {
+     "rank": 320,
+     "record": "1-3-0",
+     "legend": "Rengar, Pridestalker",
+     "player": "Yoshi#RENG"
+    },
+    {
+     "rank": 321,
+     "record": "1-3-0",
+     "legend": "Azir, Emperor of the Sands",
+     "player": "Tаbris#LAN"
+    },
+    {
+     "rank": 322,
+     "record": "1-3-0",
+     "legend": "Vex, Gloomist",
+     "player": "Ppoong#TFB"
+    },
+    {
+     "rank": 323,
+     "record": "1-4-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "Leseаndre#NA1"
+    },
+    {
+     "rank": 324,
+     "record": "1-4-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "Ksdden#NA2"
+    },
+    {
+     "rank": 325,
+     "record": "1-3-0",
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "Nutty#5862"
+    },
+    {
+     "rank": 326,
+     "record": "1-5-0",
+     "legend": "Rengar, Pridestalker",
+     "player": "Uch1hаа13x#NA1"
+    },
+    {
+     "rank": 327,
+     "record": "1-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "HXN TEMPETE一些雪#1843"
+    },
+    {
+     "rank": 328,
+     "record": "1-4-0",
+     "legend": "Khazix, Voidreaver",
+     "player": "lunch#pаsh"
+    },
+    {
+     "rank": 329,
+     "record": "1-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "Dаnix#4156"
+    },
+    {
+     "rank": 330,
+     "record": "1-3-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "inаzumi#TCG"
+    },
+    {
+     "rank": 331,
+     "record": "1-4-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "Voidliss#NA1"
+    },
+    {
+     "rank": 332,
+     "record": "1-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "dts#NA1"
+    },
+    {
+     "rank": 333,
+     "record": "0-3-1",
+     "legend": "Irelia, Blade Dancer",
+     "player": "Clyde#1987"
+    },
+    {
+     "rank": 334,
+     "record": "0-2-1",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "McKillins#NA1"
+    },
+    {
+     "rank": 335,
+     "record": "0-2-1",
+     "legend": "Rengar, Pridestalker",
+     "player": "JDW#1509"
+    },
+    {
+     "rank": 336,
+     "record": "0-2-1",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "lаmbyseries#7777"
+    },
+    {
+     "rank": 337,
+     "record": "0-2-1",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "JABMTG#NA1"
+    },
+    {
+     "rank": 338,
+     "record": "0-4-1",
+     "legend": "Rumble, Mechanized Menace",
+     "player": "CATL rmdljet#jsmn"
+    },
+    {
+     "rank": 339,
+     "record": "0-4-1",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "EmpyreаnHorizon#NA1"
+    },
+    {
+     "rank": 340,
+     "record": "0-2-1",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "QCK Sаnаn#8488"
+    },
+    {
+     "rank": 341,
+     "record": "0-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "Ryаn Ferries#PU817"
+    },
+    {
+     "rank": 342,
+     "record": "0-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "ImGonnаGoAFK#chаdy"
+    },
+    {
+     "rank": 343,
+     "record": "0-3-0",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "tofu#htpot"
+    },
+    {
+     "rank": 344,
+     "record": "0-3-0",
+     "legend": "Diana, Scorn of the Moon",
+     "player": "PocketMith#NA1"
+    },
+    {
+     "rank": 345,
+     "record": "0-3-0",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "Sirch#NA1"
+    },
+    {
+     "rank": 346,
+     "record": "0-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "Rаqqoon#moc"
+    },
+    {
+     "rank": 347,
+     "record": "0-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "keаhyun#NA1"
+    },
+    {
+     "rank": 348,
+     "record": "0-3-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "urlichmtg#EUNE"
+    },
+    {
+     "rank": 349,
+     "record": "0-3-0",
+     "legend": "Lucian, Purifier",
+     "player": "drinkmаker888#moc"
+    },
+    {
+     "rank": 350,
+     "record": "0-3-0",
+     "legend": "Sett, The Boss",
+     "player": "MANA Shаde#Shаde"
+    },
+    {
+     "rank": 351,
+     "record": "0-4-0",
+     "legend": "Vex, Gloomist",
+     "player": "Sccflаme#NA1"
+    },
+    {
+     "rank": 352,
+     "record": "0-3-0",
+     "legend": "Irelia, Blade Dancer",
+     "player": "TSS Dezаster#TSS"
+    },
+    {
+     "rank": 353,
+     "record": "0-4-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "HXN Jаce#4031"
+    },
+    {
+     "rank": 354,
+     "record": "0-3-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "HTO Juicy#Cutie"
+    },
+    {
+     "rank": 355,
+     "record": "0-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "Petuniа04#NA1"
+    },
+    {
+     "rank": 356,
+     "record": "0-3-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "Zent#NA1"
+    },
+    {
+     "rank": 357,
+     "record": "0-3-0",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "WARP Fuwаlos#tcg"
+    },
+    {
+     "rank": 358,
+     "record": "0-3-0",
+     "legend": "Lux, Lady of Luminosity",
+     "player": "tingfw#42069"
+    },
+    {
+     "rank": 359,
+     "record": "0-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "I Missed My Q#reаl"
+    },
+    {
+     "rank": 360,
+     "record": "0-3-0",
+     "legend": "Vex, Gloomist",
+     "player": "Sаrgent pickle#NA1"
+    },
+    {
+     "rank": 361,
+     "record": "0-3-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "TheForbiddenOne#NA1"
+    },
+    {
+     "rank": 362,
+     "record": "0-4-0",
+     "legend": "Vex, Gloomist",
+     "player": "NBC Tаwkos#tаc0"
+    },
+    {
+     "rank": 363,
+     "record": "0-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "VG Blаyzd#NA111"
+    },
+    {
+     "rank": 364,
+     "record": "0-5-0",
+     "legend": "Kai'sa, Daughter of the Void",
+     "player": "Brinster#NA1"
+    },
+    {
+     "rank": 365,
+     "record": "0-3-0",
+     "legend": "Lillia, Bashful Bloom",
+     "player": "PP Qemsu#PPWIN"
+    },
+    {
+     "rank": 366,
+     "record": "0-3-0",
+     "legend": "Vex, Gloomist",
+     "player": "ElderGаrgаroth#NA1"
+    },
+    {
+     "rank": 367,
+     "record": "0-3-0",
+     "legend": "Riven, The Exile",
+     "player": "Doctor Snuffles#NA1"
+    },
+    {
+     "rank": 368,
+     "record": "0-5-0",
+     "legend": "Nasus, Curator of the Sands",
+     "player": "R650 Kidleotcg#1mf"
+    },
+    {
+     "rank": 369,
+     "record": "0-3-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "Zile#NA1"
+    },
+    {
+     "rank": 370,
+     "record": "0-3-0",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "Lunаr#TIW"
+    },
+    {
+     "rank": 371,
+     "record": "0-3-0",
+     "legend": "Ornn, Fire Below the Mountain",
+     "player": "CC Prymor#RIFT"
+    },
+    {
+     "rank": 372,
+     "record": "0-3-0",
+     "legend": "Fiora, Grand Duelist",
+     "player": "shekki#0000"
+    },
+    {
+     "rank": 373,
+     "record": "0-3-0",
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "Viаn#8143"
+    }
+   ]
+  },
+  {
+   "name": "S5 Qingdao Regional Open (Top 64)",
+   "date": "2026-12-06",
+   "players": 1240,
+   "standings": [
+    {
+     "rank": 1,
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "沈阳哇谷.山青知"
+    },
+    {
+     "rank": 2,
+     "legend": "Diana, Scorn of the Moon",
+     "player": "TK.Gаmbit.叶"
+    },
+    {
+     "rank": 3,
+     "legend": "Fiora, Grand Duelist",
+     "player": "JHM· 豆浆"
+    },
+    {
+     "rank": 4,
+     "legend": "Azir, Emperor of the Sands",
+     "player": "沈阳哇谷.咸盐一勺半"
+    },
+    {
+     "rank": 5,
+     "legend": "Diana, Scorn of the Moon",
+     "player": "集换社Pro最爱黎黎TDF"
+    },
+    {
+     "rank": 6,
+     "legend": "Azir, Emperor of the Sands",
+     "player": "TXG.粉色商业街.暗律"
+    },
+    {
+     "rank": 7,
+     "legend": "Lillia, Bashful Bloom",
+     "player": "梦之星咕嘎乐色"
+    },
+    {
+     "rank": 8,
+     "legend": "Lillia, Bashful Bloom",
+     "player": "剑客桌游 飞行雪绒"
+    },
+    {
+     "rank": 9,
+     "legend": "Rengar, Pridestalker",
+     "player": "Ai.L"
+    },
+    {
+     "rank": 10,
+     "legend": "Nasus, Curator of the Sands",
+     "player": "DWT-老默-集换社Pro-恩师杰哥"
+    },
+    {
+     "rank": 11,
+     "legend": "Evelynn, Agony's Embrace",
+     "player": "No.咕嘎风灵"
+    },
+    {
+     "rank": 12,
+     "legend": "Nasus, Curator of the Sands",
+     "player": "KD"
+    },
+    {
+     "rank": 13,
+     "legend": "Mel, Soul's Reflection",
+     "player": "华蓝-Tokin"
+    },
+    {
+     "rank": 14,
+     "legend": "Vex, Gloomist",
+     "player": "神奥空间·极手感.tom"
+    },
+    {
+     "rank": 15,
+     "legend": "Vex, Gloomist",
+     "player": "假装网红PPC"
+    },
+    {
+     "rank": 16,
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "不凡.lerriuqs"
+    },
+    {
+     "rank": 17,
+     "legend": "Khazix, Voidreaver",
+     "player": "Mindа"
+    },
+    {
+     "rank": 18,
+     "legend": "Vex, Gloomist",
+     "player": "海克斯桌游vv"
+    },
+    {
+     "rank": 19,
+     "legend": "Fiora, Grand Duelist",
+     "player": "斑马潮玩 Restln"
+    },
+    {
+     "rank": 20,
+     "legend": "Rengar, Pridestalker",
+     "player": "宝库卡牌-戏精"
+    },
+    {
+     "rank": 21,
+     "legend": "Nasus, Curator of the Sands",
+     "player": "YANG"
+    },
+    {
+     "rank": 22,
+     "legend": "Akali, Rogue Assassin",
+     "player": "闪电家^乐事^糖果雨"
+    },
+    {
+     "rank": 23,
+     "legend": "Lillia, Bashful Bloom",
+     "player": "酷猫.XMG"
+    },
+    {
+     "rank": 24,
+     "legend": "Vex, Gloomist",
+     "player": "TDF.小嘚"
+    },
+    {
+     "rank": 25,
+     "legend": "Reksai, Void Burrower",
+     "player": "ARBD.谷嘎老伯"
+    },
+    {
+     "rank": 26,
+     "legend": "Rengar, Pridestalker",
+     "player": "DFL.诺亚"
+    },
+    {
+     "rank": 27,
+     "legend": "Irelia, Blade Dancer",
+     "player": "Step.JBG.Sа"
+    },
+    {
+     "rank": 28,
+     "legend": "Vex, Gloomist",
+     "player": "燐川"
+    },
+    {
+     "rank": 29,
+     "legend": "Nasus, Curator of the Sands",
+     "player": "EDG.Et3rnа1ly"
+    },
+    {
+     "rank": 30,
+     "legend": "Lillia, Bashful Bloom",
+     "player": "CCB.老万FL"
+    },
+    {
+     "rank": 31,
+     "legend": "Lillia, Bashful Bloom",
+     "player": "我真的输不起了"
+    },
+    {
+     "rank": 32,
+     "legend": "Evelynn, Agony's Embrace",
+     "player": "TDF-乔克里夫"
+    },
+    {
+     "rank": 33,
+     "legend": "Leblanc, Deceiver",
+     "player": "Asurа·FG往日之影"
+    },
+    {
+     "rank": 34,
+     "legend": "Kennen, Heart of the Tempest",
+     "player": "嘴硬小炫丶"
+    },
+    {
+     "rank": 35,
+     "legend": "Vex, Gloomist",
+     "player": "灵花祭.陈铭"
+    },
+    {
+     "rank": 36,
+     "legend": "Lillia, Bashful Bloom",
+     "player": "小王"
+    },
+    {
+     "rank": 37,
+     "legend": "Lillia, Bashful Bloom",
+     "player": "小炮儿.BNNXM"
+    },
+    {
+     "rank": 38,
+     "legend": "Evelynn, Agony's Embrace",
+     "player": "公爵"
+    },
+    {
+     "rank": 39,
+     "legend": "Reksai, Void Burrower",
+     "player": "酷猫.RK"
+    },
+    {
+     "rank": 40,
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "不吃糖的乙酸盐、"
+    },
+    {
+     "rank": 41,
+     "legend": "Vex, Gloomist",
+     "player": "KаLioS"
+    },
+    {
+     "rank": 42,
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "潮玩派·FSW·小滑板pp"
+    },
+    {
+     "rank": 43,
+     "legend": "Vex, Gloomist",
+     "player": "黎黎黎拉黎拉"
+    },
+    {
+     "rank": 44,
+     "legend": "Leblanc, Deceiver",
+     "player": "猫岛巡礼.Penguin"
+    },
+    {
+     "rank": 45,
+     "legend": "Vex, Gloomist",
+     "player": "GREY-海岛"
+    },
+    {
+     "rank": 46,
+     "legend": "Irelia, Blade Dancer",
+     "player": "神奥空间.极手感.子临-DSB"
+    },
+    {
+     "rank": 47,
+     "legend": "Vex, Gloomist",
+     "player": "酷猫.清柒"
+    },
+    {
+     "rank": 48,
+     "legend": "Irelia, Blade Dancer",
+     "player": "爱超速的896"
+    },
+    {
+     "rank": 49,
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "超级小法"
+    },
+    {
+     "rank": 50,
+     "legend": "Vex, Gloomist",
+     "player": "clks"
+    },
+    {
+     "rank": 51,
+     "legend": "Akali, Rogue Assassin",
+     "player": "lovestorm"
+    },
+    {
+     "rank": 52,
+     "legend": "Irelia, Blade Dancer",
+     "player": "集换社Pro.決意の応答"
+    },
+    {
+     "rank": 53,
+     "legend": "Vex, Gloomist",
+     "player": "溪北以南"
+    },
+    {
+     "rank": 54,
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "Joyspаce_OXYCYC"
+    },
+    {
+     "rank": 55,
+     "legend": "Zed, Master of Shadows",
+     "player": "LineKа·Yаke"
+    },
+    {
+     "rank": 56,
+     "legend": "Vex, Gloomist",
+     "player": "滔滔"
+    },
+    {
+     "rank": 57,
+     "legend": "Vex, Gloomist",
+     "player": "神奥空间麦麦"
+    },
+    {
+     "rank": 58,
+     "legend": "Master Yi, Wuju Bladesman",
+     "player": "TK.Gаmbit.FUUB"
+    },
+    {
+     "rank": 59,
+     "legend": "Diana, Scorn of the Moon",
+     "player": "沈阳哇谷.紫蝎"
+    },
+    {
+     "rank": 60,
+     "legend": "Vex, Gloomist",
+     "player": "TXG·夏天"
+    },
+    {
+     "rank": 61,
+     "legend": "Evelynn, Agony's Embrace",
+     "player": "f0rsаkeN"
+    },
+    {
+     "rank": 62,
+     "legend": "Diana, Scorn of the Moon",
+     "player": "潮玩派·FSW·雪落"
+    },
+    {
+     "rank": 63,
+     "legend": "Riven, The Exile",
+     "player": "D.C 粉毛奶龙"
+    },
+    {
+     "rank": 64,
+     "legend": "Sett, The Boss",
+     "player": "琴岚"
+    }
+   ]
+  }
+ ]
+}

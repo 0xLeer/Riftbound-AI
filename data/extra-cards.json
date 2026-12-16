@@ -1,0 +1,109 @@
+{
+ "source": "https://riftdecks.com/cards (fehlen in der offiziellen Galerie und in Riftcodex)",
+ "cards": [
+  {
+   "id": "rad-041-167",
+   "name": "Hush",
+   "set": "rad",
+   "type": "Spell",
+   "domains": [
+    "Calm"
+   ],
+   "energy": 1,
+   "power": 2,
+   "rarity": "rare",
+   "text": "REACTION (Play any time, even before spells and abilities resolve.)\nCounter a spell with Power cost 2 or more."
+  },
+  {
+   "id": "rad-034-167",
+   "name": "Hunker Down",
+   "set": "rad",
+   "type": "Spell",
+   "domains": [
+    "Calm"
+   ],
+   "energy": 1,
+   "power": 0,
+   "rarity": "uncommon",
+   "text": "REACTION (Play any time, even before spells and abilities resolve.)\nReady a friendly unit. It can't move this turn. Draw 1."
+  },
+  {
+   "id": "rad-123-167",
+   "name": "Protector's Shield",
+   "set": "rad",
+   "type": "Gear",
+   "domains": [
+    "Order"
+   ],
+   "energy": 2,
+   "power": 1,
+   "might": 1,
+   "rarity": "common",
+   "text": "QUICK-DRAW (This has REACTION. When you play it, attach it to a unit you control.)\nEQUIP 1"
+  },
+  {
+   "id": "ven-155-166",
+   "name": "Kennen - Heart of the Tempest",
+   "set": "ven",
+   "type": "Legend",
+   "domains": [
+    "Order",
+    "Chaos"
+   ],
+   "rarity": "rare",
+   "text": "When you play a card from anywhere other than your hand, empower me.\nACTION Disempower me, exhaust: Give a unit ASSAULT 2 this turn."
+  },
+  {
+   "id": "rad-009-167",
+   "name": "Antagonistic Apparatus",
+   "set": "rad",
+   "type": "Unit",
+   "domains": [
+    "Fury"
+   ],
+   "energy": 6,
+   "power": 1,
+   "might": 3,
+   "rarity": "uncommon",
+   "text": "I enter ready.\nWhen you play me, play a ready 3 Might Mech unit token here."
+  },
+  {
+   "id": "rad-134-167",
+   "name": "Raucous Anthem",
+   "set": "rad",
+   "type": "Spell",
+   "domains": [
+    "Order"
+   ],
+   "energy": 7,
+   "power": 1,
+   "rarity": "rare",
+   "text": "Ready your units and give them +3 Might this turn."
+  },
+  {
+   "id": "rad-127-167",
+   "name": "Rousing Display",
+   "set": "rad",
+   "type": "Spell",
+   "domains": [
+    "Order"
+   ],
+   "energy": 5,
+   "power": 0,
+   "rarity": "uncommon",
+   "text": "SHOW OFF a card with Energy cost 7 or more.\nPlay two 1 Might Recruit unit tokens to your base. If you showed off, play four to your base instead."
+  },
+  {
+   "id": "rad-141-167",
+   "name": "Ziggs - Hexplosives Expert",
+   "set": "rad",
+   "type": "Legend",
+   "domains": [
+    "Fury",
+    "Chaos"
+   ],
+   "rarity": "rare",
+   "text": "1, exhaust: Play a Bomb gear token."
+  }
+ ]
+}
