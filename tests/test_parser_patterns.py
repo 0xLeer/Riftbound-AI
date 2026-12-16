@@ -20,7 +20,8 @@ def kinds(sc, ev="resolve"):
 
 def test_legacy_when_i_enter_und_create():
     sc = script_for(card("When I enter, create a 1 Might Recruit unit token.", "Unit", might=2))
-    assert sc.on("play") == [("tokens", {"count": 1, "might": 1, "ready": False, "temporary": False, "here": False})]
+    assert sc.on("play") == [("tokens", {"count": 1, "might": 1, "ready": False, "temporary": False, "here": False,
+                                       "tag": "Recruit"})]
     assert sc.coverage == 1.0
 
 
@@ -484,3 +485,96 @@ def test_ausruestung_verlassen_loest_aus(decks):
     before = len(g.players[p].base)
     g._remove_gear(p, fountain)
     assert len(g.players[p].base) == before + 1        # neuer Sprite-Token
+
+
+# ---------- Runde 7: Empowered-Keywords, Empower-Kostensenkung, Kampf-Statiken ----------
+
+def test_empowered_keywords_nur_wenn_empowered():
+    c = card("EMPOWER\n3 (3: Empower me.)\nEMPOWERED\n[>] I have +2 Might and GANKING.", "Unit", name="Hunter-T", might=3)
+    sc = script_for(c)
+    assert sc.static["empowered_kw"] == {"times": 1, "kws": {"GANKING": 1}} and sc.coverage == 1.0
+    u = Unit(c, 0)
+    assert u.kw("GANKING") == 0
+    u.empowered = 1
+    assert u.kw("GANKING") == 1
+
+
+def test_empower_kosten_je_rune(decks):
+    c = card("EMPOWER\n12. This ability costs 1 less for each rune you control. (Pay the cost: Empower me.)\n"
+             "EMPOWERED\n[>] I have +3 Might.", "Unit", name="Frost-T", might=5)
+    sc = script_for(c)
+    assert sc.static["empower"]["reduce"] == (1, None) and sc.coverage == 1.0
+    g = Game(decks[0], decks[1], seed=1)
+    p = g.active
+    assert g._empower_energy(p, sc.static["empower"]) == max(0, 12 - len(g.players[p].runes))
+
+
+@pytest.mark.parametrize("text,kind", [
+    ("Give friendly units +2 Might this turn.", "pump_all"),
+    ("Give two friendly units each +2 Might this turn.", "pump"),
+])
+def test_runde7_effekte(text, kind):
+    sc = script_for(card(text))
+    assert kind in kinds(sc) and sc.coverage == 1.0, sc.unparsed
+
+
+def test_kein_kampfschaden_und_schaden_zuletzt(decks):
+    ez = card("I don't deal combat damage.", "Unit", name="Ez-T", might=4)
+    cait = card("I must be assigned combat damage last.", "Unit", name="Cait-T", might=1)
+    assert script_for(ez).coverage == 1.0 and script_for(cait).coverage == 1.0
+    g = Game(decks[0], decks[1], seed=1)
+    u = Unit(ez, 0)
+    g.battlefields[0].units.append(u)
+    assert g.combat_power(u, True) == 0
+    c, o = Unit(cait, 1), Unit(card("", "Unit", name="Anderer", might=3), 1)
+    g.battlefields[1].units += [c, o]
+    g._assign(3, [c, o])
+    assert c.damage == 0 and o.damage == 3
+
+
+@pytest.mark.parametrize("text,kind", [
+    ("Return another friendly unit and an enemy unit to their owners' hands.", "bounce_both"),
+    ("Return another unit at a battlefield with 3 Might or less to its owner's hand.", "bounce"),
+    ("Return a unit or gear from your trash to your hand.", "regrow"),
+    ("Stun an attacking unit.", "stun"),
+    ("Buff up to two other friendly units.", "buff"),
+    ("Kill all damaged enemy units here.", "kill_damaged"),
+    ("Ready another friendly Mech.", "ready"),
+])
+def test_runde7_weitere_effekte(text, kind):
+    sc = script_for(card(text))
+    assert kind in kinds(sc) and sc.coverage == 1.0, sc.unparsed
+
+
+def test_engine_kill_damaged_und_buff_mehrfach(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    a, b = Unit(card("", "Unit", name="Wund", might=5), 1), Unit(card("", "Unit", name="Heil", might=5), 1)
+    a.damage = 1
+    g.battlefields[0].units += [a, b]
+    g._resolve(0, [("kill_damaged", {})], source=a.card, combat_bf=0)
+    assert a not in g.battlefields[0].units and b in g.battlefields[0].units
+    f1, f2 = Unit(card("", "Unit", name="F1b", might=2), 0), Unit(card("", "Unit", name="F2b", might=3), 0)
+    g.players[0].base += [f1, f2]
+    g._resolve(0, [("buff", {"count": 2})], source=f1.card, combat_bf=None)
+    assert f1.buff == 1 and f2.buff == 1
+
+
+def test_stammes_effekte(decks):
+    mech = Card(id="m1", name="Mech-T", set_id="tst", card_type="Unit", domains=("Fury",), energy=3, power=0,
+                might=3, text="", rarity=None, tags=("Mech",))
+    boss = Card(id="m2", name="Boss-T", set_id="tst", card_type="Unit", domains=("Fury",), energy=3, power=0,
+                might=2, text="Your Mechs have +1 Might (including me).\nYour Mechs have DEFLECT and GANKING.",
+                rarity=None, tags=("Mech",))
+    assert script_for(boss).coverage == 1.0
+    g = Game(decks[0], decks[1], seed=1)
+    a, b = Unit(mech, 0), Unit(boss, 0)
+    g.players[0].base += [a, b]
+    assert g.might(a) == 4 and g.might(b) == 3 and a.kw("GANKING") == 1
+    herald = card("Your Dragons' Energy costs are reduced by 2, to a minimum of 1.", "Unit", name="Herald-T", might=2)
+    assert script_for(herald).coverage == 1.0
+    g.players[0].base.append(Unit(herald, 0))
+    drache = Card(id="d1", name="Drache-T2", set_id="tst", card_type="Unit", domains=("Fury",), energy=6, power=0,
+                  might=6, text="", rarity=None, tags=("Dragon",))
+    assert g.cost(0, drache)[0] == 4
+    assert script_for(card("I enter ready if you control another Dragon.", "Unit", name="Dire-T")).static.get(
+        "enter_ready") is None

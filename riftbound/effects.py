@@ -104,8 +104,12 @@ def _p(m): return ("damage_all", {"n": int(m[1] or m[2])})
 @pat(r"deal (\d+) to (?:up to one (?:other |enemy )?unit|an enemy unit|a unit|it|an enemy|them|that unit)")
 def _p(m): return ("damage", {"n": int(m[1]), "count": 1, "who": "enemy"})
 
-@pat(r"deal (\d+) to all units (at battlefields|in bases)")
-def _p(m): return ("damage_everyone", {"n": int(m[1]), "where": "bf" if "battlefield" in m[2].lower() else "base"})
+@pat(r"deal (\d+) to all units (at battlefields|in bases|at my battlefield)")
+def _p(m): return ("damage_everyone", {"n": int(m[1]), "where": "here" if "my battlefield" in m[2].lower()
+                                         else "bf" if "battlefield" in m[2].lower() else "base"})
+
+@pat(r"kill all damaged enemy units here")
+def _p(m): return ("kill_damaged", {})
 
 @pat(r"deal damage equal to my might to all enemy units here")
 def _p(m): return ("might_damage_all", {})
@@ -122,8 +126,14 @@ def _p(m): return ("shrink_all", {"n": int(m[2]), "here": bool(m[1])})
 @pat(r"give (?:a unit|an enemy unit|it) -(\d+) might")
 def _p(m): return ("shrink", {"n": int(m[1])})
 
-@pat(r"give your other units \+(\d+) might|other friendly units (?:here )?have \+(\d+) might")
-def _p(m): return ("pump_all", {"n": int(m[1] or m[2])})
+@pat(r"give your ([a-z]+?)s \+(\d+) might this turn")
+def _p(m): return ("pump_all", {"n": int(m[2]), "tag": m[1].title()})
+
+@pat(r"give two friendly units each \+(\d+) might this turn")
+def _p(m): return ("pump", {"n": int(m[1]), "count": 2})
+
+@pat(r"give your other units \+(\d+) might|other friendly units (?:here )?have \+(\d+) might|give friendly units \+(\d+) might this turn")
+def _p(m): return ("pump_all", {"n": int(m[1] or m[2] or m[3])})
 
 @pat(r"give (?:a|another|a friendly|another friendly) unit \+(\d+) might this turn and another unit -(\d+) might")
 def _p(m): return ("pump_shrink", {"n": int(m[1]), "m": int(m[2])})
@@ -162,10 +172,13 @@ def _p(m): return ("exhaust_own", {})
 @pat(r"give (?:a unit|a friendly unit) assault (\d+)")
 def _p(m): return ("pump", {"n": int(m[1]), "attack_only": True})
 
+@pat(r"buff up to (two|three|four) (?:other )?friendly units")
+def _p(m): return ("buff", {"count": _n(m[1])})
+
 @pat(r"buff (?:a|another|a friendly|another friendly) (?:friendly )?unit|buff me")
 def _p(m): return ("buff", {})
 
-@pat(r"stun (?:a unit|an enemy unit|it|an enemy unit here|an attacking enemy unit)|^stun$|stun a unit")
+@pat(r"stun (?:a unit|an enemy unit|it|an enemy unit here|an attacking (?:enemy )?unit)|^stun$|stun a unit|stun a friendly unit and an enemy unit at the same battlefield")
 def _p(m): return ("stun", {})
 
 @pat(r"kill it if it has (\d+) might or less")
@@ -220,20 +233,20 @@ def _p(m): return ("cull", {})
 @pat(r"kill a unit(?: or gear)?(?: at a battlefield)?|kill an enemy unit")
 def _p(m): return ("kill", {})
 
-@pat(r"return a friendly unit and an enemy unit to their owners' hands")
+@pat(r"return (?:another|a) friendly unit and an enemy unit to their owners' hands")
 def _p(m): return ("bounce_both", {})
 
-@pat(r"return a unit at a battlefield with (\d+) might or less to its owner's hand")
+@pat(r"return (?:another|a) unit at a battlefield with (\d+) might or less to its owner's hand")
 def _p(m): return ("bounce", {"max_might": int(m[1])})
 
-@pat(r"return (?:a unit at a battlefield|an enemy unit(?: there| here)?|a unit|a non-dragon unit) to its owner's hand")
+@pat(r"return (?:(?:a|another) unit at a battlefield|an enemy unit(?: there| here)?|a unit|a non-dragon unit) to its owner's hand")
 def _p(m): return ("bounce", {})
 
 @pat(r"return me to my owner's hand")
 def _p(m): return ("return_self", {})
 
-@pat(r"return a (unit|gear|spell) from your trash to your hand")
-def _p(m): return ("regrow", {"type": m[1].lower()})
+@pat(r"return a (unit|gear|spell)(?: or gear)? from your trash to your hand|return up to \d+ (unit)s from trashes to their owners' hands")
+def _p(m): return ("regrow", {"type": (m[1] or m[2]).lower()})
 
 @pat(r"play a unit (?:with cost |costing )?(?:no more than (\d+)[^,]*? )?from your trash")
 def _p(m): return ("reanimate", {"max_energy": int(m[1]) if m[1] else 99})
@@ -298,7 +311,7 @@ def _p(m): return ("displace", {})
 @pat(r"move a friendly unit and ready it")
 def _p(m): return ("ready", {})
 
-@pat(r"ready (?:a|another|a friendly|another friendly) (?:friendly )?unit|ready me|ready your units")
+@pat(r"ready (?:a|another|a friendly|another friendly) (?:friendly )?(?:unit|mech)|ready me|ready your units")
 def _p(m): return ("ready", {"all": "your units" in m[0].lower(), "self": m[0].lower() == "ready me"})
 
 @pat(r"(?:play|create) (a|an|one|two|three|four) (ready )?(\d+) might [\w' ]*?unit tokens?(?: with temporary)?(?: to your base| here| there)?")
@@ -308,6 +321,9 @@ def _p(m):
     full = m.string.lower()
     if "sand soldier" in m[0].lower():
         prm["sand"] = True                       # Azir: Sand Soldiers haben WEAPONMASTER
+    tag = re.search(r"\d+ might ([a-z]+) unit token", m[0].lower())
+    if tag and not prm.get("sand"):
+        prm["tag"] = tag[1].title()              # "3 Might Mech unit token" -> Typ Mech
     if "for each equipment you control" in full:
         prm["per"] = "equipment"                 # Arise!
     return ("tokens", prm)
@@ -418,7 +434,7 @@ STATIC_SENTENCES = [
     (r"when an opponent plays a unit while i'm at a battlefield, stun it", "vex_stun"),
     (r"can be played to a battlefield", "play_to_enemy_bf"),
     (r"^i cost \d+ less", "legion_discount"),
-    (r"i enter ready", "enter_ready"),
+    (r"i enter ready(?! if)", "enter_ready"),
     (r"^(?:if i would die, )?kill [\w' ]+ instead|^heal me, exhaust me, and recall me", "death_shield"),
     (r"^while i'm mighty, i have", "mighty_kw"),
     (r"^attach it to a unit you control", "equip"),
@@ -432,11 +448,19 @@ STATIC_SENTENCES = [
     (r"^ignore this spell's cost$", "buff_free"),
     (r"^any amount of your damage is enough to kill enemy units$", "deathtouch"),
     (r"^play me to an open battlefield$", "play_to_open"),
+    (r"^i don't deal combat damage$", "no_combat"),
+    (r"^your [a-z]+?s (?:each )?have (?:(?:deflect|ganking|shield|assault|tank)(?: \d+)?(?:, and |, | and )?)+$", "tribe_kw"),
+    (r"^your (?:[a-z]+?s|token units) have \+\d+ might(?: \(including me\))?$", "tribe_might"),
+    (r"^your [a-z]+?s' energy costs are reduced by \d+, to a minimum of 1$", "tribe_discount"),
+    (r"^i enter ready if you control another [a-z]+$", "enter_ready_if"),
+    (r"^i must be assigned combat damage last$", "damage_last"),
     (r"^friendly units may be played to open battlefields$", "play_to_open_all"),
     (r"^this costs \d+ less if you've played a unit or gear to a battlefield this turn$", "self_discount"),
     (r"^(?:this|i) costs? \d+ less$|energy cost is reduced by the highest might|"
      r"^this costs \d+ less if you control something that's empowered$", "self_discount"),
     (r"^i can be empowered up to|^i have \+\d+ might for each time i'm empowered|^i have \+\d+ might$", "empower"),
+    (r"^i have (?:\+\d+ might)?(?:,? and |, )?(?:(?:deflect|ganking|shield|assault|tank)(?: \d+)?(?:, and |, | and )?)+$", "empowered_kw"),
+    (r"^this ability costs \d+ less (?:for each rune you control|if you control \d+ or fewer runes)$", "empower"),
 ]
 
 # Bedingte Might-Boni: (Satzmuster, Bedingung). Gruppe "n" = Bonus.
@@ -449,6 +473,12 @@ COND_MIGHT = [
      "exactly_one_other"),
     (r"^i have \+(?P<n>\d+) might for each token unit you control$", "per_token"),
     (r"^i have \+(?P<n>\d+) might while i'm attacking$|^while i'm attacking, i have \+(?P<n2>\d+) might$", "attacking"),
+    (r"^i have \+(?P<n>\d+) might for each friendly gear$", "per_gear"),
+    (r"^i have \+(?P<n>\d+) might for each other exhausted unit you control$", "per_exhausted_other"),
+    (r"^while i'm buffed, i have an additional \+(?P<n>\d+) might$", "buffed"),
+    (r"^while i'm attacking or defending alone, i have \+(?P<n>\d+) might$", "alone_bf"),
+    (r"^while there are (?P<k>\d+) or more other friendly units and/or gear at my battlefield, i have \+(?P<n>\d+) might$",
+     "crowd2"),
 ]
 
 # Kostensenkung der Karte selbst: (Muster im ganzen Text, Bedingung)
@@ -459,7 +489,7 @@ SELF_DISCOUNT = [
 ]
 
 # Kostenzeilen von Keywords (EQUIP, EMPOWER): Parameter, keine Effektsätze
-KEYWORD_COST_LINE = re.compile(r"^(?:spend \d+ xp|equip [\dR]+|[\dR]+(?: (?:or|/) [\dR]+)+|"
+KEYWORD_COST_LINE = re.compile(r"^(?:spend \d+ xp|equip [\dR]+|[\dR]+(?: (?:or|/) [\dR]+)+|\d+\.|"
                                r"[\dR]+ or exhaust a friendly unit)\.?$", re.I)
 
 TRIGGERS = [
@@ -506,7 +536,7 @@ def script_for(card: Card) -> Script:
     m = re.search(r"While I'm MIGHTY, I have ([A-Z ,and]+)", text)
     if m:
         sc.static["mighty_kw"] = [k.strip() for k in re.split(r",| and ", m[1]) if k.strip()]
-    if re.search(r"I enter ready", text):
+    if re.search(r"I enter ready(?! if)", text):
         sc.static["enter_ready"] = True
     if re.search(r"When an opponent plays a unit while I'm at a battlefield, STUN it", text):
         sc.static["vex_stun"] = True
@@ -549,6 +579,20 @@ def script_for(card: Card) -> Script:
     if m:   # Kayle: Keywords ab N-mal Empowered
         sc.static["empowered_kw"] = {"times": _n(m[1]) if m[1] else 1,
                                      "kws": {k: int(n or 1) for k, n in re.findall(r"([A-Z]+)(?: (\d+))?", m[2])}}
+    for tag, kwl in re.findall(r"Your ([A-Z][a-z]+?)s (?:each )?have ((?:(?:DEFLECT|GANKING|SHIELD|ASSAULT|TANK)(?: \d+)?(?:, and |, | and )?)+)(?:\.|$|\s*\()", text):
+        sc.static.setdefault("tribe_kw", []).append((tag, {k: int(n or 1) for k, n in re.findall(r"([A-Z]+)(?: (\d+))?", kwl)}))
+    for tag, n in re.findall(r"Your ([A-Z][a-z]+?s|token units) have \+(\d+) Might", text):
+        sc.static.setdefault("tribe_might", []).append(("__token__" if tag == "token units" else tag[:-1], int(n)))
+    m = re.search(r"Your ([A-Z][a-z]+?)s' Energy costs are reduced by (\d+), to a minimum of 1", text)
+    if m:
+        sc.static["tribe_discount"] = (m[1], int(m[2]))   # Herald of Scales
+    m = re.search(r"I enter ready if you control another ([A-Z][a-z]+)", text)
+    if m:
+        sc.static["enter_ready_if"] = m[1]                 # Direwing, Breakneck Mech
+    if re.search(r"I don't deal combat damage", text):
+        sc.static["no_combat"] = True                  # Ezreal - Dashing
+    if re.search(r"I must be assigned combat damage last", text):
+        sc.static["damage_last"] = True                # Caitlyn - Patrolling
     if re.search(r"You may play me to an open battlefield", text):
         sc.static["play_to_open"] = True               # Sneaky Deckhand, Ocean Drake
     if re.search(r"Friendly units may be played to open battlefields", text):
@@ -564,16 +608,24 @@ def script_for(card: Card) -> Script:
         sc.static["buff_free"] = True                  # Call to Glory
 
     # Empower: "EMPOWER\n7" (Kosten) und "EMPOWERED\n[>] I have +7 Might"
-    m = re.search(r"EMPOWER\s*\n?\s*—?\s*(\d*)(R*)(?: or [\dR]+)?\s*(?:\(|\n|$)", text)  # "1 or R": Energie-Variante
+    m = re.search(r"EMPOWER\s*\n?\s*—?\s*(\d*)(R*)(?: or [\dR]+)?\.?\s*(?:\(|\n|$|This ability costs)", text)  # "1 or R": Energie-Variante
+    # "EMPOWERED\n[>] I have +2 Might and GANKING" / "I have DEFLECT and SHIELD 3": Keywords nur im Empowered-Zustand
+    ekw = re.search(r"EMPOWERED\s*\n?\s*(?:\[>\])?\s*I have (?:\+\d+ Might)?(?:,? and |, )?"
+                    r"((?:(?:DEFLECT|GANKING|SHIELD|ASSAULT|TANK)(?: \d+)?(?:, and |, | and )?)+)", text)
+    if ekw and "empowered_kw" not in sc.static:
+        sc.static["empowered_kw"] = {"times": 1, "kws": {k: int(n or 1) for k, n in re.findall(r"([A-Z]+)(?: (\d+))?", ekw[1])}}
     if m and (m[1] or m[2]):
         bonus = re.search(r"EMPOWERED\s*\n?\s*(?:\[>\])?\s*I have \+(\d+) Might", text)
         each = re.search(r"\+(\d+) Might for each time I'm EMPOWERED", text)
         times = re.search(r"EMPOWERED up to (\w+) times", text)
         on_emp = re.search(r"When I become EMPOWERED", text)
-        if bonus or each or on_emp:
+        if bonus or each or on_emp or ekw:
             sc.static["empower"] = {"energy": int(m[1] or 0), "power": len(m[2]),
                                     "bonus": int((bonus or each)[1]) if (bonus or each) else 0,
                                     "max": _n(times[1]) if times else 1}
+            red = re.search(r"This ability costs (\d+) less (for each rune you control|if you control (\d+) or fewer runes)", text)
+            if red:   # Frostcoat Mother / Grumpy Rockbear: -1 je Rune; Baccai Sandspinner: -3 bei <= 4 Runen
+                sc.static["empower"]["reduce"] = (int(red[1]), int(red[3]) if red[3] else None)
     else:
         bonus = re.search(r"EMPOWERED\s*\n?\s*(?:\[>\])?\s*I have \+(\d+) Might", text)
         alt = re.search(r"EMPOWER\s*\n\s*—\s*(Kill a friendly unit|Discard 1|Discard a spell)\s*(?:\(|\n|$)", text)
@@ -646,6 +698,8 @@ def script_for(card: Card) -> Script:
         for sentence in re.split(r"(?<=[.!])\s+|\.$|, then ", clean):
             if_paid = bool(re.match(r"(?:you may )?if you paid the additional cost", sentence.strip(), re.I))
             sentence = re.sub(r"^(?:you may |if [^,]+, )", "", sentence.strip(), flags=re.I)
+            if re.fullmatch(r"\d+\.?", sentence) and "empower" in sc.static:
+                continue        # Empower-Kosten "12. This ability costs ..."
             if not sentence or sentence.lower().startswith(("as you play", "as an additional cost",
                                                               "choose a friendly unit and an enemy unit")):
                 continue

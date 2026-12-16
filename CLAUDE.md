@@ -92,21 +92,21 @@ python scripts/parser_coverage.py --check    # wie in der CI: 0 fehlende Karten,
 | Kreuzvalidierte Matchup-Vorhersage (`crossval.py`) | nicht besser als pauschal 50 % (Skill +0,8 % / −0,7 %) |
 | LookaheadBot vs. GreedyBot | 66 % Siege; als Messbot Feld-r +0,39 / +0,41 statt +0,31 / +0,29 (#37) |
 
-**Messbasis für Vergleiche** (seit #37 mit **LookaheadBot, 40 Partien**; Code-Stand 32e6466 nach Parser-Runde 6,
+**Messbasis für Vergleiche** (seit #37 mit **LookaheadBot, 40 Partien**; Code-Stand nach Parser-Runde 7 / #43,
 reproduzierbar, Befehle wie oben). Entscheidungen über Engine/Bot nur mit dieser Messung; die Greedy-Werte
 dienen als schnelle Vorprüfung.
 
 | Messung (LookaheadBot, 40 Partien) | Seed 1 | Seed 2 |
 |---|---|---|
-| `matchups.py`: Matchup-r / MAE / Feld-r | +0,20 / 23,3 / +0,39 | +0,17 / 22,9 / +0,41 |
-| `validate.py`: Spearman vs. echte Siegquoten | +0,35 | +0,42 |
-| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +2,0 % / +0,7 % / +1,4 % | +0,9 % / +0,7 % / +0,4 % |
-| `parser_coverage.py`: Parser-Abdeckung Turnierlisten | 90,0 % | |
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,22 / 22,2 / +0,41 | +0,21 / 21,7 / +0,43 |
+| `validate.py`: Spearman vs. echte Siegquoten | +0,39 | +0,44 |
+| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation (Stand 32e6466) | +2,0 % / +0,7 % / +1,4 % | +0,9 % / +0,7 % / +0,4 % |
+| `parser_coverage.py`: Parser-Abdeckung Turnierlisten / je Karte | 90,9 % / 63,5 % | |
 
 | Vorprüfung (GreedyBot, 100 Partien, `--schnell`) | Seed 1 | Seed 2 |
 |---|---|---|
-| `matchups.py`: Matchup-r / MAE / Feld-r | +0,21 / 22,4 / +0,31 | +0,18 / 22,2 / +0,29 |
-| `validate.py`: Spearman (40 Partien) | +0,36 | +0,41 |
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,22 / 22,0 / +0,34 | +0,20 / 21,6 / +0,34 |
+| `validate.py`: Spearman (40 Partien) | +0,37 | +0,38 |
 
 Der MAE ist mit 40 Partien je Matchup durch Stichprobenrauschen etwas höher als mit 100; Vergleiche
 deshalb immer mit gleicher Partienzahl.
