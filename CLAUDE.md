@@ -75,6 +75,7 @@ python scripts/matchups.py --games 100 --legends 24 --seed 1 --procs 4   # Sim v
 python scripts/validate.py --games 40 --seed 1 --procs 4                 # Sim vs. echte Legenden-Siegquoten (ca. 15 s)
 python scripts/crossval.py --games 100 --legends 24 --seed 1 2 --procs 4 # kreuzvalidierte Matchup-Vorhersage (ca. 45 s)
 python scripts/parser_coverage.py            # Parser-Abdeckung + nicht verstandene Texte -> results/parser_coverage.md
+python scripts/parser_coverage.py --check    # wie in der CI: 0 fehlende Karten, Abdeckung >= MIN_COVERAGE (nach Parser-Runden anheben)
 ```
 
 ## Stand der Simulation (15.12.2026, v0.4)

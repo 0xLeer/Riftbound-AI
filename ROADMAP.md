@@ -42,7 +42,7 @@ Turnierlisten (Ausgangswert 67,7 %, Stand 77,4 %), und `import_meta.py` meldet *
 | Abdeckungsbericht pro Set und Turnierlisten (`parser_coverage.py`) | erledigt | #10 |
 | Text-Parser: Abdeckung der Turnierlisten auf 90 % | in Arbeit (77,4 %) | #11 |
 | Kartendaten-Update ohne Handarbeit (`fetch_data.py`, `sets.json` inkl. Radiance/Legacy) | erledigt | #12 |
-| CI-Prüfung: fehlende Karten in Turnierlisten | offen | #13 |
+| CI-Prüfung: fehlende Karten und Parser-Abdeckung (`parser_coverage.py --check`, Ratsche `MIN_COVERAGE`) | erledigt | #13 |
 
 ## Stufe 3: Deck-Optimierer
 
