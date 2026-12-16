@@ -26,6 +26,15 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/daten_schutz.py\""
           }
         ]
+      },
+      {
+        "matcher": "Bash|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/merge_sperre.py\""
+          }
+        ]
       }
     ],
     "PostToolUse": [
