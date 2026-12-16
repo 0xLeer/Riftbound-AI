@@ -544,6 +544,7 @@ class Game:
                 if choice is None or not self.play_card(o, choice, combat_bf=None):
                     break
         for p in (0, 1):
+            self.players[p].enter_ready_turn = False   # "this turn" endet auch für den Gegner am Zugende
             for u in self.all_units(p):
                 u.damage = u.temp = u.temp_attack = 0
                 u.temp_kw = {}
@@ -1022,7 +1023,9 @@ class Game:
                 u.stunned = u.cant_move = True
             self._trigger(u, "play", loc=dest)
             for g in [g for g in self.players[p].gear if g.script.static.get("kill_on_unit_play")]:
-                self._remove_gear(p, g)            # Ephemeral Ward
+                self._remove_gear(p, g)
+            for v in [v for v in self.all_units(p) if v is not u and v.script.static.get("kill_on_unit_play")]:
+                self._kill(v)                      # Ephemeral Ward (Einheit): stirbt, sobald eine Einheit gespielt wird
             self.legends[p].on_card_played(card, u, a.from_champion_zone)
             if dest >= 0 and combat_bf is None:
                 bf = self.battlefields[dest]

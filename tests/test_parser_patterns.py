@@ -690,3 +690,28 @@ def test_runde9_engine_effekte(decks):
     g.players[1].gear.append(GearInst(card("", "Gear", name="Zahnrad-T")))
     g._fx_kill_all_gear(0, {}, None, None)
     assert not g.all_gear(1)
+
+
+def test_review_runde8_9(decks):
+    """Review PR #46: Ephemeral Ward (Einheit) stirbt beim Ausspielen einer Einheit, Karthus doppelt Deathknell,
+    "this turn"-Effekte enden am Zugende."""
+    from riftbound.engine import PlayCard
+    g = Game(decks[0], decks[1], seed=1)
+    ward = Unit(card("Your units have +2 Might.\nWhen you play a unit, kill this.", "Unit", name="Ward-U", might=2), 0)
+    g.players[0].base.append(ward)
+    assert g.might(ward) == 4
+    neu = card("", "Unit", name="Neu-T", might=1, energy=0)
+    g.players[0].hand.append(neu)
+    g.active = 0
+    assert g.play_card(0, PlayCard(neu))
+    assert ward not in g.all_units(0)
+    karthus = Unit(card("Your DEATHKNELL effects trigger an additional time.", "Unit", name="Karthus-T", might=3), 0)
+    g.players[0].base.append(karthus)
+    knell = Unit(card("DEATHKNELL — Draw 1.", "Unit", name="Knell-T", might=1), 0)
+    g.players[0].base.append(knell)
+    hand = len(g.players[0].hand)
+    g._kill(knell)
+    assert len(g.players[0].hand) == hand + 2
+    g.players[1].enter_ready_turn = True
+    g.end_turn()
+    assert not g.players[1].enter_ready_turn

@@ -6,24 +6,24 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 ## Turnierlisten
 
 - 249 Listen, 479 verschiedene Karten
-- **gewichtet nach Kopien: 91.1%** (13812 von 15169 Sätzen)
-- jede Karte einmal: 75.4% (525 von 696 Sätzen)
+- **gewichtet nach Kopien: 91.5%** (13851 von 15137 Sätzen)
+- jede Karte einmal: 77.0% (532 von 691 Sätzen)
 
 ## Je Set (jede Karte einmal, ohne Runen, Schlachtfelder, Legenden)
 
 | Set | Karten | Sätze | verstanden | Abdeckung |
 |---|---|---|---|---|
-| ogn | 271 | 350 | 238 | 68.0% |
-| unl | 196 | 306 | 201 | 65.7% |
-| sfd | 196 | 259 | 171 | 66.0% |
-| ven | 148 | 232 | 157 | 67.7% |
-| rad | 141 | 226 | 129 | 57.1% |
-| ogs | 20 | 22 | 16 | 72.7% |
+| ogn | 271 | 349 | 246 | 70.5% |
+| unl | 196 | 304 | 206 | 67.8% |
+| sfd | 196 | 255 | 179 | 70.2% |
+| ven | 148 | 232 | 159 | 68.5% |
+| rad | 141 | 223 | 133 | 59.6% |
+| ogs | 20 | 21 | 17 | 81.0% |
 | opp | 5 | 6 | 4 | 66.7% |
 | spiritforged | 3 | 5 | 4 | 80.0% |
-| origins | 2 | 3 | 1 | 33.3% |
+| origins | 2 | 3 | 3 | 100.0% |
 | pr | 1 | 1 | 1 | 100.0% |
-| **alle** | 983 | 1410 | 922 | **65.4%** |
+| **alle** | 983 | 1399 | 952 | **68.0%** |
 
 Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die gewichtete.
 
@@ -42,7 +42,6 @@ Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die
 | 30 | i enter there |
 | 24 | i have deflect and ganking |
 | 22 | i don't deal combat damage unless there's a friendly gear here |
-| 21 | give it temporary |
 | 21 | exhaust: give a unit with the named tag -n might this turn |
 | 18 | or when this leaves the board, banish the top card of your main deck |
 | 18 | until your next ending phase, you may play that card |
@@ -52,12 +51,10 @@ Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die
 | 16 | friendly units played from anywhere other than a player's hand have accelerate |
 | 15 | i have an additional +n might |
 | 15 | pay r to ready it |
-| 15 | your deathknell effects trigger an additional time |
-| 14 | reveal the top card of your main deck |
-| 14 | draw it |
-| 14 | it becomes a copy of that unit |
 | 13 | otherwise, kill it |
 | 13 | when a showdown begins here, you may pay n |
+| 13 | reveal the top card of your main deck |
+| 13 | draw it |
 | 13 | 1r: move me and a shadow clone you control to each other's locations |
 | 12 | give me temporary |
 | 12 | kill a friendly gear |
@@ -70,7 +67,10 @@ Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die
 | 10 | return a friendly gear to its owner's hand as an additional cost to play me |
 | 10 | i cost n less |
 | 10 | i have +n might |
-| 10 | i cost n less to play from anywhere other than your hand |
+| 9 | at the end of your turn, if i didn't conquer this turn, unattach this and deal n to me |
+| 9 | [show off] a mech |
+| 9 | i enter ready if you showed off |
+| 9 | 3r |
 
 ## Häufigste nicht verstandene Sätze (Turnierlisten)
 
@@ -96,12 +96,9 @@ Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die
 | 16 | Friendly units played from anywhere other than a player's hand have ACCELERATE | Rek'Sai - Breacher |
 | 15 | I have an additional +1 Might | Soul Sword |
 | 15 | pay R to ready it | Guards! |
-| 15 | Your DEATHKNELL effects trigger an additional time | Karthus - Eternal |
-| 14 | reveal the top card of your Main Deck. | Diana - Lunari, Raving Witness |
-| 14 | It becomes a copy of that unit. | Mirror Image |
-| 14 | Give it TEMPORARY | Mirror Image |
 | 13 | Otherwise, kill it | Tomb-Raider Barbara |
 | 13 | When a showdown begins here, you may pay 1. | Diana - Lunari |
+| 13 | reveal the top card of your Main Deck. | Diana - Lunari |
 | 13 | draw it | Diana - Lunari |
 | 13 | 1R: Move me and a Shadow Clone you control to each other's locations | Zed - Without a Sound |
 | 12 | give me TEMPORARY | Momentary Companion |
@@ -115,4 +112,7 @@ Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die
 | 10 | return a friendly gear to its owner's hand as an additional cost to play me. | Skystrike Squadron |
 | 10 | I cost 2 less | Skystrike Squadron |
 | 10 | I have +1 Might | Gemhand Hunter |
-| 10 | I cost 2 less to play from anywhere other than your hand | Drag Under, Void Drone |
+| 9 | At the end of your turn, if I didn't conquer this turn, unattach this and deal 4 to me | Blighted Battleaxe |
+| 9 | [Show Off] a Mech | Incorrigible Construct |
+| 9 | I enter ready if you showed off | Incorrigible Construct |
+| 9 | 3R. | Hextech Gauntlets |
