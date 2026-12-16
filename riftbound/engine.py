@@ -649,6 +649,12 @@ class Game:
                         for i, bf in enumerate(self.battlefields):
                             if bf.controller == p and not bf.units_of(1 - p):
                                 actions.append(PlayCard(card, from_cz, acc, dest=i))
+                        st = script_for(card).static
+                        if st.get("play_to_open") or any(v.script.static.get("play_to_open_all")
+                                                         for v in self.all_units(p)):
+                            for i, bf in enumerate(self.battlefields):
+                                if bf.controller is None and not bf.units:
+                                    actions.append(PlayCard(card, from_cz, acc, dest=i))
                         if script_for(card).static.get("play_to_enemy_bf"):
                             for i, bf in enumerate(self.battlefields):
                                 if bf.units_of(1 - p):
@@ -838,7 +844,7 @@ class Game:
                 c = min((c for c in hand if alt == "discard" or is_spell(c)), key=lambda c: c.energy + c.power)
                 hand.remove(c)
                 self.players[p].trash.append(c)
-            u.empowered += 1
+            self._empower(u)
             self.log(f"empowert {u.card.name}", p)
             return
         if isinstance(action, UseLegend):
@@ -1196,11 +1202,16 @@ class Game:
             self.choose_friendly(u)
             u.prevent += prm["n"]
 
+    def _empower(self, u: Unit) -> None:
+        """Einheit empowern und "When I become EMPOWERED" auslösen (Tail-Cloaked Matriarch, Mel)."""
+        u.empowered += 1
+        self._trigger(u, "empowered", loc=self.location(u))
+
     def _fx_empower_self(self, p, prm, bf, me):
         """Mournful Witness: "empower me" als Auslöser-Wirkung."""
         emp = me.script.static.get("empower") if me is not None else None
         if emp and me.empowered < emp["max"]:
-            me.empowered += 1
+            self._empower(me)
 
     def _fx_decree(self, p, prm, bf, me):
         """Imperial Decree: bis Zugende stirbt jede Einheit, die Schaden nimmt."""
@@ -1569,7 +1580,7 @@ class Game:
                  and u.empowered < u.script.static["empower"]["max"]]
         if cands:
             u = max(cands, key=lambda u: u.script.static["empower"]["bonus"])
-            u.empowered += 1
+            self._empower(u)
             u.temp_empower += 1
 
     def _fx_return_this(self, p, prm, bf, me):

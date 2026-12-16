@@ -443,3 +443,23 @@ def test_engine_empower_durch_opfern(decks):
     assert any(isinstance(a, Empower) and a.unit_uid == grey.uid for a in g.legal_actions())
     g.apply(Empower(grey.uid))
     assert grey.empowered == 1 and g.might(grey) == 6 and tok not in g.players[p].base
+
+
+def test_offenes_schlachtfeld_und_empowered_ausloeser(decks):
+    from riftbound.engine import PlayCard
+    deck = script_for(card("You may play me to an open battlefield.", "Unit", name="Deckhand-T", might=2))
+    assert deck.static["play_to_open"] and deck.coverage == 1.0
+    mat = script_for(card("EMPOWER\n2R (2R: Empower me.)\nWhen I become EMPOWERED, you may choose a unit in your trash "
+                          "with Energy cost no more than 3 and Power cost no more than R. Play it to your base, "
+                          "ignoring its cost.", "Unit", name="Matriarch-T", might=4))
+    assert mat.on("empowered") == [("reanimate", {"max_energy": 3})] and mat.static["empower"]["bonus"] == 0
+    assert mat.coverage == 1.0
+    g = Game(decks[0], decks[1], seed=1)
+    p = g.active
+    c = card("You may play me to an open battlefield.", "Unit", name="Deckhand-E", might=2, energy=0)
+    g.players[p].hand.append(c)
+    for bf in g.battlefields:
+        bf.units.clear()
+        bf.controller = None
+    dests = {a.dest for a in g.legal_actions() if isinstance(a, PlayCard) and a.card is c}
+    assert dests >= {0, 1}

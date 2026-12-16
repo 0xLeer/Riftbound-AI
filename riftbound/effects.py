@@ -226,7 +226,7 @@ def _p(m): return ("bounce_both", {})
 @pat(r"return a unit at a battlefield with (\d+) might or less to its owner's hand")
 def _p(m): return ("bounce", {"max_might": int(m[1])})
 
-@pat(r"return (?:a unit at a battlefield|an enemy unit(?: there| here)?|a unit) to its owner's hand")
+@pat(r"return (?:a unit at a battlefield|an enemy unit(?: there| here)?|a unit|a non-dragon unit) to its owner's hand")
 def _p(m): return ("bounce", {})
 
 @pat(r"return me to my owner's hand")
@@ -419,6 +419,8 @@ STATIC_SENTENCES = [
     (r"^i have an additional \+\d+ might$", "attach_bonus"),
     (r"^ignore this spell's cost$", "buff_free"),
     (r"^any amount of your damage is enough to kill enemy units$", "deathtouch"),
+    (r"^play me to an open battlefield$", "play_to_open"),
+    (r"^friendly units may be played to open battlefields$", "play_to_open_all"),
     (r"^this costs \d+ less if you've played a unit or gear to a battlefield this turn$", "self_discount"),
     (r"^(?:this|i) costs? \d+ less$|energy cost is reduced by the highest might|"
      r"^this costs \d+ less if you control something that's empowered$", "self_discount"),
@@ -445,7 +447,8 @@ SELF_DISCOUNT = [
 ]
 
 # Kostenzeilen von Keywords (EQUIP, EMPOWER): Parameter, keine Effektsätze
-KEYWORD_COST_LINE = re.compile(r"^(?:spend \d+ xp|equip [\dR]+|[\dR]+(?: (?:or|/) [\dR]+)+)$", re.I)
+KEYWORD_COST_LINE = re.compile(r"^(?:spend \d+ xp|equip [\dR]+|[\dR]+(?: (?:or|/) [\dR]+)+|"
+                               r"[\dR]+ or exhaust a friendly unit)\.?$", re.I)
 
 TRIGGERS = [
     (r"^when you play me or i attack,?", ["play", "attack"]),
@@ -461,6 +464,7 @@ TRIGGERS = [
     (r"^when you play a spell,?", ["spell_cast"]),
     (r"^when i win a combat,?", ["win_combat"]),
     (r"^when a combat that i was in ends,?", ["combat_end"]),
+    (r"^when i become empowered,?", ["empowered"]),
     (r"^when this leaves the board,?", ["death"]),
 ]
 
@@ -533,6 +537,10 @@ def script_for(card: Card) -> Script:
     if m:   # Kayle: Keywords ab N-mal Empowered
         sc.static["empowered_kw"] = {"times": _n(m[1]) if m[1] else 1,
                                      "kws": {k: int(n or 1) for k, n in re.findall(r"([A-Z]+)(?: (\d+))?", m[2])}}
+    if re.search(r"You may play me to an open battlefield", text):
+        sc.static["play_to_open"] = True               # Sneaky Deckhand, Ocean Drake
+    if re.search(r"Friendly units may be played to open battlefields", text):
+        sc.static["play_to_open_all"] = True           # Miss Fortune - Buccaneer
     if re.search(r"Any amount of your damage is enough to kill enemy units", text):
         sc.static["deathtouch"] = True                 # Elder Dragon
     if re.search(r"This enters exhausted", text):
@@ -549,19 +557,21 @@ def script_for(card: Card) -> Script:
         bonus = re.search(r"EMPOWERED\s*\n?\s*(?:\[>\])?\s*I have \+(\d+) Might", text)
         each = re.search(r"\+(\d+) Might for each time I'm EMPOWERED", text)
         times = re.search(r"EMPOWERED up to (\w+) times", text)
-        if bonus or each:
+        on_emp = re.search(r"When I become EMPOWERED", text)
+        if bonus or each or on_emp:
             sc.static["empower"] = {"energy": int(m[1] or 0), "power": len(m[2]),
-                                    "bonus": int((bonus or each)[1]),
+                                    "bonus": int((bonus or each)[1]) if (bonus or each) else 0,
                                     "max": _n(times[1]) if times else 1}
     else:
         bonus = re.search(r"EMPOWERED\s*\n?\s*(?:\[>\])?\s*I have \+(\d+) Might", text)
         alt = re.search(r"EMPOWER\s*\n\s*—\s*(Kill a friendly unit|Discard 1|Discard a spell)\s*(?:\(|\n|$)", text)
         trig = re.search(r"When a combat that I was in ends, empower me", text)
-        if bonus and (alt or trig):
+        on_emp = re.search(r"When I become EMPOWERED", text)
+        if (bonus or on_emp) and (alt or trig):
             # Empower ohne Energiekosten: Einheit opfern / Karte abwerfen (Grayback, Poro) oder Auslöser (Witness)
             cost = None if not alt else {"kill a friendly unit": "sac", "discard 1": "discard",
                                          "discard a spell": "discard_spell"}[alt[1].lower()]
-            sc.static["empower"] = {"energy": 0, "power": 0, "bonus": int(bonus[1]), "max": 1,
+            sc.static["empower"] = {"energy": 0, "power": 0, "bonus": int(bonus[1]) if bonus else 0, "max": 1,
                                     "alt": cost or "trigger"}
 
     for sent in re.split(r"(?<=[.!])\s+|\n", re.sub(r"\([^)]*\)", "", text)):
@@ -615,6 +625,9 @@ def script_for(card: Card) -> Script:
                 events = ["resolve"]
             else:
                 events = ["static"]
+        clean = re.sub(r"you may choose a unit in your trash with Energy cost no more than (\d+) and Power cost no more than R+\. "
+                       r"Play it to your base, ignoring its cost", r"play a unit with cost no more than \1 from your trash",
+                       clean, flags=re.I)
         clean = re.sub(r"Banish (a|a friendly) unit, then (?:its owner )?plays? it to (the same location|any battlefield|base), "
                        r"ignoring its cost", lambda m: f"blink {m[1].lower()} unit to {m[2]}", clean, flags=re.I)
         prelude = None      # "Choose a unit." – Zielwahl, deren Wirkung im nächsten Satz steht

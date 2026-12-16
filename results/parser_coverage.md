@@ -6,18 +6,18 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 ## Turnierlisten
 
 - 249 Listen, 479 verschiedene Karten
-- **gewichtet nach Kopien: 87.0%** (13226 von 15205 Sätzen)
-- jede Karte einmal: 70.9% (495 von 698 Sätzen)
+- **gewichtet nach Kopien: 87.5%** (13275 von 15169 Sätzen)
+- jede Karte einmal: 72.0% (501 von 696 Sätzen)
 
 ## Je Set (jede Karte einmal, ohne Runen, Schlachtfelder, Legenden)
 
 | Set | Karten | Sätze | verstanden | Abdeckung |
 |---|---|---|---|---|
-| ogn | 271 | 350 | 213 | 60.9% |
+| ogn | 271 | 350 | 217 | 62.0% |
 | unl | 196 | 306 | 196 | 64.1% |
 | sfd | 196 | 262 | 152 | 58.0% |
-| ven | 148 | 236 | 134 | 56.8% |
-| rad | 141 | 227 | 126 | 55.5% |
+| ven | 148 | 235 | 137 | 58.3% |
+| rad | 141 | 226 | 126 | 55.8% |
 | ogs | 20 | 22 | 15 | 68.2% |
 | opp | 5 | 6 | 3 | 50.0% |
 | spiritforged | 3 | 5 | 1 | 20.0% |
@@ -42,10 +42,7 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 31 | [show off] a card with hidden |
 | 30 | i enter there |
 | 24 | i have deflect and ganking |
-| 22 | play me to an open battlefield |
 | 22 | i don't deal combat damage unless there's a friendly gear here |
-| 21 | when i become empowered, you may choose a unit in your trash with energy cost no more than n and power cost no more than r |
-| 21 | play it to your base, ignoring its cost |
 | 21 | give it temporary |
 | 21 | exhaust: give a unit with the named tag -n might this turn |
 | 18 | or when this leaves the board, banish the top card of your main deck |
@@ -56,7 +53,6 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 16 | friendly units played from anywhere other than a player's hand have accelerate |
 | 15 | i have an additional +n might |
 | 15 | pay r to ready it |
-| 15 | r or exhaust a friendly unit |
 | 15 | your deathknell effects trigger an additional time |
 | 15 | your dragons' energy costs are reduced by n, to a minimum of n |
 | 14 | reveal the top card of your main deck |
@@ -68,6 +64,10 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 13 | burn n |
 | 13 | when a showdown begins here, you may pay n |
 | 13 | 1r: move me and a shadow clone you control to each other's locations |
+| 12 | give me temporary |
+| 12 | kill a friendly gear |
+| 12 | you may play a gear with energy cost no more than n from hand this turn, ignoring its energy cost |
+| 12 | choose a spell with energy cost no more than n |
 
 ## Häufigste nicht verstandene Sätze (Turnierlisten)
 
@@ -87,10 +87,7 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 31 | [Show Off] a card with HIDDEN | Gutter Guardian |
 | 30 | I enter there | Baron Nashor |
 | 24 | I have DEFLECT and GANKING | Master Yi - Tempered |
-| 22 | play me to an open battlefield | Miss Fortune - Buccaneer, Ocean Drake, Sneaky Deckhand |
 | 22 | I don't deal combat damage unless there's a friendly gear here | Orianna - Exquisite |
-| 21 | When I become EMPOWERED, you may choose a unit in your trash with Energy cost no more than 3 and Power cost no more than R. | Tail-Cloaked Matriarch |
-| 21 | Play it to your base, ignoring its cost | Tail-Cloaked Matriarch |
 | 21 | exhaust: Give a unit with the named tag -2 Might this turn | The List |
 | 18 | or when this leaves the board, banish the top card of your Main Deck. | Runeblade Anvil |
 | 18 | Until your next Ending Phase, you may play that card | Runeblade Anvil |
@@ -100,7 +97,6 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 16 | Friendly units played from anywhere other than a player's hand have ACCELERATE | Rek'Sai - Breacher |
 | 15 | I have an additional +1 Might | Soul Sword |
 | 15 | pay R to ready it | Guards! |
-| 15 | R or exhaust a friendly unit | Blade of the Exile |
 | 15 | Your DEATHKNELL effects trigger an additional time | Karthus - Eternal |
 | 15 | Your Dragons' Energy costs are reduced by 2, to a minimum of 1 | Herald of Scales |
 | 14 | reveal the top card of your Main Deck. | Diana - Lunari, Raving Witness |
@@ -113,3 +109,7 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 13 | draw it | Diana - Lunari |
 | 13 | 1R: Move me and a Shadow Clone you control to each other's locations | Zed - Without a Sound |
 | 12 | give me TEMPORARY | Momentary Companion |
+| 12 | kill a friendly gear. | Jayce - Man of Progress |
+| 12 | you may play a gear with Energy cost no more than 7 from hand this turn, ignoring its Energy cost | Jayce - Man of Progress |
+| 12 | Choose a spell with Energy cost no more than 4. | Rebuttal |
+| 12 | pay R. | Rebuttal |
