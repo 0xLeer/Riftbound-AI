@@ -72,6 +72,7 @@ python scripts/import_meta.py                # meta_top3.json übernehmen, melde
 python scripts/matchups.py --games 100 --legends 24 --seed 1 --procs 4   # Sim vs. echte Matchups (ca. 25 s)
 python scripts/validate.py --games 40 --seed 1 --procs 4                 # Sim vs. echte Legenden-Siegquoten (ca. 15 s)
 python scripts/crossval.py --games 100 --legends 24 --seed 1 2 --procs 4 # kreuzvalidierte Matchup-Vorhersage (ca. 45 s)
+python scripts/parser_coverage.py            # Parser-Abdeckung + nicht verstandene Texte -> results/parser_coverage.md
 ```
 
 ## Stand der Simulation (15.12.2026, v0.4)
@@ -85,13 +86,14 @@ python scripts/crossval.py --games 100 --legends 24 --seed 1 2 --procs 4 # kreuz
 | Kreuzvalidierte Matchup-Vorhersage (`crossval.py`) | nicht besser als pauschal 50 % (Skill +0,8 % / −0,7 %) |
 | LookaheadBot vs. GreedyBot | 66 % Siege, Simulation dadurch nicht realistischer |
 
-**Messbasis für Vergleiche** (Code-Stand 7cee938, reproduzierbar, Befehle wie oben):
+**Messbasis für Vergleiche** (Code-Stand nach Parser-Runde 1 / #11, reproduzierbar, Befehle wie oben; vorher 7cee938):
 
 | Messung | Seed 1 | Seed 2 |
 |---|---|---|
-| `matchups.py`: Matchup-r / MAE / Feld-r | +0,20 / 23,3 / +0,25 | +0,15 / 23,9 / +0,21 |
-| `validate.py`: Spearman vs. echte Siegquoten | +0,32 | +0,32 |
-| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +0,8 % / +0,7 % / +0,8 % | −0,7 % / +0,7 % / −0,6 % |
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,20 / 22,8 / +0,29 | +0,16 / 23,7 / +0,25 |
+| `validate.py`: Spearman vs. echte Siegquoten | +0,33 | +0,32 |
+| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +0,9 % / +0,7 % / +0,8 % | −0,6 % / +0,7 % / −0,5 % |
+| `parser_coverage.py`: Parser-Abdeckung Turnierlisten | 76,9 % | |
 
 Skill = 1 − Fehler(Modell) / Fehler(pauschal 50 %), Leave-one-out über die 165 Matchups.
 Skill > 0 heißt besser als 50 %; das Rauschen der echten Daten lässt höchstens +65 % zu.

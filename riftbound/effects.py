@@ -74,10 +74,10 @@ def _p(m): return ("opp_discard", {"n": int(m[1])})
 @pat(r"^discard (\d+)")
 def _p(m): return ("discard", {"n": int(m[1])})
 
-@pat(r"channel (\d+) runes? exhausted")
+@pat(r"channels? (\d+) runes? exhausted")
 def _p(m): return ("channel", {"n": int(m[1]), "exhausted": True})
 
-@pat(r"channel (\d+) runes?")
+@pat(r"channels? (\d+) runes?")
 def _p(m): return ("channel", {"n": int(m[1]), "exhausted": False})
 
 @pat(r"ready up to (\d+) runes")
@@ -92,14 +92,23 @@ def _p(m): return ("damage", {"n": int(m[1]), "count": _n(m[2]), "who": "enemy"}
 @pat(r"deal (\d+) to each enemy unit|deal (\d+) to all enemy units")
 def _p(m): return ("damage_all", {"n": int(m[1] or m[2])})
 
-@pat(r"deal (\d+) to (?:an enemy unit|a unit|it|an enemy)")
+@pat(r"deal (\d+) to (?:up to one (?:other |enemy )?unit|an enemy unit|a unit|it|an enemy|them|that unit)")
 def _p(m): return ("damage", {"n": int(m[1]), "count": 1, "who": "enemy"})
+
+@pat(r"deal (\d+) to all units (at battlefields|in bases)")
+def _p(m): return ("damage_everyone", {"n": int(m[1]), "where": "bf" if "battlefield" in m[2].lower() else "base"})
+
+@pat(r"deal damage equal to my might to all enemy units here")
+def _p(m): return ("might_damage_all", {})
+
+@pat(r"(?:deal|it deals) damage equal to (my|its) might to (?:an enemy unit|a unit)")
+def _p(m): return ("might_damage", {"src": "me" if m[1].lower() == "my" else "friendly"})
 
 @pat(r"they deal damage equal to their mights to each other")
 def _p(m): return ("fight", {})
 
-@pat(r"give enemy units -(\d+) might")
-def _p(m): return ("shrink_all", {"n": int(m[1])})
+@pat(r"give enemy units( there| here)? -(\d+) might")
+def _p(m): return ("shrink_all", {"n": int(m[2]), "here": bool(m[1])})
 
 @pat(r"give (?:a unit|an enemy unit|it) -(\d+) might")
 def _p(m): return ("shrink", {"n": int(m[1])})
@@ -122,8 +131,26 @@ def _p(m): return ("pump", {"n": int(m[1]), "attack_only": True})
 @pat(r"buff (?:a|another|a friendly|another friendly) (?:friendly )?unit|buff me")
 def _p(m): return ("buff", {})
 
-@pat(r"stun (?:a unit|an enemy unit|it|an enemy unit here)|^stun$|stun a unit")
+@pat(r"stun (?:a unit|an enemy unit|it|an enemy unit here|an attacking enemy unit)|^stun$|stun a unit")
 def _p(m): return ("stun", {})
+
+@pat(r"kill it if it has (\d+) might or less")
+def _p(m): return ("kill", {"max_might": int(m[1])})
+
+@pat(r"kill (?:a|an enemy) gear(?: with energy cost (\d+) or less)?")
+def _p(m): return ("kill_gear", {"max_energy": int(m[1]) if m[1] else 99})
+
+@pat(r"return (?:a|an enemy) gear to its owner's hand")
+def _p(m): return ("bounce_gear", {})
+
+@pat(r"^kill all units$")
+def _p(m): return ("kill_all", {})
+
+@pat(r"banish an enemy unit(?: at a battlefield)?(?: with (\d+) might or less)?")
+def _p(m): return ("banish", {"max_might": int(m[1]) if m[1] else 99})
+
+@pat(r"its owner places it on the top or bottom of their main deck")
+def _p(m): return ("tuck", {})
 
 @pat(r"each player kills one of their units")
 def _p(m): return ("cull", {})
@@ -140,6 +167,27 @@ def _p(m): return ("bounce", {"max_might": int(m[1])})
 @pat(r"return (?:a unit at a battlefield|an enemy unit(?: there| here)?|a unit) to its owner's hand")
 def _p(m): return ("bounce", {})
 
+@pat(r"return me to my owner's hand")
+def _p(m): return ("return_self", {})
+
+@pat(r"return a (unit|gear|spell) from your trash to your hand")
+def _p(m): return ("regrow", {"type": m[1].lower()})
+
+@pat(r"play a unit (?:with cost |costing )?(?:no more than (\d+)[^,]*? )?from your trash")
+def _p(m): return ("reanimate", {"max_energy": int(m[1]) if m[1] else 99})
+
+@pat(r"play a unit from your hand to your base, ignoring its energy cost")
+def _p(m): return ("cheat_unit", {})
+
+@pat(r"play a spell from your trash with energy cost no more than (\d+), ignoring its energy cost")
+def _p(m): return ("recast", {"max_energy": int(m[1])})
+
+@pat(r"recycle that spell after you play it")   # gehört zu "recast", das den Zauber recycelt
+def _p(m): return ("noop", {})
+
+@pat(r"^(?:you )?score (\d+) points?$")
+def _p(m): return ("score", {"n": int(m[1])})
+
 @pat(r"return a friendly unit(?: at a battlefield)? to its owner's hand")
 def _p(m): return ("save", {})
 
@@ -155,15 +203,15 @@ def _p(m): return ("ready", {})
 @pat(r"ready (?:a|another|a friendly|another friendly) (?:friendly )?unit|ready me|ready your units")
 def _p(m): return ("ready", {"all": "your units" in m[0].lower()})
 
-@pat(r"play (a|an|one|two|three|four) (ready )?(\d+) might [\w' ]*?unit tokens?(?: with temporary)?(?: to your base| here| there)?")
+@pat(r"(?:play|create) (a|an|one|two|three|four) (ready )?(\d+) might [\w' ]*?unit tokens?(?: with temporary)?(?: to your base| here| there)?")
 def _p(m):
     return ("tokens", {"count": _n(m[1]), "might": int(m[3]), "ready": bool(m[2]),
                        "temporary": "temporary" in m[0].lower(), "here": m[0].lower().endswith(("here", "there"))})
 
-@pat(r"play (two|three|four|a) (ready )?(\d+) might")
+@pat(r"(?:play|create) (two|three|four|a) (ready )?(\d+) might")
 def _p(m): return ("tokens", {"count": _n(m[1]), "might": int(m[3]), "ready": bool(m[2])})
 
-@pat(r"play a gold gear token")
+@pat(r"(?:play|create) a gold gear token")
 def _p(m): return ("gold", {})
 
 @pat(r"^add (\d+|r)")
@@ -244,9 +292,39 @@ def parse_sentence(s: str) -> list:
     return found
 
 
+# Statische Sätze: Satzmuster -> Schlüssel in Script.static, der die Wirkung trägt.
+# Ein solcher Satz zählt nur als verstanden, wenn der Schlüssel auch gesetzt wurde.
+STATIC_SENTENCES = [
+    (r"can't be chosen by enemy spells", "untargetable"),
+    (r"other friendly units (?:here )?have \+\d+ might", "aura"),
+    (r"when an opponent plays a unit while i'm at a battlefield, stun it", "vex_stun"),
+    (r"can be played to a battlefield", "play_to_enemy_bf"),
+    (r"^i cost \d+ less", "legion_discount"),
+    (r"i enter ready", "enter_ready"),
+    (r"^(?:if i would die, )?kill [\w' ]+ instead|^heal me, exhaust me, and recall me", "death_shield"),
+    (r"^while i'm mighty, i have", "mighty_kw"),
+    (r"^i can be empowered up to|^i have \+\d+ might for each time i'm empowered|^i have \+\d+ might$", "empower"),
+]
+
+# Bedingte Might-Boni: (Satzmuster, Bedingung). Gruppe "n" = Bonus.
+COND_MIGHT = [
+    (r"^while i'm at a battlefield, i have \+(?P<n>\d+) might$", "at_bf"),
+    (r"^i have \+(?P<n>\d+) might while i'm at a battlefield$", "at_bf"),
+    (r"^while you have another unit here, i have \+(?P<n>\d+) might$", "other_here"),
+    (r"^while there's a stunned enemy unit here, i have \+(?P<n>\d+) might$", "stunned_enemy_here"),
+    (r"^i have \+(?P<n>\d+) might while i'm at a battlefield with exactly one other unit you control$",
+     "exactly_one_other"),
+    (r"^i have \+(?P<n>\d+) might for each token unit you control$", "per_token"),
+    (r"^i have \+(?P<n>\d+) might while i'm attacking$|^while i'm attacking, i have \+(?P<n2>\d+) might$", "attacking"),
+]
+
+# Kostenzeilen von Keywords (EQUIP, EMPOWER): Parameter, keine Effektsätze
+KEYWORD_COST_LINE = re.compile(r"^(?:spend \d+ xp|equip [\dR]+|[\dR]+(?: (?:or|/) [\dR]+)+)$", re.I)
+
 TRIGGERS = [
     (r"^when you play me or i attack,?", ["play", "attack"]),
     (r"^when you play (?:me|this)(?: from face down)?(?: on your turn)?(?: to a battlefield)?,?", ["play"]),
+    (r"^when (?:i|this) enters?(?: from face down)?(?: on your turn)?(?: at a battlefield)?,?", ["play"]),  # Legacy-Wortlaut
     (r"^when you play this or when you conquer here,?", ["play", "conquer"]),
     (r"^when (?:i|you) conquer(?: here)?,?", ["conquer"]),
     (r"^when i attack(?: or defend)?,?", ["attack"]),
@@ -298,13 +376,15 @@ def script_for(card: Card) -> Script:
         sc.counter = {"max_energy": int(m[1]), "max_power": len(m[2] or "R" * 9)}
     elif re.search(r"Counter a spell with Power cost R(R*) or more", text):
         sc.counter = {"min_power": 1 + len(re.search(r"Power cost R(R*)", text)[1])}
+    elif re.search(r"Counter a spell with Power cost (\d+) or more", text):
+        sc.counter = {"min_power": int(re.search(r"Power cost (\d+) or more", text)[1])}
     elif re.search(r"Counter an enemy spell or ability that chooses", text):
         sc.counter = {"protect": True}
     elif re.search(r"Counter a spell", text):
         sc.counter = {}
 
     # Empower: "EMPOWER\n7" (Kosten) und "EMPOWERED\n[>] I have +7 Might"
-    m = re.search(r"EMPOWER\s*\n?\s*—?\s*(\d*)(R*)\s*(?:\(|\n|$)", text)
+    m = re.search(r"EMPOWER\s*\n?\s*—?\s*(\d*)(R*)(?: or [\dR]+)?\s*(?:\(|\n|$)", text)  # "1 or R": Energie-Variante
     if m and (m[1] or m[2]):
         bonus = re.search(r"EMPOWERED\s*\n?\s*(?:\[>\])?\s*I have \+(\d+) Might", text)
         each = re.search(r"\+(\d+) Might for each time I'm EMPOWERED", text)
@@ -314,6 +394,14 @@ def script_for(card: Card) -> Script:
                                     "bonus": int((bonus or each)[1]),
                                     "max": _n(times[1]) if times else 1}
 
+    for sent in re.split(r"(?<=[.!])\s+|\n", re.sub(r"\([^)]*\)", "", text)):
+        sent = sent.replace("[>]", "").strip(" .").lower()
+        for rx, cond in COND_MIGHT:
+            m = re.match(rx, sent)
+            if m:
+                sc.static.setdefault("cond_might", []).append((cond, int(m["n"] or m.groupdict().get("n2") or 0)))
+                break
+
     # Erinnerungstext und Keyword-Zeilen entfernen
     body = re.sub(r"\([^)]*\)", "", text)
     lines = [l.strip() for l in body.split("\n")]
@@ -322,7 +410,7 @@ def script_for(card: Card) -> Script:
         clean = line.replace("[>]", "").replace("—", "").strip()
         if not clean:
             continue
-        if re.fullmatch(r"[A-Z\- 0-9R]+", clean):
+        if re.fullmatch(r"[A-Z\- 0-9R]+", clean) or KEYWORD_COST_LINE.match(clean):
             if "DEATHKNELL" in clean:
                 pending_death = True
             continue
@@ -352,6 +440,7 @@ def script_for(card: Card) -> Script:
                 events = ["resolve"]
             else:
                 events = ["static"]
+        prelude = None      # "Choose a unit." – Zielwahl, deren Wirkung im nächsten Satz steht
         for sentence in re.split(r"(?<=[.!])\s+|\.$|, then ", clean):
             sentence = re.sub(r"^(?:you may |if [^,]+, )", "", sentence.strip(), flags=re.I)
             if not sentence or sentence.lower().startswith(("as you play", "as an additional cost",
@@ -359,16 +448,29 @@ def script_for(card: Card) -> Script:
                 continue
             sc.sentences += 1
             effs = parse_sentence(sentence)
-            static_hit = events == ["static"] and any(k in sc.static for k in
-                                                       ("untargetable", "aura", "vex_stun", "play_to_enemy_bf",
-                                                        "legion_discount", "enter_ready"))
-            if effs or static_hit or sc.counter and "counter" in sentence.lower():
+            low = sentence.lower().strip(" .")
+            if not effs and prelude is None and re.match(r"^choose (?:an?|up to one|another|one) [^.]*$", low):
+                prelude = sentence
+                continue
+            static_hit = any(key in sc.static and re.search(rx, low) for rx, key in STATIC_SENTENCES) or \
+                any(re.match(rx, low) for rx, _ in COND_MIGHT)
+            counter_hit = sc.counter is not None and "counter" in low
+            ok = bool(effs) or static_hit or counter_hit
+            if ok:
                 sc.understood += 1
             else:
                 sc.unparsed.append(sentence)
+            if prelude is not None:
+                if ok:
+                    sc.understood += 1      # die Zielwahl gehört zum verstandenen Effekt
+                else:
+                    sc.unparsed.insert(len(sc.unparsed) - 1, prelude)
+                prelude = None
             for ev in events:
                 if ev != "static":
                     sc.triggers.setdefault(ev, []).extend(e for e in effs if e[0] != "noop")
+        if prelude is not None:
+            sc.unparsed.append(prelude)
     if "Spell" in card.card_type and sc.counter is not None:
         sc.triggers.setdefault("resolve", [])
     return sc
