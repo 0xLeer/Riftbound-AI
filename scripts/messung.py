@@ -11,6 +11,8 @@ Regeln (CLAUDE.md):
 - Die erste Messung zählt: Gibt es results/messung_<hash>.json schon, bricht das Skript ab.
 - Mit --basis results/messung_<ausgangshash>.json prüft es die Übernahmeregel
   (keine Korrelation mehr als 0,03 schlechter, MAE höchstens 0,5 Pkt. schlechter, je Seed).
+  Die Basis wird vor dem Messen geladen und auf Vergleichbarkeit geprüft.
+  --vergleiche BASIS.json NEU.json vergleicht zwei vorhandene Messdateien ohne neue Messung.
 
 Dauer mit LookaheadBot auf 4 Kernen: ca. 20 Min. matchups + 30 Min. validate je Seed,
 plus ca. 40 Min. crossval, zusammen gut 2,5 Stunden. --ohne-crossval spart die 40 Min.
@@ -102,13 +104,44 @@ def pruefe_uebernahme(basis: dict, neu: dict) -> list[str]:
     return fehler
 
 
+VERGLEICHBAR = ("bot", "partien_matchups", "partien_validate", "legenden")
+
+
+def lade_basis(pfad: str, bot: str, games: int, vgames: int) -> dict:
+    """Ausgangswert laden und vor dem Messen prüfen, ob er vergleichbar ist."""
+    basis = json.loads((ROOT / pfad).read_text(encoding="utf-8"))
+    soll = {"bot": bot, "partien_matchups": games, "partien_validate": vgames, "legenden": 24}
+    abweichend = [k for k in VERGLEICHBAR if basis.get(k) != soll[k]]
+    if abweichend:
+        sys.exit(f"Basis nicht vergleichbar (abweichend: {', '.join(abweichend)}).")
+    return basis
+
+
+def berichte(basis: dict, neu: dict) -> bool:
+    """Übernahmeregel ausgeben; True = erfüllt."""
+    fehler = pruefe_uebernahme(basis, neu)
+    if basis.get("crossval") and not neu.get("crossval"):
+        print("Hinweis: Kreuzvalidierung nicht gemessen, also nicht geprüft.")
+    print(f"Übernahmeregel {basis['commit'][:7]} -> {neu['commit'][:7]}: "
+          + ("erfüllt" if not fehler else "VERLETZT"))
+    for f in fehler:
+        print("  " + f)
+    return not fehler
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--schnell", action="store_true", help="GreedyBot, 100 Partien (Vorprüfung, keine Datei)")
     ap.add_argument("--ohne-crossval", action="store_true")
     ap.add_argument("--procs", type=int, default=4)
     ap.add_argument("--basis", help="results/messung_<hash>.json des Ausgangswerts: Übernahmeregel prüfen")
+    ap.add_argument("--vergleiche", nargs=2, metavar=("BASIS", "NEU"),
+                    help="nur zwei vorhandene Messdateien nach der Übernahmeregel vergleichen")
     a = ap.parse_args()
+    if a.vergleiche:
+        b, n = (json.loads((ROOT / p).read_text(encoding="utf-8")) for p in a.vergleiche)
+        lade_basis(a.vergleiche[0], n["bot"], n["partien_matchups"], n["partien_validate"])
+        sys.exit(0 if berichte(b, n) else 1)
 
     commit = git("rev-parse", "--short=7", "HEAD")
     ziel = ROOT / "results" / f"messung_{commit}.json"
@@ -120,6 +153,7 @@ def main() -> None:
             sys.exit(f"{ziel.relative_to(ROOT)} gibt es schon. Die erste Messung zählt, kein Nachmessen.")
 
     bot, games, vgames = ("greedy", 100, 40) if a.schnell else ("lookahead", 40, 40)
+    basis = lade_basis(a.basis, bot, games, vgames) if a.basis else None
     common = ["--procs", str(a.procs), "--bot", bot]
     ergebnis = {"commit": git("rev-parse", "HEAD"), "datum": dt.date.today().isoformat(), "bot": bot,
                 "partien_matchups": games, "partien_validate": vgames, "legenden": 24,
@@ -141,17 +175,8 @@ def main() -> None:
     if not a.schnell:
         ziel.write_text(json.dumps(ergebnis, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(f"Geschrieben: {ziel.relative_to(ROOT)} (mit dem PR committen)")
-    if a.basis:
-        basis = json.loads((ROOT / a.basis).read_text(encoding="utf-8"))
-        if basis.get("bot") != ergebnis["bot"] or basis.get("partien_matchups") != games:
-            sys.exit("Basis mit anderem Bot oder anderer Partienzahl gemessen: nicht vergleichbar.")
-        fehler = pruefe_uebernahme(basis, ergebnis)
-        print(f"Übernahmeregel gegen {basis['commit'][:7]}: " + ("erfüllt" if not fehler else "VERLETZT"))
-        for f in fehler:
-            print("  " + f)
-        if fehler:
-            sys.exit(1)
-
+    if basis and not berichte(basis, ergebnis):
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

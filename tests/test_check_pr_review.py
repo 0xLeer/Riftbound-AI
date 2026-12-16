@@ -34,3 +34,7 @@ def test_unterabschnitt_gehoert_zum_review():
 def test_aehnliche_ueberschrift_zaehlt_nicht():
     assert not pruefe(CODE, "## Reviewer-Notizen\nx\n")[0]
     assert review_abschnitt(None) is None
+
+
+def test_nur_kommentar_gilt_als_leer():
+    assert not pruefe(CODE, "## Review\n<!-- Ergebnis von code-reviewer -->\n")[0]

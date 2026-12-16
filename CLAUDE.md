@@ -26,7 +26,10 @@ Ausführlicher Projektstand: `PROJEKT_RIFTBOUND_AI.md`. Vor Code-Änderungen ode
 - **Messdateien committen.** `scripts/messung.py` schreibt Werte plus Commit-Hash nach
   `results/messung_<hash>.json` (nur bei committetem, sauberem Stand; vorhandene Datei = schon
   gemessen, Abbruch). Jeder Engine-PR committet die Messdatei(en) und nennt in der Messtabelle
-  den Hash des Ausgangswerts (z. B. "Ausgang `cf79be0` → dieser PR `abc1234`").
+  den Hash des Ausgangswerts (z. B. "Ausgang `cf79be0` → dieser PR `abc1234`"). Der Ausgangswert
+  wird gemessen, bevor die Änderung beginnt (auf dem unveränderten Commit); fehlt für ihn eine
+  Messdatei, ist das der erste Schritt des PRs. Commits nicht ändern oder neu erzeugen, um eine
+  Messung zu wiederholen.
 - **Review-Pflicht.** Jeder PR, der `riftbound/` oder `scripts/` ändert, hat im PR-Text einen
   Abschnitt `## Review` mit dem Ergebnis des Subagenten `code-reviewer`. Die CI
   (`scripts/check_pr_review.py`, Workflow `PR-Regeln`) markiert ihn sonst rot.

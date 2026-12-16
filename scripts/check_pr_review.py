@@ -15,7 +15,8 @@ from check_arbeitslog import braucht_eintrag, git
 
 def review_abschnitt(body):
     """Text des Abschnitts '## Review' (ohne Überschrift) oder None, wenn er fehlt."""
-    zeilen = (body or "").replace("\r\n", "\n").split("\n")
+    text = re.sub(r"<!--.*?-->", "", (body or "").replace("\r\n", "\n"), flags=re.S)
+    zeilen = text.split("\n")
     for i, zeile in enumerate(zeilen):
         if re.fullmatch(r"##\s+Review\s*", zeile.strip()):
             inhalt = []

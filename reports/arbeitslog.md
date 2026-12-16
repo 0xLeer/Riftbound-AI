@@ -27,7 +27,9 @@ Vorlage:
   `--basis` die Übernahmeregel. CI-Workflow `PR-Regeln` mit `scripts/check_pr_review.py`.
   Skill `sim-verbessern` und Subagent `code-reviewer` angepasst. Teil A aus
   `PROJEKT_RIFTBOUND_AI.md` entfernt.
-- **Nicht funktioniert:** nichts. Für `cf79be0` gibt es noch keine Messdatei: Der nächste
+- **Nicht funktioniert:** Erste Fassung von `messung.py` lud `--basis` erst nach der 2,5-h-Messung;
+  bei falscher Basis wäre die Prüfung wegen der Nachmess-Sperre verloren gewesen (Fund von
+  code-reviewer). Behoben: Basis wird vorher geprüft, `--vergleiche` vergleicht zwei Dateien. Für `cf79be0` gibt es noch keine Messdatei: Der nächste
   Engine-PR misst den Ausgangswert auf `main` neu und committet ihn.
 - **Messwerte:** keine Engine-Änderung. Probelauf `messung.py --schnell --ohne-crossval`
   liefert dieselben Greedy-Werte wie bisher dokumentiert (Seed 1: +0,22 / 22,0 / +0,34 / +0,37; Seed 2: +0,20 / 21,6 / +0,34 / +0,38).
