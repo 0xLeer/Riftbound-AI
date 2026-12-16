@@ -194,6 +194,15 @@ def _p(m): return ("save", {})
 @pat(r"move up to (\d+) friendly units to base")
 def _p(m): return ("save", {"count": int(m[1])})
 
+@pat(r"swap the mights? of two units")
+def _p(m): return ("swap_might", {})              # Switcheroo
+
+@pat(r"move me to its location and it to my original location")
+def _p(m): return ("swap_places", {})             # Tideturner
+
+@pat(r"play a ready reflection unit token to your base")
+def _p(m): return ("mirror", {})                  # Mirror Image (Kopie mit TEMPORARY)
+
 @pat(r"move an enemy unit|move up to one enemy unit|move an enemy unit at a different location")
 def _p(m): return ("displace", {})
 

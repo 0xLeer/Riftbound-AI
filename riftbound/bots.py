@@ -14,7 +14,7 @@ import random
 from .effects import script_for
 from .engine import Activate, Empower, Game, Hide, Move, Pass, PlayCard, UseLegend, is_gear, is_spell, is_unit_card
 
-CHEAP_VALUE = {"draw", "channel", "tokens", "gold", "ready_runes", "loot", "extra_turn", "opp_discard"}
+CHEAP_VALUE = {"draw", "channel", "tokens", "gold", "ready_runes", "loot", "extra_turn", "opp_discard", "mirror"}
 REMOVAL = {"kill", "bounce", "damage", "displace", "fight", "bounce_both", "damage_all", "stun", "shrink_all"}
 
 
@@ -262,6 +262,13 @@ class GreedyBot:
                 if kind == "shrink_all":
                     for t in theirs:
                         t.temp -= min(prm["n"], max(0, game.might(t) - 1))
+                if kind == "swap_might":
+                    pair = game._swap_pair(p, i)
+                    if pair:
+                        u, t = pair
+                        d = game.might(t) - game.might(u)
+                        u.temp += d
+                        t.temp -= d
                 if kind == "stun" and theirs:
                     max(theirs, key=lambda u: game.might(u)).stunned = True
                 if kind in ("kill", "bounce", "displace", "bounce_both") and theirs:
