@@ -189,6 +189,9 @@ Nach Parser-Runden 2–4 (PR #32–#34) erneut gemessen: main r +0,20 / +0,16, M
 +0,28 / +0,26, Spearman +0,35 / +0,36 → mit #7 r +0,20 / +0,17, MAE 22,1 / 22,6, Feld-r +0,30 / +0,28,
 Spearman +0,38 / +0,37, Kreuzvalidierung Stärke + Simulation +0,8 % / −0,4 % (vorher +0,5 % / −0,6 %).
 Keine Zahl schlechter, Vex-Fehler −6 / −5 → −3 / −2 Pkt. Übernommen.
+Nach PR #35 (DEPLOY, Empower) ein drittes Mal: main r +0,21 / +0,17, MAE 22,4 / 22,6, Feld-r +0,30 / +0,26,
+Spearman +0,34 / +0,37 → mit #7 r +0,21 / +0,17, MAE 22,3 / 22,3, Feld-r +0,32 / +0,29, Spearman +0,36 / +0,39,
+Kreuzvalidierung +0,8 % / −0,3 % (vorher +0,6 % / −0,4 %); Vex 46 / 48 % → 50 / 52 % (echt 53 %).
 
 **#8 EQUIP-Kosten (16.12.2026): verworfen.** Anlegen kostet 1 Power der Domäne (eine Rune recyceln),
 QUICK-DRAW kostenlos, lose Ausrüstung wird zu Beginn der Hauptphase angelegt. Matchup-r −0,01, MAE
