@@ -33,6 +33,7 @@ class Script:
     abilities: list = field(default_factory=list)   # aktivierbare Fähigkeiten (siehe parse_ability)
     sentences: int = 0
     understood: int = 0
+    unparsed: list = field(default_factory=list)   # nicht verstandene Sätze (für den Abdeckungsbericht)
 
     @property
     def coverage(self) -> float:
@@ -363,6 +364,8 @@ def script_for(card: Card) -> Script:
                                                         "legion_discount", "enter_ready"))
             if effs or static_hit or sc.counter and "counter" in sentence.lower():
                 sc.understood += 1
+            else:
+                sc.unparsed.append(sentence)
             for ev in events:
                 if ev != "static":
                     sc.triggers.setdefault(ev, []).extend(e for e in effs if e[0] != "noop")

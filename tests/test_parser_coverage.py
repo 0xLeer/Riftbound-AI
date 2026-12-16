@@ -1,0 +1,34 @@
+"""Abdeckungsbericht des Parsers (scripts/parser_coverage.py, Issue #10)."""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from riftbound.cards import Card  # noqa: E402
+from riftbound.effects import script_for  # noqa: E402
+import parser_coverage  # noqa: E402
+
+
+def spell(text: str, name: str = "Testzauber") -> Card:
+    return Card(id=name, name=name, set_id="tst", card_type="Spell", domains=("Fury",),
+                energy=1, power=0, might=0, text=text, rarity=None)
+
+
+def test_unparsed_saetze_werden_gesammelt():
+    sc = script_for(spell("Draw 1. Do something nobody understands."))
+    assert sc.sentences == 2 and sc.understood == 1
+    assert sc.unparsed == ["Do something nobody understands"]
+
+
+def test_muster_fasst_zahlen_zusammen():
+    assert parser_coverage.shape("I have +7 Might.") == parser_coverage.shape("I have +2 Might")
+
+
+def test_bericht_laeuft_auf_echten_daten(tmp_path):
+    out = tmp_path / "bericht.md"
+    assert parser_coverage.main(["--out", str(out)]) == 0
+    text = out.read_text(encoding="utf-8")
+    assert "Turnierlisten" in text and "Je Set" in text
+    assert parser_coverage.main(["--out", str(out), "--min", "1.01"]) == 1
