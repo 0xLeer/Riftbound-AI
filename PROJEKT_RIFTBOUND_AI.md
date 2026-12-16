@@ -130,7 +130,7 @@ in `data/extra-cards.json` nachtragen.
 | Echte Daten in sich (Platzierung vs. Siegquote) | 0,94; Zuverlässigkeit 0,87 |
 | Simulation: Legenden-Rangfolge vs. echte Siegquoten | +0,35 |
 | Simulation: 165 Matchups vs. echte Matchups | r = +0,16, mittlerer Fehler 24 Punkte (Rauschen der echten Daten: 6) |
-| Kreuzvalidierte Matchup-Vorhersage | nicht besser als pauschal 50 % |
+| Kreuzvalidierte Matchup-Vorhersage (`scripts/crossval.py`, 16.12.2026) | nicht besser als pauschal 50 % (Skill +0,8 % / −0,7 % auf Seed 1 / 2) |
 | LookaheadBot vs. GreedyBot | 66 % Siege; macht die Simulation aber nicht realistischer |
 
 Verlauf: v0.1 nur Einheiten (+0,09) → v0.2 Effekt-System + Legenden (+0,27 auf Platzierungen)

@@ -22,12 +22,17 @@ Ausführlicher Projektstand: `PROJEKT_RIFTBOUND_AI.md`. Vor Code-Änderungen ode
   `meta_rows.json`, `meta_field.json`, `winrate_matrix.json`) nie von Hand ändern oder löschen.
   Sie entstehen nur aus Browser-Exporten und `scripts/import_meta.py`. Ein Hook blockiert das.
 - Neue Engine-Regeln bekommen einen Test in `tests/`.
-- **Merges macht nur Kemal.** Claude merged nie: kein `git merge`/`git push` auf main, kein
-  `gh pr merge`, keine Merge-API oder Auto-Merge, keine Merge-Werkzeuge der GitHub-Server.
-  Stattdessen melden, dass der PR bereit ist (CI grün, keine Konflikte). Grund: Kemal prüft
-  jede Änderung selbst, bevor sie auf main landet, damit main immer ein geprüfter Stand ist.
-  Der Hook `.claude/hooks/merge_sperre.py` blockiert Merges zusätzlich. Erlaubt bleibt, main in
-  den eigenen Feature-Branch zu holen.
+- **Merges macht nur Kemal.** Claude merged nie nach `main`: kein `git merge`/`git pull`
+  auf `main`, kein `git push` auf `main`, kein `gh pr merge`, keine Merge- oder
+  Auto-Merge-Aufrufe über die GitHub-API oder GitHub-Werkzeuge. Stattdessen den PR fertig
+  machen und melden, dass er bereit ist. Erlaubt bleibt, `main` in den eigenen Feature-Branch zu holen.
+  Begründung: `main` ist die Quelle der Wahrheit für Code, Messbasis und echte Turnierdaten.
+  Was dort landet, soll Kemal vorher selbst gesehen und freigegeben haben, damit keine
+  ungeprüfte Engine-Änderung oder Datenänderung die Empfehlungen verfälscht.
+  Der Hook `.claude/hooks/merge_sperre.py` blockiert solche Befehle (Test: `tests/test_merge_sperre.py`).
+- **Lokal statt Cloud, wenn es besser passt.** Sollte eine Aufgabe besser lokal auf Kemals PC
+  in Claude Code laufen (lange Simulationen, Browser-Exporte, lokale Dateien), das **vorher**
+  sagen: mit Begründung und einer Schritt-für-Schritt-Anleitung für die Einrichtung.
 
 ## Roadmap und nächster Schritt
 
@@ -49,7 +54,7 @@ scripts/     meta_radar.py (Hauptwerkzeug), best_deck.py, consensus_list.py, imp
              matchups.py, validate.py, run_meta.py, run_tournament.py, browser/1-3_*.js (Exporte)
 data/        Karten, Turnierlisten, Platzierungen, Winrate-Matrix, history/ (archivierte Matrizen)
 results/     meta_radar.html/.md, empfehlung.md, matchup_validation.md, Berichte
-tests/       pytest (Engine-Regeln + Hook-Schutz)
+tests/       pytest (Engine-Regeln, Daten-Schutz, Merge-Sperre)
 ROADMAP.md   Stufen, Aufgaben, Status, Ziel-Messwerte
 .claude/     Skills, Subagents, Hooks
 ```
@@ -66,6 +71,7 @@ python scripts/best_deck.py                  # erwartete Siegquote gegen das Fel
 python scripts/import_meta.py                # meta_top3.json übernehmen, meldet fehlende Karten
 python scripts/matchups.py --games 100 --legends 24 --seed 1 --procs 4   # Sim vs. echte Matchups (ca. 25 s)
 python scripts/validate.py --games 40 --seed 1 --procs 4                 # Sim vs. echte Legenden-Siegquoten (ca. 15 s)
+python scripts/crossval.py --games 100 --legends 24 --seed 1 2 --procs 4 # kreuzvalidierte Matchup-Vorhersage (ca. 45 s)
 ```
 
 ## Stand der Simulation (15.12.2026, v0.4)
@@ -76,7 +82,7 @@ python scripts/validate.py --games 40 --seed 1 --procs 4                 # Sim v
 | Legenden-Rangfolge Sim vs. echte Siegquoten (`validate.py`) | Spearman +0,35 |
 | 165 Matchups Sim vs. echt (`matchups.py`) | r = +0,16, mittlerer Fehler 23,6 Pkt. (Rauschen echt: 5,6) |
 | Siegquote gegen das Feld Sim vs. echt (`matchups.py`) | r = +0,19 |
-| Kreuzvalidierte Matchup-Vorhersage | nicht besser als pauschal 50 % |
+| Kreuzvalidierte Matchup-Vorhersage (`crossval.py`) | nicht besser als pauschal 50 % (Skill +0,8 % / −0,7 %) |
 | LookaheadBot vs. GreedyBot | 66 % Siege, Simulation dadurch nicht realistischer |
 
 **Messbasis für Vergleiche** (Code-Stand 7cee938, reproduzierbar, Befehle wie oben):
@@ -85,6 +91,11 @@ python scripts/validate.py --games 40 --seed 1 --procs 4                 # Sim v
 |---|---|---|
 | `matchups.py`: Matchup-r / MAE / Feld-r | +0,20 / 23,3 / +0,25 | +0,15 / 23,9 / +0,21 |
 | `validate.py`: Spearman vs. echte Siegquoten | +0,32 | +0,32 |
+| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +0,8 % / +0,7 % / +0,8 % | −0,7 % / +0,7 % / −0,6 % |
+
+Skill = 1 − Fehler(Modell) / Fehler(pauschal 50 %), Leave-one-out über die 165 Matchups.
+Skill > 0 heißt besser als 50 %; das Rauschen der echten Daten lässt höchstens +65 % zu.
+Die Simulation hilft erst, wenn "Stärke + Simulation" auf beiden Seeds klar über "Stärke" liegt.
 
 Gleicher Seed liefert exakt gleiche Zahlen. Zwischen Seeds schwankt die Matchup-r um ~0,05:
 Verbesserungen unter diesem Wert sind Rauschen.

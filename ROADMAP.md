@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: 16.12.2026. Status: **offen** / **in Arbeit** / **erledigt**.
+Stand: 16.12.2026 (nach PR #1, #22, #23). Status: **offen** / **in Arbeit** / **erledigt**.
 Jede offene Aufgabe hat ein GitHub-Issue mit Label `stufe-1` bis `stufe-4`.
 Ein PR, der eine Aufgabe erledigt, schreibt `Closes #<nr>` in die Beschreibung.
 Nach jedem gemergten PR wird diese Datei aktualisiert (siehe `CLAUDE.md`).
@@ -9,9 +9,11 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 
 ## Stufe 1: Simulation treffsicher machen
 
-**Ziel-Messwert:** kreuzvalidierte Matchup-Vorhersage klar besser als pauschal 50 %, und
+**Ziel-Messwert:** kreuzvalidierte Matchup-Vorhersage klar besser als pauschal 50 %
+(`crossval.py`: Skill "Stärke + Simulation" auf Seed 1 und 2 mindestens 5 Pkt. über "Stärke"), und
 `matchups.py` Matchup-r **≥ +0,40** bei MAE **≤ 15 Pkt.** auf Seed 1 und 2.
-**Stand:** Matchup-r +0,20 / +0,15, MAE 23,3 / 23,9 (Messbasis in `CLAUDE.md`).
+**Stand:** Matchup-r +0,20 / +0,15, MAE 23,3 / 23,9; Kreuzvalidierung Skill Simulation +0,8 % / −0,7 %,
+"Stärke + Simulation" +0,8 % / −0,6 % gegen "Stärke" +0,7 % (Messbasis in `CLAUDE.md`).
 
 | Aufgabe | Status | Issue |
 |---|---|---|
@@ -19,7 +21,8 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | LookaheadBot (66 % gegen GreedyBot) | erledigt | – |
 | Matchup-Validierung `matchups.py` | erledigt | – |
 | Arbeitsumfeld (CLAUDE.md, Skills, Hooks, CI) und reproduzierbare Messbasis | erledigt | PR #1 |
-| Kreuzvalidierung als Skript | offen | #2 |
+| Merge-Sperre: nur Kemal merged (Hook + Regel) | erledigt | PR #23 |
+| Kreuzvalidierung als Skript (`crossval.py`) | erledigt | #2 |
 | Bot: reaktive Decks halten Ressourcen offen | offen | #3 |
 | Bot: Mehrfachangriffe durch Bereitmachen | offen | #4 |
 | Mechanik: Sand-Soldaten / WEAPONMASTER (Azir) | offen | #5 |
@@ -72,5 +75,6 @@ Stands mit Rangkorrelation **≥ 0,6** voraus; ein Update dauert **≤ 30 Min.**
 
 ## Nächster Schritt
 
-**#2 Kreuzvalidierung als Skript.** Der Ziel-Messwert von Stufe 1 muss messbar sein, bevor
-an Bot oder Engine gearbeitet wird.
+**#3 Bot: reaktive Decks halten Ressourcen offen.** Größte vermutete Wirkung laut Fehleranalyse
+(reaktive Decks werden unterschätzt). Fertig, wenn Matchup-r auf Seed 1 und 2 um mehr als 0,05
+steigt, der MAE nicht schlechter wird und `crossval.py` gemessen ist.
