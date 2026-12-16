@@ -32,3 +32,21 @@ def test_bericht_laeuft_auf_echten_daten(tmp_path):
     text = out.read_text(encoding="utf-8")
     assert "Turnierlisten" in text and "Je Set" in text
     assert parser_coverage.main(["--out", str(out), "--min", "1.01"]) == 1
+
+
+def test_check_modus_fuer_ci(tmp_path, monkeypatch):
+    # Echte Daten: 0 fehlende Karten und Abdeckung über der Untergrenze
+    assert parser_coverage.main(["--check"]) == 0
+    # Untergrenze über 100 % -> Fehler
+    monkeypatch.setattr(parser_coverage, "MIN_COVERAGE", 1.01)
+    assert parser_coverage.main(["--check"]) == 1
+
+
+def test_check_modus_meldet_fehlende_karten(monkeypatch):
+    echt = parser_coverage.load_meta_decks
+
+    def mit_luecke(cards):
+        decks, missing = echt(cards)
+        return decks, missing | {"Erfundene Karte"}
+    monkeypatch.setattr(parser_coverage, "load_meta_decks", mit_luecke)
+    assert parser_coverage.main(["--check"]) == 1

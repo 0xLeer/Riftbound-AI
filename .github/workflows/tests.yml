@@ -18,5 +18,7 @@ jobs:
         run: pip install -r requirements.txt
       - name: Tests ausführen
         run: python -m pytest -q
+      - name: Turnierlisten vollständig und Parser-Abdeckung nicht gesunken (#13)
+        run: python scripts/parser_coverage.py --check
       - name: Meta-Radar läuft durch (echte Daten)
         run: python scripts/meta_radar.py --legend Sett
