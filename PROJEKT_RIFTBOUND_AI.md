@@ -193,6 +193,14 @@ Nach PR #35 (DEPLOY, Empower) ein drittes Mal: main r +0,21 / +0,17, MAE 22,4 / 
 Spearman +0,34 / +0,37 → mit #7 r +0,21 / +0,17, MAE 22,3 / 22,3, Feld-r +0,32 / +0,29, Spearman +0,36 / +0,39,
 Kreuzvalidierung +0,8 % / −0,3 % (vorher +0,6 % / −0,4 %); Vex 46 / 48 % → 50 / 52 % (echt 53 %).
 
+**#8 Rest: XP/Level und Show Off (16.12.2026): verworfen bzw. nicht nötig.** XP umgesetzt (HUNT beim
+Erobern/Halten, "gain N XP", LEVEL-Might auf Einheiten und Ausrüstung, LEVEL-Rabatte, Legende
+Master Yi - Wuju Master). Gegen main nach #7: Matchup-r +0,21 / +0,17 (gleich), MAE 22,3 / 22,3 (gleich),
+Feld-r +0,31 / +0,29 (vorher +0,32 / +0,29), Spearman +0,32 / +0,36 (vorher +0,36 / +0,39). Schlechter,
+nicht übernommen (Patch: `stufe1-patches/xp_level.patch`). Show Off: Die häufigen Karten (The Empyrean,
+Battle Preparations) liest der Parser schon ohne die Bedingung, also so, als würde immer gezeigt; das
+ist fast immer möglich, daher keine Änderung. Flow und Predict wurden nicht einzeln umgesetzt.
+
 **#8 EQUIP-Kosten (16.12.2026): verworfen.** Anlegen kostet 1 Power der Domäne (eine Rune recyceln),
 QUICK-DRAW kostenlos, lose Ausrüstung wird zu Beginn der Hauptphase angelegt. Matchup-r −0,01, MAE
 +0,5 / +0,3, Spearman −0,02 / −0,03. Patch: `stufe1-patches/equip.patch`.
