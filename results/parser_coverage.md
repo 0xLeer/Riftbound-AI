@@ -6,16 +6,16 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 ## Turnierlisten
 
 - 249 Listen, 479 verschiedene Karten
-- **gewichtet nach Kopien: 87.5%** (13275 von 15169 Sätzen)
-- jede Karte einmal: 72.0% (501 von 696 Sätzen)
+- **gewichtet nach Kopien: 90.0%** (13655 von 15169 Sätzen)
+- jede Karte einmal: 72.7% (506 von 696 Sätzen)
 
 ## Je Set (jede Karte einmal, ohne Runen, Schlachtfelder, Legenden)
 
 | Set | Karten | Sätze | verstanden | Abdeckung |
 |---|---|---|---|---|
-| ogn | 271 | 350 | 217 | 62.0% |
-| unl | 196 | 306 | 196 | 64.1% |
-| sfd | 196 | 262 | 152 | 58.0% |
+| ogn | 271 | 350 | 219 | 62.6% |
+| unl | 196 | 306 | 198 | 64.7% |
+| sfd | 196 | 259 | 154 | 59.5% |
 | ven | 148 | 235 | 137 | 58.3% |
 | rad | 141 | 226 | 126 | 55.8% |
 | ogs | 20 | 22 | 15 | 68.2% |
@@ -28,9 +28,6 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 
 | Kopien | Muster |
 |---|---|
-| 127 | choose a friendly unit |
-| 123 | move me to its location and it to my original location |
-| 106 | swap the mights of two units at the same battlefield this turn |
 | 105 | [show off] a card |
 | 73 | repeat this gear's play effect |
 | 64 | [show off] a gear |
@@ -57,8 +54,6 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 15 | your dragons' energy costs are reduced by n, to a minimum of n |
 | 14 | reveal the top card of your main deck |
 | 14 | draw it |
-| 14 | choose a unit |
-| 14 | play a ready reflection unit token to your base |
 | 14 | it becomes a copy of that unit |
 | 13 | otherwise, kill it |
 | 13 | burn n |
@@ -68,14 +63,16 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 12 | kill a friendly gear |
 | 12 | you may play a gear with energy cost no more than n from hand this turn, ignoring its energy cost |
 | 12 | choose a spell with energy cost no more than n |
+| 12 | pay r |
+| 12 | gain control of it and you may make new choices for it |
+| 12 | i don't deal combat damage |
+| 11 | return it to its owner's hand instead of putting it in their trash |
+| 10 | channel that many runes plus n exhausted rune instead |
 
 ## Häufigste nicht verstandene Sätze (Turnierlisten)
 
 | Kopien | Satz | Karten |
 |---|---|---|
-| 123 | choose a friendly unit. | Tideturner |
-| 123 | Move me to its location and it to my original location | Tideturner |
-| 106 | Swap the Mights of two units at the same battlefield this turn | Switcheroo |
 | 105 | [Show Off] a card | The Empyrean |
 | 73 | Repeat this gear's play effect | Sprite Fountain |
 | 64 | [Show Off] a gear | Battle Preparations |
@@ -100,8 +97,6 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 15 | Your DEATHKNELL effects trigger an additional time | Karthus - Eternal |
 | 15 | Your Dragons' Energy costs are reduced by 2, to a minimum of 1 | Herald of Scales |
 | 14 | reveal the top card of your Main Deck. | Diana - Lunari, Raving Witness |
-| 14 | Choose a unit. | Mirror Image |
-| 14 | Play a ready Reflection unit token to your base. | Mirror Image |
 | 14 | It becomes a copy of that unit. | Mirror Image |
 | 14 | Give it TEMPORARY | Mirror Image |
 | 13 | Otherwise, kill it | Tomb-Raider Barbara |
@@ -113,3 +108,8 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 12 | you may play a gear with Energy cost no more than 7 from hand this turn, ignoring its Energy cost | Jayce - Man of Progress |
 | 12 | Choose a spell with Energy cost no more than 4. | Rebuttal |
 | 12 | pay R. | Rebuttal |
+| 12 | gain control of it and you may make new choices for it. | Rebuttal |
+| 12 | I don't deal combat damage | Galio - Indefatigable, Graves - Blasting Through |
+| 11 | Return it to its owner's hand instead of putting it in their trash | Abandon |
+| 10 | BURN 2 | Burn Away, Kennen - Storm of Shuriken |
+| 10 | channel that many runes plus 1 exhausted rune instead | Seraphic Wyvern |
