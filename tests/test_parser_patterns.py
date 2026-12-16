@@ -1,0 +1,128 @@
+"""Neue Textmuster des Parsers (Stufe 2, Issue #11): je Muster ein Test."""
+import pytest
+
+from riftbound.cards import Card, load_cards
+from riftbound.decks import auto_deck, legends
+from riftbound.effects import script_for
+from riftbound.engine import Game, GearInst, Unit
+
+
+def card(text, ctype="Spell", name=None, might=0, energy=1, power=0):
+    return Card(id=name or text[:20], name=name or text[:40], set_id="tst", card_type=ctype, domains=("Fury",),
+                energy=energy, power=power, might=might, text=text, rarity=None)
+
+
+def kinds(sc, ev="resolve"):
+    return [k for k, _ in sc.on(ev)]
+
+
+# ---------- Parser ----------
+
+def test_legacy_when_i_enter_und_create():
+    sc = script_for(card("When I enter, create a 1 Might Recruit unit token.", "Unit", might=2))
+    assert sc.on("play") == [("tokens", {"count": 1, "might": 1, "ready": False, "temporary": False, "here": False})]
+    assert sc.coverage == 1.0
+
+
+def test_choose_satz_gehoert_zum_effekt():
+    sc = script_for(card("Choose a unit. Deal 3 to it."))
+    assert kinds(sc) == ["damage"] and sc.coverage == 1.0
+    offen = script_for(card("Choose a unit. Its frobnication doubles."))
+    assert offen.understood == 0 and len(offen.unparsed) == 2
+
+
+def test_konter_ohne_bedingung_zaehlt():
+    sc = script_for(card("REACTION\nCounter a spell unless its controller pays 2."))
+    assert sc.counter == {} and sc.coverage == 1.0
+
+
+def test_konter_mit_power_zahl():
+    assert script_for(card("Counter a spell with Power cost 2 or more.")).counter == {"min_power": 2}
+
+
+def test_kanalisieren_fuer_besitzer():
+    sc = script_for(card("Return a friendly unit to its owner's hand. Its owner channels 1 rune exhausted."))
+    assert ("channel", {"n": 1, "exhausted": True}) in sc.on("resolve")
+
+
+@pytest.mark.parametrize("text,kind", [
+    ("Kill a gear.", "kill_gear"),
+    ("Return a gear to its owner's hand.", "bounce_gear"),
+    ("Kill all units.", "kill_all"),
+    ("Deal 1 to all units at battlefields.", "damage_everyone"),
+    ("Deal 2 to up to one enemy unit at a battlefield.", "damage"),
+    ("Banish an enemy unit at a battlefield with 3 Might or less.", "banish"),
+    ("Choose an enemy unit at a battlefield. Its owner places it on the top or bottom of their Main Deck.", "tuck"),
+    ("Return a unit from your trash to your hand.", "regrow"),
+    ("Play a unit from your trash, ignoring its Energy cost.", "reanimate"),
+    ("You score 1 point.", "score"),
+    ("Choose a friendly unit. It deals damage equal to its Might to an enemy unit at a battlefield.", "might_damage"),
+])
+def test_neue_effektarten(text, kind):
+    sc = script_for(card(text))
+    assert kind in kinds(sc), sc.on("resolve")
+    assert sc.coverage == 1.0, sc.unparsed
+
+
+def test_bedingte_might_wird_erkannt():
+    sc = script_for(card("While I'm at a battlefield, I have +2 Might.", "Unit", might=2))
+    assert sc.static["cond_might"] == [("at_bf", 2)] and sc.coverage == 1.0
+
+
+def test_empowered_might_und_kosten_mit_oder():
+    sc = script_for(card("EMPOWER\n— 1 or R (Pay either cost: Empower me.)\nEMPOWERED\n[>] I have +1 Might.", "Unit"))
+    assert sc.static["empower"]["energy"] == 1 and sc.coverage == 1.0
+
+
+def test_equip_kostenzeile_ist_kein_satz():
+    sc = script_for(card("EQUIP\n— Spend 1 XP (Pay the cost: Attach this.)", "Gear"))
+    assert sc.sentences == 0
+
+
+# ---------- Engine ----------
+
+@pytest.fixture(scope="module")
+def decks():
+    cards = load_cards()
+    return [d for d in (auto_deck(cards, leg) for leg in legends(cards)) if d]
+
+
+def test_engine_bedingte_might(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    u = Unit(card("While I'm at a battlefield, I have +2 Might.", "Unit", name="Bf-Krieger", might=3), 0)
+    g.players[0].base.append(u)
+    assert g.might(u) == 3
+    g.players[0].base.remove(u)
+    g.battlefields[0].units.append(u)
+    assert g.might(u) == 5
+
+
+def test_engine_kill_gear_und_score(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    gear = card("Nothing.", "Gear", name="Testgear", energy=3)
+    g.players[1].gear.append(GearInst(gear))
+    g._resolve(0, [("kill_gear", {"max_energy": 99}), ("score", {"n": 1})], source=gear, combat_bf=None)
+    assert not g.players[1].gear and gear in g.players[1].trash
+    assert g.players[0].points == 1
+
+
+def test_engine_reanimate_und_regrow(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    unit = card("", "Unit", name="Toter Krieger", might=4, energy=4)
+    g.players[0].trash.append(unit)
+    g._resolve(0, [("reanimate", {"max_energy": 5})], source=unit, combat_bf=None)
+    assert any(u.card is unit for u in g.players[0].base)
+    g.players[0].trash.append(unit)
+    g._resolve(0, [("regrow", {"type": "unit"})], source=unit, combat_bf=None)
+    assert unit in g.players[0].hand
+
+
+def test_engine_kill_all_und_damage_everyone(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    a = Unit(card("", "Unit", name="A", might=2), 0)
+    b = Unit(card("", "Unit", name="B", might=1), 1)
+    g.battlefields[0].units += [a, b]
+    g._resolve(0, [("damage_everyone", {"n": 1, "where": "bf"})], source=a.card, combat_bf=None)
+    assert b not in g.battlefields[0].units and a.damage == 1
+    g._resolve(0, [("kill_all", {})], source=a.card, combat_bf=None)
+    assert not g.battlefields[0].units
