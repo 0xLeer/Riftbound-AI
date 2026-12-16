@@ -429,6 +429,17 @@ class Game:
             return int(any(e.stunned for e in here if e.owner != u.owner))
         if cond == "per_token":
             return sum(v.token for v in self.all_units(u.owner))
+        if cond == "per_gear":
+            return len([g for g in self.all_gear(u.owner) if is_gear(g.card)])
+        if cond == "per_exhausted_other":
+            return sum(v.exhausted and v is not u for v in self.all_units(u.owner))
+        if cond == "buffed":
+            return int(u.buff > 0)
+        if cond == "alone_bf":
+            return int(loc >= 0 and not any(v is not u and v.owner == u.owner for v in here))
+        if cond == "crowd2":     # Steadfast Outrider: 2+ andere eigene Einheiten/Ausrüstung am Schlachtfeld
+            gear_here = sum(g.loc == loc for g in self.players[u.owner].gear) if loc >= 0 else 0
+            return int(loc >= 0 and sum(v is not u and v.owner == u.owner for v in here) + gear_here >= 2)
         if cond == "attacking":
             return int(loc >= 0 and self.active == u.owner and bool(self.battlefields[loc].units_of(1 - u.owner)))
         return 0

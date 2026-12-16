@@ -473,6 +473,12 @@ COND_MIGHT = [
      "exactly_one_other"),
     (r"^i have \+(?P<n>\d+) might for each token unit you control$", "per_token"),
     (r"^i have \+(?P<n>\d+) might while i'm attacking$|^while i'm attacking, i have \+(?P<n2>\d+) might$", "attacking"),
+    (r"^i have \+(?P<n>\d+) might for each friendly gear$", "per_gear"),
+    (r"^i have \+(?P<n>\d+) might for each other exhausted unit you control$", "per_exhausted_other"),
+    (r"^while i'm buffed, i have an additional \+(?P<n>\d+) might$", "buffed"),
+    (r"^while i'm attacking or defending alone, i have \+(?P<n>\d+) might$", "alone_bf"),
+    (r"^while there are (?P<k>\d+) or more other friendly units and/or gear at my battlefield, i have \+(?P<n>\d+) might$",
+     "crowd2"),
 ]
 
 # Kostensenkung der Karte selbst: (Muster im ganzen Text, Bedingung)
