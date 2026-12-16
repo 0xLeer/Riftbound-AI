@@ -17,6 +17,28 @@ Vorlage:
 
 ---
 
+## 2026-12-17 · PR #48 · Übernahmeregel, Messdateien, Review-Pflicht
+
+- **Ziel:** Engine-/Parser-Änderungen strenger und nachvollziehbar übernehmen (Vorgaben Kemal).
+- **Versucht:** `CLAUDE.md`: Übernahmeregel (Lookahead, Seed 1+2, Korrelationen max. −0,03,
+  MAE max. +0,5, erste Messung zählt), Messdateien, Review-Pflicht, max. 2 Parser-Runden je PR,
+  Stand-Tabelle durch eine Messbasis mit Hash `cf79be0` ersetzt. `scripts/messung.py` schreibt
+  `results/messung_<hash>.json`, verweigert Nachmessen und ungespeicherten Code, prüft mit
+  `--basis` die Übernahmeregel. CI-Workflow `PR-Regeln` mit `scripts/check_pr_review.py`.
+  Skill `sim-verbessern` und Subagent `code-reviewer` angepasst. Teil A aus
+  `PROJEKT_RIFTBOUND_AI.md` entfernt.
+- **Nicht funktioniert:** Erste Fassung von `messung.py` lud `--basis` erst nach der 2,5-h-Messung;
+  bei falscher Basis wäre die Prüfung wegen der Nachmess-Sperre verloren gewesen (Fund von
+  code-reviewer). Behoben: Basis wird vorher geprüft, `--vergleiche` vergleicht zwei Dateien. Für `cf79be0` gibt es noch keine Messdatei: Der nächste
+  Engine-PR misst den Ausgangswert auf `main` neu und committet ihn.
+- **Messwerte:** keine Engine-Änderung. Probelauf `messung.py --schnell --ohne-crossval`
+  liefert dieselben Greedy-Werte wie bisher dokumentiert (Seed 1: +0,22 / 22,0 / +0,34 / +0,37; Seed 2: +0,20 / 21,6 / +0,34 / +0,38).
+- **Offene Fragen:** Die Toleranz −0,03 gilt hier auch für Feld-r, Spearman und den
+  Crossval-Skill (Lesart von "keine Gesamtzahl"). `## Review` ist Pflicht nur für PRs, die
+  `riftbound/` oder `scripts/` ändern (wie beim Arbeitslog).
+
+---
+
 ## 2026-12-17 · PR #47 · Arbeitslog als feste Regel
 
 - **Ziel:** Jede abgeschlossene Aufgabe nachvollziehbar festhalten, auch Fehlschläge.
