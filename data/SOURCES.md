@@ -1,4 +1,4 @@
-Kartendaten (Stand 14.12.2026):
+Kartendaten (Stand 14.12.2026; Update: `python scripts/fetch_data.py`, Sets in data/sets.json):
 - Offizielle Kartengalerie: https://playriftbound.com/en-us/card-gallery/ (data/playriftbound-cards.json)
 - Riftcodex API: https://riftcodex.com (data/riftcodex-cards.json)
 - GitHub: https://github.com/apitcg/riftbound-tcg-data (data/cards/, Stand 26.02.2026)

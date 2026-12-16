@@ -68,6 +68,7 @@ python -m pytest -q                          # Regeltests (ca. 2 s)
 python scripts/meta_radar.py --legend Sett   # Tierliste, Trend, Matchups, Fokus -> results/meta_radar.*
 python scripts/consensus_list.py Sett        # Konsens-Liste einer Legende
 python scripts/best_deck.py                  # erwartete Siegquote gegen das Feld
+python scripts/fetch_data.py                 # Kartendaten (Galerie, Riftcodex) + data/sets.json aktualisieren
 python scripts/import_meta.py                # meta_top3.json übernehmen, meldet fehlende Karten
 python scripts/matchups.py --games 100 --legends 24 --seed 1 --procs 4   # Sim vs. echte Matchups (ca. 25 s)
 python scripts/validate.py --games 40 --seed 1 --procs 4                 # Sim vs. echte Legenden-Siegquoten (ca. 15 s)
@@ -93,7 +94,7 @@ python scripts/parser_coverage.py            # Parser-Abdeckung + nicht verstand
 | `matchups.py`: Matchup-r / MAE / Feld-r | +0,20 / 22,8 / +0,29 | +0,16 / 23,7 / +0,25 |
 | `validate.py`: Spearman vs. echte Siegquoten | +0,33 | +0,32 |
 | `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +0,9 % / +0,7 % / +0,8 % | −0,6 % / +0,7 % / −0,5 % |
-| `parser_coverage.py`: Parser-Abdeckung Turnierlisten | 76,9 % | |
+| `parser_coverage.py`: Parser-Abdeckung Turnierlisten | 77,4 % | |
 
 Skill = 1 − Fehler(Modell) / Fehler(pauschal 50 %), Leave-one-out über die 165 Matchups.
 Skill > 0 heißt besser als 50 %; das Rauschen der echten Daten lässt höchstens +65 % zu.

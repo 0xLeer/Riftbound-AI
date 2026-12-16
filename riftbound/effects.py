@@ -407,7 +407,7 @@ def script_for(card: Card) -> Script:
     lines = [l.strip() for l in body.split("\n")]
     pending_death = False
     for line in lines:
-        clean = line.replace("[>]", "").replace("—", "").strip()
+        clean = re.sub(r"\s+", " ", line.replace("[>]", "").replace("→", "").replace("—", "")).strip()
         if not clean:
             continue
         if re.fullmatch(r"[A-Z\- 0-9R]+", clean) or KEYWORD_COST_LINE.match(clean):

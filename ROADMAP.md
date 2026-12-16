@@ -34,14 +34,14 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 ## Stufe 2: Neue Sets automatisch einlesen
 
 **Ziel-Messwert:** Bei einem neuen Set versteht der Parser **≥ 90 %** der Kartentexte in den
-Turnierlisten (Ausgangswert 67,7 %, Stand 76,9 %), und `import_meta.py` meldet **0 fehlende Karten**, ohne Handarbeit.
+Turnierlisten (Ausgangswert 67,7 %, Stand 77,4 %), und `import_meta.py` meldet **0 fehlende Karten**, ohne Handarbeit.
 
 | Aufgabe | Status | Issue |
 |---|---|---|
 | Karten aus Galerie, Riftcodex, GitHub laden | erledigt | – |
 | Abdeckungsbericht pro Set und Turnierlisten (`parser_coverage.py`) | erledigt | #10 |
-| Text-Parser: Abdeckung der Turnierlisten auf 90 % | in Arbeit (76,9 %) | #11 |
-| Kartendaten-Update ohne Handarbeit | offen | #12 |
+| Text-Parser: Abdeckung der Turnierlisten auf 90 % | in Arbeit (77,4 %) | #11 |
+| Kartendaten-Update ohne Handarbeit (`fetch_data.py`, `sets.json` inkl. Radiance/Legacy) | erledigt | #12 |
 | CI-Prüfung: fehlende Karten in Turnierlisten | offen | #13 |
 
 ## Stufe 3: Deck-Optimierer

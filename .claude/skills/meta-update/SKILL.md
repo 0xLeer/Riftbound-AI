@@ -19,8 +19,10 @@ Jeden Schritt dem Nutzer kurz auf Deutsch erklären (was und warum).
 Die drei Skripte laufen in der Browser-Konsole (F12 -> Konsole -> Skript einfügen).
 Chrome muss riftdecks.com erlauben, mehrere Dateien herunterzuladen.
 
-1. **Karten:** https://playriftbound.com/en-us/card-gallery/ ->
-   `scripts/browser/1_karten.js` -> Datei nach `data/playriftbound-cards.json`
+1. **Karten:** zuerst automatisch: `python scripts/fetch_data.py` (lädt Galerie und Riftcodex,
+   baut `data/sets.json` neu, meldet neue Karten und Parser-Abdeckung je Set). Nur wenn
+   playriftbound.com nicht erreichbar ist: https://playriftbound.com/en-us/card-gallery/ ->
+   `scripts/browser/1_karten.js` -> Datei, dann `python scripts/fetch_data.py --gallery-file <Datei>`
 2. **Turnierlisten:** https://riftdecks.com/riftbound-tournaments -> in
    `scripts/browser/2_turnierlisten.js` oben `SINCE` (Set-Start/Bann-Datum) und `META_TAG`
    anpassen -> ausführen (10-20 Min.) -> `data/meta_top3.json`
