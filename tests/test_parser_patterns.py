@@ -463,3 +463,24 @@ def test_offenes_schlachtfeld_und_empowered_ausloeser(decks):
         bf.controller = None
     dests = {a.dest for a in g.legal_actions() if isinstance(a, PlayCard) and a.card is c}
     assert dests >= {0, 1}
+
+
+# ---------- Ausrüstung beim Verlassen des Spielfelds (Kemal-Entscheidung 16.12.2026) ----------
+
+def test_ausruestung_verlassen_loest_aus(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    p = g.active
+    trove = GearInst(card("When this leaves the board, draw 1 and channel 1 rune exhausted.\nR, exhaust: Kill this.",
+                          "Gear", name="Trove-T"))
+    g.players[p].gear.append(trove)
+    hand = len(g.players[p].hand)
+    g._fx_kill_gear(1 - p, {}, None, None)            # Gegner zerstört die Ausrüstung
+    assert len(g.players[p].hand) == hand + 1
+    assert g.players[p].trash.count(trove.card) == 1   # nicht doppelt im Ablagestapel
+    fountain = GearInst(card("TEMPORARY\nWhen you play this, play a ready 3 Might Sprite unit token with TEMPORARY "
+                             "to your base.\nDEATHKNELL\n[>] Repeat this gear's play effect.", "Gear", name="Fountain-T"))
+    assert script_for(fountain.card).coverage == 1.0
+    g.players[p].gear.append(fountain)
+    before = len(g.players[p].base)
+    g._remove_gear(p, fountain)
+    assert len(g.players[p].base) == before + 1        # neuer Sprite-Token

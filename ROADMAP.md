@@ -35,7 +35,7 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 ## Stufe 2: Neue Sets automatisch einlesen
 
 **Ziel-Messwert:** Bei einem neuen Set versteht der Parser **≥ 90 %** der Kartentexte in den
-Turnierlisten (Ausgangswert 67,7 %, erreicht 90,0 % am 16.12.2026), und `import_meta.py` meldet **0 fehlende Karten**, ohne Handarbeit.
+Turnierlisten (Ausgangswert 67,7 %, erreicht 90,0 % am 16.12.2026, jetzt 90,5 %), und `import_meta.py` meldet **0 fehlende Karten**, ohne Handarbeit.
 
 | Aufgabe | Status | Issue |
 |---|---|---|

@@ -6,15 +6,15 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 ## Turnierlisten
 
 - 249 Listen, 479 verschiedene Karten
-- **gewichtet nach Kopien: 90.0%** (13655 von 15169 Sätzen)
-- jede Karte einmal: 72.7% (506 von 696 Sätzen)
+- **gewichtet nach Kopien: 90.5%** (13728 von 15169 Sätzen)
+- jede Karte einmal: 72.8% (507 von 696 Sätzen)
 
 ## Je Set (jede Karte einmal, ohne Runen, Schlachtfelder, Legenden)
 
 | Set | Karten | Sätze | verstanden | Abdeckung |
 |---|---|---|---|---|
 | ogn | 271 | 350 | 219 | 62.6% |
-| unl | 196 | 306 | 198 | 64.7% |
+| unl | 196 | 306 | 199 | 65.0% |
 | sfd | 196 | 259 | 154 | 59.5% |
 | ven | 148 | 235 | 137 | 58.3% |
 | rad | 141 | 226 | 126 | 55.8% |
@@ -29,7 +29,6 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | Kopien | Muster |
 |---|---|
 | 105 | [show off] a card |
-| 73 | repeat this gear's play effect |
 | 64 | [show off] a gear |
 | 38 | choose a unit you control and another unit you control at a different location |
 | 38 | move each to the other's location |
@@ -68,13 +67,13 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 12 | i don't deal combat damage |
 | 11 | return it to its owner's hand instead of putting it in their trash |
 | 10 | channel that many runes plus n exhausted rune instead |
+| 10 | return a friendly gear to its owner's hand as an additional cost to play me |
 
 ## Häufigste nicht verstandene Sätze (Turnierlisten)
 
 | Kopien | Satz | Karten |
 |---|---|---|
 | 105 | [Show Off] a card | The Empyrean |
-| 73 | Repeat this gear's play effect | Sprite Fountain |
 | 64 | [Show Off] a gear | Battle Preparations |
 | 38 | Choose a unit you control and another unit you control at a different location. | Smoke and Mirrors |
 | 38 | move each to the other's location. | Smoke and Mirrors |
@@ -113,3 +112,4 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 11 | Return it to its owner's hand instead of putting it in their trash | Abandon |
 | 10 | BURN 2 | Burn Away, Kennen - Storm of Shuriken |
 | 10 | channel that many runes plus 1 exhausted rune instead | Seraphic Wyvern |
+| 10 | return a friendly gear to its owner's hand as an additional cost to play me. | Skystrike Squadron |
