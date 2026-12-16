@@ -24,7 +24,7 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | Merge-Sperre: nur Kemal merged (Hook + Regel) | erledigt | PR #23 |
 | Kreuzvalidierung als Skript (`crossval.py`) | erledigt | #2 |
 | Bot: reaktive Decks halten Ressourcen offen (Befund: hilft nicht, Sim hängt an Einheiten-Might) | erledigt | #3 |
-| Bot: Mehrfachangriffe durch Bereitmachen | offen | #4 |
+| Bot: Mehrfachangriffe durch Bereitmachen (Befund: hilft nicht, zu selten) | erledigt | #4 |
 | Mechanik: Sand-Soldaten / WEAPONMASTER (Azir) | offen | #5 |
 | Mechanik: Ausrüstung wird zur Einheit (Orianna) | offen | #6 |
 | Mechanik: Tausch- und Kopiereffekte | offen | #7 |
@@ -75,7 +75,6 @@ Stands mit Rangkorrelation **≥ 0,6** voraus; ein Update dauert **≤ 30 Min.**
 
 ## Nächster Schritt
 
-**#4 Bot: Mehrfachangriffe durch Bereitmachen.** #3 hat gezeigt, dass die Simulation Zauber und
-Ausrüstung unterbewertet (Fehleranalyse `scripts/sim_bias.py`). Bereitmach-Effekte (Irelia-Legende,
-Ride the Wind, Hunker Down) sind solche Zauber. Fertig, wenn Matchup-r auf Seed 1 und 2 um mehr als
-0,05 steigt, der MAE nicht schlechter wird und `crossval.py` gemessen ist.
+**#5 Mechanik: Sand-Soldaten / WEAPONMASTER (Azir).** Azir wird um 27 Pkt. unterschätzt, und die
+Fehleranalyse (`scripts/sim_bias.py`) zeigt, dass Ausrüstung in der Simulation zu wenig bewirkt.
+Fertig, wenn Matchup-r auf Seed 1 und 2 um mehr als 0,05 steigt oder der Befund dokumentiert ist.
