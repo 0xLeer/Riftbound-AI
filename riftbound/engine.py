@@ -226,8 +226,10 @@ Action = PlayCard | Move | Pass | UseLegend | Activate | Empower | Hide
 
 # Effekte, die nur im Kampf etwas bringen
 COMBAT_EFFECTS = {"pump", "shrink", "shrink_all", "stun", "pump_all", "save", "pump_shrink", "fight",
-                  "bounce", "bounce_both", "kill", "damage", "displace", "pump_self"}
-REMOVAL = {"kill", "bounce", "damage", "displace", "fight", "bounce_both", "damage_all"}
+                  "bounce", "bounce_both", "kill", "damage", "displace", "pump_self",
+                  "might_damage", "might_damage_all", "banish", "tuck"}
+REMOVAL = {"kill", "bounce", "damage", "displace", "fight", "bounce_both", "damage_all",
+           "might_damage", "might_damage_all", "banish", "tuck"}
 
 
 class Game:
@@ -365,11 +367,28 @@ class Game:
         for v in self.all_units(u.owner):
             if v is not u and v.script.static.get("aura"):
                 m += v.script.static["aura"]
-        if u.card.name.startswith("Kennen - Keeper") and any(
-                e.stunned for e in self._units_at(self.location(u)) if e.owner != u.owner):
-            m += 2
+        for cond, n in u.script.static.get("cond_might", ()):
+            m += n * self._cond_might(u, cond)
         u.mighty = m >= 5
         return max(0, m)
+
+    def _cond_might(self, u: Unit, cond: str) -> int:
+        """Bedingte Might-Boni aus dem Kartentext (effects.COND_MIGHT): Faktor 0/1 bzw. Anzahl."""
+        loc = self.location(u)
+        here = self._units_at(loc)
+        if cond == "at_bf":
+            return int(loc >= 0)
+        if cond == "other_here":
+            return int(loc >= 0 and any(v is not u and v.owner == u.owner for v in here))
+        if cond == "exactly_one_other":
+            return int(loc >= 0 and sum(v is not u and v.owner == u.owner for v in here) == 1)
+        if cond == "stunned_enemy_here":
+            return int(any(e.stunned for e in here if e.owner != u.owner))
+        if cond == "per_token":
+            return sum(v.token for v in self.all_units(u.owner))
+        if cond == "attacking":
+            return int(loc >= 0 and self.active == u.owner and bool(self.battlefields[loc].units_of(1 - u.owner)))
+        return 0
 
     def _units_at(self, loc: int) -> list[Unit]:
         return self.battlefields[loc].units if loc >= 0 else []
@@ -668,10 +687,14 @@ class Game:
         enemies_bf = ([u for bf in self.battlefields for u in bf.units_of(1 - p)] if combat_bf is None
                       else self.battlefields[combat_bf].units_of(1 - p))
         for kind, _ in effs:
-            if kind in ("draw", "channel", "tokens", "extra_turn", "gold", "ready_runes", "loot", "opp_discard"):
+            if kind in ("draw", "channel", "tokens", "extra_turn", "gold", "ready_runes", "loot", "opp_discard",
+                        "score", "regrow", "reanimate", "cheat_unit", "recast"):
                 return True
             if kind in ("kill", "damage", "bounce", "displace", "fight", "bounce_both", "stun", "shrink",
-                        "damage_all", "shrink_all") and enemies_bf:
+                        "damage_all", "shrink_all", "might_damage", "might_damage_all", "banish", "tuck",
+                        "kill_all", "damage_everyone") and enemies_bf:
+                return True
+            if kind in ("kill_gear", "bounce_gear") and self.all_gear(1 - p):
                 return True
             if kind in ("pump", "ready", "pump_all") and combat_bf is not None:
                 return True
@@ -692,10 +715,14 @@ class Game:
         enemies = self.all_units(1 - p) if combat_bf is None else self.battlefields[combat_bf].units_of(1 - p)
         enemies_bf = [u for bf in self.battlefields for u in bf.units_of(1 - p)] if combat_bf is None else enemies
         for kind, _ in effs:
-            if kind in ("draw", "channel", "tokens", "extra_turn", "gold", "ready_runes", "loot", "opp_discard"):
+            if kind in ("draw", "channel", "tokens", "extra_turn", "gold", "ready_runes", "loot", "opp_discard",
+                        "score", "regrow", "reanimate", "cheat_unit", "recast"):
                 return True
             if kind in ("kill", "damage", "bounce", "displace", "fight", "bounce_both", "stun", "shrink",
-                        "damage_all", "shrink_all") and enemies_bf:
+                        "damage_all", "shrink_all", "might_damage", "might_damage_all", "banish", "tuck",
+                        "kill_all", "damage_everyone") and enemies_bf:
+                return True
+            if kind in ("kill_gear", "bounce_gear") and self.all_gear(1 - p):
                 return True
             if kind in ("pump", "buff", "ready", "pump_all") and combat_bf is not None:
                 return True
@@ -955,7 +982,7 @@ class Game:
             u.damage += prm["n"]
 
     def _fx_kill(self, p, prm, bf, me):
-        ts = self._enemy_targets(p, bf)
+        ts = [u for u in self._enemy_targets(p, bf) if self.might(u) <= prm.get("max_might", 99)]
         if ts:
             self._kill(max(ts, key=lambda u: (u.value, self.might(u))))
 
@@ -1034,7 +1061,8 @@ class Game:
             t.temp -= min(prm["n"], max(0, self.might(t) - 1))
 
     def _fx_shrink_all(self, p, prm, bf, me):
-        for u in [u for b in self.battlefields for u in b.units_of(1 - p)]:
+        bfs = [self.battlefields[bf]] if prm.get("here") and bf is not None else self.battlefields
+        for u in [u for b in bfs for u in b.units_of(1 - p)]:
             u.temp -= min(prm["n"], max(0, self.might(u) - 1))
 
     def _fx_stun(self, p, prm, bf, me):
@@ -1076,6 +1104,128 @@ class Game:
             t = Unit(token_card(prm["might"], prm.get("temporary", False)), p, exhausted=not prm.get("ready"),
                      token=True, temporary=prm.get("temporary", False))
             self._place(t, loc)
+
+    # ---------- Effekte aus dem erweiterten Parser (Stufe 2, #11) ----------
+
+    def _fx_might_damage(self, p, prm, bf, me):
+        """'Deal damage equal to my/its Might to an enemy unit'."""
+        src = me if prm.get("src") == "me" else self._best_friendly(p, bf)
+        if src is None:
+            return
+        self._fx_damage(p, {"n": self.might(src), "count": 1}, bf if bf is not None else
+                        (self.location(src) if self.location(src) >= 0 else None), me)
+
+    def _fx_might_damage_all(self, p, prm, bf, me):
+        if me is None:
+            return
+        loc = self.location(me)
+        n = self.might(me)
+        for u in [u for u in self._units_at(loc) if u.owner != p]:
+            u.damage += n
+
+    def _fx_damage_everyone(self, p, prm, bf, me):
+        if prm.get("where") == "base":
+            us = self.players[0].base + self.players[1].base
+        else:
+            us = [u for b in self.battlefields for u in b.units]
+        for u in list(us):
+            u.damage += prm["n"]
+
+    def _fx_kill_all(self, p, prm, bf, me):
+        for q in (p, 1 - p):
+            for u in list(self.all_units(q)):
+                self._kill(u)
+
+    def _fx_banish(self, p, prm, bf, me):
+        """Einheit verbannen: aus dem Spiel, ohne DEATHKNELL."""
+        ts = [u for u in self._enemy_targets(p, bf) if self.might(u) <= prm.get("max_might", 99)]
+        if ts:
+            t = max(ts, key=lambda u: (u.value, self.might(u)))
+            self._remove_from_board(t)
+            self.players[t.owner].trash.extend(g.card for g in t.gear)
+
+    def _fx_tuck(self, p, prm, bf, me):
+        """'Its owner places it on the top or bottom of their Main Deck' (wir nehmen: unten)."""
+        ts = self._enemy_targets(p, bf)
+        if ts:
+            t = max(ts, key=lambda u: (u.value, self.might(u)))
+            self._remove_from_board(t)
+            if not t.token:
+                self.players[t.owner].library.insert(0, t.card)
+            self.players[t.owner].trash.extend(g.card for g in t.gear)
+
+    def _fx_kill_gear(self, p, prm, bf, me):
+        gs = [g for g in self.all_gear(1 - p) if g.card.energy <= prm.get("max_energy", 99)]
+        if gs:
+            g = max(gs, key=lambda g: g.card.energy + g.card.power)
+            self._remove_gear(1 - p, g)
+            if g.card is not gold_card():
+                self.players[1 - p].trash.append(g.card)
+
+    def _fx_bounce_gear(self, p, prm, bf, me):
+        gs = self.all_gear(1 - p)
+        if gs:
+            g = max(gs, key=lambda g: g.card.energy + g.card.power)
+            self._remove_gear(1 - p, g)
+            if g.card is not gold_card():
+                self.players[1 - p].hand.append(g.card)
+
+    def _fx_return_self(self, p, prm, bf, me):
+        if me is not None and me in self.all_units(p):
+            self._remove_from_board(me)
+            self.players[p].trash.extend(g.card for g in me.gear)
+            if not me.token:
+                self.players[p].hand.append(me.card)
+
+    def _fx_score(self, p, prm, bf, me):
+        self._gain_points(p, prm["n"])
+
+    def _fx_regrow(self, p, prm, bf, me):
+        test = {"unit": is_unit_card, "gear": is_gear, "spell": is_spell}[prm["type"]]
+        cs = [c for c in self.players[p].trash if test(c) and c is not gold_card()]
+        if cs:
+            c = max(cs, key=lambda c: c.energy + 1.5 * c.power)
+            self.players[p].trash.remove(c)
+            self.players[p].hand.append(c)
+
+    def _put_unit_free(self, p: int, card: Card) -> None:
+        """Einheit ohne Energiekosten in die Basis spielen (Auslöser 'play' greifen)."""
+        u = Unit(card, p, exhausted=True)
+        self.players[p].base.append(u)
+        self.log(f"spielt {card.name} kostenlos", p)
+        self._trigger(u, "play", loc=-1)
+
+    def _fx_reanimate(self, p, prm, bf, me):
+        ps = self.players[p]
+        cs = [c for c in ps.trash if is_unit_card(c) and c.energy <= prm.get("max_energy", 99)
+              and self._payment_plan(p, 0, c.power, c.domains) is not None]
+        if cs:
+            c = max(cs, key=lambda c: (c.energy + 1.5 * c.power, c.might))
+            self._pay(p, self._payment_plan(p, 0, c.power, c.domains))
+            ps.trash.remove(c)
+            self._put_unit_free(p, c)
+
+    def _fx_cheat_unit(self, p, prm, bf, me):
+        ps = self.players[p]
+        cs = [c for c in ps.hand if is_unit_card(c) and self._payment_plan(p, 0, c.power, c.domains) is not None]
+        if cs:
+            c = max(cs, key=lambda c: (c.energy + 1.5 * c.power, c.might))
+            self._pay(p, self._payment_plan(p, 0, c.power, c.domains))
+            ps.hand.remove(c)
+            self._put_unit_free(p, c)
+
+    def _fx_recast(self, p, prm, bf, me):
+        """Zauber aus dem Abfall ohne Energiekosten wirken (Power wird bezahlt), danach recyceln."""
+        ps = self.players[p]
+        cs = [c for c in ps.trash if is_spell(c) and c.energy <= prm["max_energy"]
+              and self._payment_plan(p, 0, c.power, c.domains) is not None
+              and self._effects_have_use(p, script_for(c).on("resolve"), bf)]
+        if cs:
+            c = max(cs, key=lambda c: c.energy + 1.5 * c.power)
+            self._pay(p, self._payment_plan(p, 0, c.power, c.domains))
+            ps.trash.remove(c)
+            self._resolve(p, script_for(c).on("resolve"), source=c, combat_bf=bf)
+            ps.library.insert(0, c)
 
     # ---------- Tod ----------
 

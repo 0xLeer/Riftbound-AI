@@ -3,64 +3,64 @@
 165 Matchups der 24 meistgespielten Legenden, 100 simulierte Partien pro Matchup (greedy).
 
 * Korrelation simulierte vs. echte Matchup-Siegquote: **+0.16**
-* Mittlerer absoluter Fehler: **23.6%** (allein das Zufallsrauschen der echten Daten: 5.6%)
-* Korrelation der Siegquote gegen das Feld: **+0.19**
+* Mittlerer absoluter Fehler: **23.7%** (allein das Zufallsrauschen der echten Daten: 5.6%)
+* Korrelation der Siegquote gegen das Feld: **+0.25**
 
 ## Siegquote gegen das Feld
 
 | Legende | Simulation | Echt |
 |---|---|---|
-| Draven | 31% | 56% |
-| Sett | 72% | 56% |
-| Fiora | 79% | 54% |
-| Reksai | 54% | 53% |
+| Draven | 34% | 56% |
+| Sett | 67% | 56% |
+| Fiora | 81% | 54% |
+| Reksai | 52% | 53% |
 | Vex | 49% | 53% |
-| Irelia | 25% | 53% |
-| Rengar | 83% | 52% |
-| Kai'Sa | 70% | 52% |
-| Master Yi | 69% | 52% |
-| Kennen | 38% | 51% |
-| Azir | 24% | 51% |
-| Nasus | 42% | 51% |
-| Diana | 40% | 50% |
-| Lillia | 23% | 49% |
-| Ornn | 39% | 49% |
-| Leblanc | 66% | 47% |
+| Irelia | 23% | 53% |
+| Rengar | 81% | 52% |
+| Kai'Sa | 69% | 52% |
+| Master Yi | 68% | 52% |
+| Kennen | 41% | 51% |
+| Azir | 22% | 51% |
+| Nasus | 51% | 51% |
+| Diana | 41% | 50% |
+| Lillia | 21% | 49% |
+| Ornn | 38% | 49% |
+| Leblanc | 67% | 47% |
 | Evelynn | 56% | 47% |
-| Khazix | 44% | 45% |
-| Mordekaiser | 64% | 44% |
-| Riven | 42% | 44% |
-| Viktor | 60% | 44% |
-| Akali | 51% | 42% |
+| Khazix | 43% | 45% |
+| Mordekaiser | 63% | 44% |
+| Riven | 37% | 44% |
+| Viktor | 59% | 44% |
+| Akali | 46% | 42% |
 | Pyke | 50% | 41% |
-| Orianna | 27% | 34% |
+| Orianna | 23% | 34% |
 
 ## Größte Abweichungen
 
 | Matchup | Simulation | Echt | Echte Partien |
 |---|---|---|---|
-| Lillia vs. Viktor | 12% | 74% | 35 |
-| Lillia vs. Akali | 15% | 77% | 39 |
-| Kai'Sa vs. Irelia | 91% | 30% | 152 |
-| Lillia vs. Mordekaiser | 11% | 68% | 40 |
-| Fiora vs. Azir | 97% | 42% | 73 |
-| Irelia vs. Evelynn | 15% | 69% | 89 |
-| Lillia vs. Rengar | 2% | 54% | 92 |
-| Irelia vs. Rengar | 0% | 52% | 67 |
+| Kai'Sa vs. Irelia | 100% | 30% | 152 |
+| Lillia vs. Reksai | 10% | 70% | 77 |
+| Lillia vs. Mordekaiser | 9% | 68% | 40 |
+| Fiora vs. Azir | 100% | 42% | 73 |
+| Lillia vs. Akali | 20% | 77% | 39 |
+| Irelia vs. Evelynn | 13% | 69% | 89 |
+| Irelia vs. Leblanc | 8% | 63% | 52 |
+| Reksai vs. Fiora | 14% | 69% | 101 |
+| Lillia vs. Rengar | 0% | 54% | 92 |
 | Azir vs. Leblanc | 2% | 54% | 35 |
-| Rengar vs. Ornn | 95% | 44% | 59 |
-| Reksai vs. Fiora | 18% | 69% | 101 |
-| Kai'Sa vs. Draven | 93% | 44% | 34 |
-| Lillia vs. Reksai | 22% | 70% | 77 |
-| Irelia vs. Leblanc | 15% | 63% | 52 |
-| Kai'Sa vs. Lillia | 91% | 44% | 148 |
-| Fiora vs. Kennen | 92% | 46% | 52 |
-| Diana vs. Rengar | 5% | 51% | 85 |
-| Nasus vs. Kai'Sa | 16% | 61% | 174 |
-| Reksai vs. Azir | 88% | 44% | 73 |
-| Nasus vs. Rengar | 10% | 52% | 96 |
-| Kennen vs. Leblanc | 22% | 64% | 42 |
-| Irelia vs. Viktor | 13% | 55% | 47 |
-| Fiora vs. Ornn | 95% | 53% | 75 |
-| Kai'Sa vs. Azir | 91% | 50% | 125 |
-| Irelia vs. Master Yi | 9% | 50% | 102 |
+| Lillia vs. Viktor | 23% | 74% | 35 |
+| Irelia vs. Rengar | 1% | 52% | 67 |
+| Rengar vs. Ornn | 94% | 44% | 59 |
+| Kai'Sa vs. Lillia | 94% | 44% | 148 |
+| Reksai vs. Azir | 90% | 44% | 73 |
+| Kai'Sa vs. Draven | 90% | 44% | 34 |
+| Irelia vs. Master Yi | 6% | 50% | 102 |
+| Fiora vs. Kennen | 90% | 46% | 52 |
+| Azir vs. Master Yi | 8% | 52% | 66 |
+| Rengar vs. Azir | 100% | 57% | 46 |
+| Kai'Sa vs. Azir | 92% | 50% | 125 |
+| Evelynn vs. Azir | 90% | 48% | 62 |
+| Azir vs. Kennen | 21% | 63% | 59 |
+| Rengar vs. Leblanc | 72% | 31% | 54 |
+| Reksai vs. Rengar | 12% | 52% | 56 |
