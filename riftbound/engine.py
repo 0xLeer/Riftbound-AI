@@ -349,7 +349,9 @@ class Game:
             gs += u.gear
         return gs
 
-    def _remove_gear(self, p: int, g, trigger: bool = False) -> None:
+    def _remove_gear(self, p: int, g, trigger: bool = True, to: str = "trash") -> None:
+        """Ausrüstung verlässt das Spielfeld (Ablagestapel oder Hand) und löst ihre Effekte beim
+        Verlassen aus ("When this leaves the board", DEATHKNELL; Kemal-Entscheidung 16.12.2026)."""
         ps = self.players[p]
         if g in ps.gear:
             ps.gear.remove(g)
@@ -357,9 +359,12 @@ class Game:
             if g in u.gear:
                 u.gear.remove(g)
         if g.card is not gold_card():
-            ps.trash.append(g.card)
-        # Effekte beim Verlassen ("When this leaves the board", DEATHKNELL) lösen bei Ausrüstung
-        # bewusst noch nicht aus: gemessen verschlechtert das Feld-r (PR Parser Runde 3), offen für Kemal.
+            (ps.hand if to == "hand" else ps.trash).append(g.card)
+        effs = g.script.on("death") if trigger else []
+        if effs and self.winner is None:
+            prev, self._src_gear = self._src_gear, g
+            self._resolve(p, effs, source=g.card, combat_bf=g.loc if g.loc >= 0 else None)
+            self._src_gear = prev
 
     def location(self, u: Unit) -> int:
         for i, bf in enumerate(self.battlefields):
@@ -1216,6 +1221,12 @@ class Game:
         u.empowered += 1
         self._trigger(u, "empowered", loc=self.location(u))
 
+    def _fx_repeat_play(self, p, prm, bf, me):
+        """Sprite Fountain: "Repeat this gear's play effect" beim Verlassen."""
+        g = self._src_gear
+        if g is not None:
+            self._resolve(p, [e for e in g.script.on("play") if e[0] != "repeat_play"], source=g.card, combat_bf=bf)
+
     def _fx_empower_self(self, p, prm, bf, me):
         """Mournful Witness: "empower me" als Auslöser-Wirkung."""
         emp = me.script.static.get("empower") if me is not None else None
@@ -1443,16 +1454,12 @@ class Game:
         if gs:
             g = max(gs, key=lambda g: g.card.energy + g.card.power)
             self._remove_gear(1 - p, g)
-            if g.card is not gold_card():
-                self.players[1 - p].trash.append(g.card)
 
     def _fx_bounce_gear(self, p, prm, bf, me):
         gs = self.all_gear(1 - p)
         if gs:
             g = max(gs, key=lambda g: g.card.energy + g.card.power)
-            self._remove_gear(1 - p, g)
-            if g.card is not gold_card():
-                self.players[1 - p].hand.append(g.card)
+            self._remove_gear(1 - p, g, to="hand")
 
     def _fx_return_self(self, p, prm, bf, me):
         if me is not None and me in self.all_units(p):
@@ -1565,9 +1572,7 @@ class Game:
                     self.players[q].hand.append(u.card)
                 self.players[q].hand.extend(g.card for g in u.gear)
             for g in list(self.players[q].gear):
-                self.players[q].gear.remove(g)
-                if g.card is not gold_card():
-                    self.players[q].hand.append(g.card)
+                self._remove_gear(q, g, to="hand")
 
     def _fx_heal_here(self, p, prm, bf, me):
         loc = bf if bf is not None else (self.location(me) if me is not None else -1)

@@ -333,6 +333,9 @@ def _p(m): return ("draw", {"n": 1})
 @pat(r"take a turn after this one")
 def _p(m): return ("extra_turn", {})
 
+@pat(r"repeat this gear's play effect")
+def _p(m): return ("repeat_play", {})
+
 @pat(r"^empower me$")
 def _p(m): return ("empower_self", {})
 
