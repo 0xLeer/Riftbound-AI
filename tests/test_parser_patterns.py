@@ -376,3 +376,70 @@ def test_engine_kayle_keywords_ab_drei_mal(decks):
     assert k.kw("DEFLECT") == 0
     k.empowered = 3
     assert k.kw("DEFLECT") == 3 and k.kw("GANKING") == 1
+
+
+# ---------- Runde 6: Schadensschutz, Imperial Decree, Elder Dragon, Dragon Form, Empower ohne Energie ----------
+
+@pytest.mark.parametrize("text,kind", [
+    ("REACTION\nChoose a unit. Prevent the next 7 damage that would be dealt to it this turn.", "prevent"),
+    ("Choose a unit. The next time that unit would be dealt damage this turn, prevent it. Draw 1.", "prevent"),
+    ("ACTION\nWhen any unit takes damage this turn, kill it.", "decree"),
+    ("Choose a unit. Its base Might becomes 5 this turn.", "base_might"),
+])
+def test_runde6_effekte(text, kind):
+    sc = script_for(card(text))
+    assert kind in kinds(sc) and sc.coverage == 1.0, sc.unparsed
+
+
+def test_empower_ohne_energiekosten_wird_verstanden():
+    grey = script_for(card("EMPOWER\n— Kill a friendly unit (Pay the cost: Empower me.)\nEMPOWERED\n[>] I have +2 Might.",
+                           "Unit", name="Grey-Test", might=4))
+    assert grey.static["empower"]["alt"] == "sac" and grey.coverage == 1.0
+    wit = script_for(card("When a combat that I was in ends, empower me. (I become Empowered.)\nEMPOWERED\n"
+                          "[>] I have +2 Might.", "Unit", name="Witness-Test", might=2))
+    assert wit.on("combat_end") == [("empower_self", {})] and wit.coverage == 1.0
+    dragon = script_for(card("Any amount of your damage is enough to kill enemy units.", "Unit", name="Drache-T", might=8))
+    assert dragon.static["deathtouch"] and dragon.coverage == 1.0
+
+
+def test_engine_verhinderter_schaden(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    u = Unit(card("", "Unit", name="Geschützt", might=3), 0)
+    g.battlefields[0].units.append(u)
+    g._resolve(0, [("prevent", {"n": 7})], source=u.card, combat_bf=0)
+    u.damage = 5
+    g._check_deaths()
+    assert u in g.battlefields[0].units          # 5 Schaden, 7 verhindert
+    g._assign(9, [u])                            # Gegner muss Extra-Schaden zuweisen
+    g._check_deaths()
+    assert u not in g.battlefields[0].units
+
+
+def test_engine_imperial_decree_und_elder_dragon(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    e = Unit(card("", "Unit", name="Großer", might=6), 1)
+    g.battlefields[0].units.append(e)
+    g._resolve(0, [("decree", {})], source=e.card, combat_bf=0)
+    e.damage = 1
+    g._check_deaths()
+    assert e not in g.battlefields[0].units
+    g.decree = False
+    d = Unit(card("Any amount of your damage is enough to kill enemy units.", "Unit", name="Drache-E", might=8), 0)
+    e2 = Unit(card("", "Unit", name="Großer2", might=6), 1)
+    g.battlefields[1].units += [d, e2]
+    e2.damage = 1
+    g._check_deaths()
+    assert e2 not in g.battlefields[1].units and d in g.battlefields[1].units
+
+
+def test_engine_empower_durch_opfern(decks):
+    from riftbound.engine import Empower
+    g = Game(decks[0], decks[1], seed=1)
+    p = g.active
+    grey = Unit(card("EMPOWER\n— Kill a friendly unit (Pay the cost: Empower me.)\nEMPOWERED\n[>] I have +2 Might.",
+                     "Unit", name="Grey-E", might=4), p)
+    tok = Unit(card("", "Unit", name="Futter", might=1), p)
+    g.players[p].base += [grey, tok]
+    assert any(isinstance(a, Empower) and a.unit_uid == grey.uid for a in g.legal_actions())
+    g.apply(Empower(grey.uid))
+    assert grey.empowered == 1 and g.might(grey) == 6 and tok not in g.players[p].base

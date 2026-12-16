@@ -247,6 +247,18 @@ def _p(m): return ("recast", {"max_energy": int(m[1])})
 @pat(r"recycle that spell after you play it")   # gehört zu "recast", das den Zauber recycelt
 def _p(m): return ("noop", {})
 
+@pat(r"prevent the next (\d+) damage that would be dealt to it")
+def _p(m): return ("prevent", {"n": int(m[1])})
+
+@pat(r"the next time that unit would be dealt damage this turn, prevent it")
+def _p(m): return ("prevent", {"n": 99})
+
+@pat(r"when any unit takes damage this turn, kill it")
+def _p(m): return ("decree", {})                  # Imperial Decree
+
+@pat(r"its base might becomes (\d+) this turn")
+def _p(m): return ("base_might", {"n": int(m[1])})
+
 @pat(r"^(?:you )?score (\d+) points?$")
 def _p(m): return ("score", {"n": int(m[1])})
 
@@ -311,6 +323,9 @@ def _p(m): return ("draw", {"n": 1})
 
 @pat(r"take a turn after this one")
 def _p(m): return ("extra_turn", {})
+
+@pat(r"^empower me$")
+def _p(m): return ("empower_self", {})
 
 @pat(r"gain (\d+) xp|reveal their hand|look at|predict|recycle the rest|put the rest|banish this|"
      r"you may play it|disempower|empower me|they can't move it|it can't move|can't be chosen this turn|"
@@ -403,6 +418,7 @@ STATIC_SENTENCES = [
     (r"as an additional cost to play me$", "opt_kill"),
     (r"^i have an additional \+\d+ might$", "attach_bonus"),
     (r"^ignore this spell's cost$", "buff_free"),
+    (r"^any amount of your damage is enough to kill enemy units$", "deathtouch"),
     (r"^this costs \d+ less if you've played a unit or gear to a battlefield this turn$", "self_discount"),
     (r"^(?:this|i) costs? \d+ less$|energy cost is reduced by the highest might|"
      r"^this costs \d+ less if you control something that's empowered$", "self_discount"),
@@ -444,6 +460,7 @@ TRIGGERS = [
     (r"^when i move(?: to a battlefield)?,?", ["move"]),
     (r"^when you play a spell,?", ["spell_cast"]),
     (r"^when i win a combat,?", ["win_combat"]),
+    (r"^when a combat that i was in ends,?", ["combat_end"]),
     (r"^when this leaves the board,?", ["death"]),
 ]
 
@@ -516,6 +533,8 @@ def script_for(card: Card) -> Script:
     if m:   # Kayle: Keywords ab N-mal Empowered
         sc.static["empowered_kw"] = {"times": _n(m[1]) if m[1] else 1,
                                      "kws": {k: int(n or 1) for k, n in re.findall(r"([A-Z]+)(?: (\d+))?", m[2])}}
+    if re.search(r"Any amount of your damage is enough to kill enemy units", text):
+        sc.static["deathtouch"] = True                 # Elder Dragon
     if re.search(r"This enters exhausted", text):
         sc.static["enters_exhausted"] = True
     m = re.search(r"If this was attached to me this turn, I have an additional \+(\d+) Might", text)
@@ -534,6 +553,16 @@ def script_for(card: Card) -> Script:
             sc.static["empower"] = {"energy": int(m[1] or 0), "power": len(m[2]),
                                     "bonus": int((bonus or each)[1]),
                                     "max": _n(times[1]) if times else 1}
+    else:
+        bonus = re.search(r"EMPOWERED\s*\n?\s*(?:\[>\])?\s*I have \+(\d+) Might", text)
+        alt = re.search(r"EMPOWER\s*\n\s*—\s*(Kill a friendly unit|Discard 1|Discard a spell)\s*(?:\(|\n|$)", text)
+        trig = re.search(r"When a combat that I was in ends, empower me", text)
+        if bonus and (alt or trig):
+            # Empower ohne Energiekosten: Einheit opfern / Karte abwerfen (Grayback, Poro) oder Auslöser (Witness)
+            cost = None if not alt else {"kill a friendly unit": "sac", "discard 1": "discard",
+                                         "discard a spell": "discard_spell"}[alt[1].lower()]
+            sc.static["empower"] = {"energy": 0, "power": 0, "bonus": int(bonus[1]), "max": 1,
+                                    "alt": cost or "trigger"}
 
     for sent in re.split(r"(?<=[.!])\s+|\n", re.sub(r"\([^)]*\)", "", text)):
         sent = sent.replace("[>]", "").strip(" .").lower()
@@ -547,10 +576,15 @@ def script_for(card: Card) -> Script:
     body = re.sub(r"\([^)]*\)", "", text)
     lines = [l.strip() for l in body.split("\n")]
     pending_death = False
+    prev_kw = None
     for line in lines:
         clean = re.sub(r"\s+", " ", line.replace("[>]", "").replace("→", "").replace("—", "")).strip()
         if not clean:
             continue
+        if prev_kw == "EMPOWER" and re.fullmatch(r"kill a friendly unit|discard 1|discard a spell", clean, re.I):
+            prev_kw = None
+            continue        # alternative Empower-Kosten, keine Effektzeile
+        prev_kw = clean
         if re.fullmatch(r"[A-Z\- 0-9R]+", clean) or KEYWORD_COST_LINE.match(clean):
             if "DEATHKNELL" in clean:
                 pending_death = True

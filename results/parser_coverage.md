@@ -6,18 +6,18 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 ## Turnierlisten
 
 - 249 Listen, 479 verschiedene Karten
-- **gewichtet nach Kopien: 86.1%** (13102 von 15219 Sätzen)
-- jede Karte einmal: 69.2% (485 von 701 Sätzen)
+- **gewichtet nach Kopien: 87.0%** (13226 von 15205 Sätzen)
+- jede Karte einmal: 70.9% (495 von 698 Sätzen)
 
 ## Je Set (jede Karte einmal, ohne Runen, Schlachtfelder, Legenden)
 
 | Set | Karten | Sätze | verstanden | Abdeckung |
 |---|---|---|---|---|
-| ogn | 271 | 350 | 212 | 60.6% |
-| unl | 196 | 306 | 195 | 63.7% |
-| sfd | 196 | 262 | 150 | 57.3% |
-| ven | 148 | 239 | 128 | 53.6% |
-| rad | 141 | 227 | 124 | 54.6% |
+| ogn | 271 | 350 | 213 | 60.9% |
+| unl | 196 | 306 | 196 | 64.1% |
+| sfd | 196 | 262 | 152 | 58.0% |
+| ven | 148 | 236 | 134 | 56.8% |
+| rad | 141 | 227 | 126 | 55.5% |
 | ogs | 20 | 22 | 15 | 68.2% |
 | opp | 5 | 6 | 3 | 50.0% |
 | spiritforged | 3 | 5 | 1 | 20.0% |
@@ -36,14 +36,10 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 64 | [show off] a gear |
 | 38 | choose a unit you control and another unit you control at a different location |
 | 38 | move each to the other's location |
-| 37 | i have +n might |
-| 34 | when any unit takes damage this turn, kill it |
 | 32 | optional additional costs you pay cost n or r less |
 | 32 | exhaust: return another friendly gear, unit, or hidden card to its owner's hand |
 | 31 | recycle me if i was played from face down |
 | 31 | [show off] a card with hidden |
-| 31 | any amount of your damage is enough to kill enemy units |
-| 31 | choose a unit |
 | 30 | i enter there |
 | 24 | i have deflect and ganking |
 | 22 | play me to an open battlefield |
@@ -65,9 +61,13 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 15 | your dragons' energy costs are reduced by n, to a minimum of n |
 | 14 | reveal the top card of your main deck |
 | 14 | draw it |
+| 14 | choose a unit |
 | 14 | play a ready reflection unit token to your base |
 | 14 | it becomes a copy of that unit |
 | 13 | otherwise, kill it |
+| 13 | burn n |
+| 13 | when a showdown begins here, you may pay n |
+| 13 | 1r: move me and a shadow clone you control to each other's locations |
 
 ## Häufigste nicht verstandene Sätze (Turnierlisten)
 
@@ -81,15 +81,11 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 64 | [Show Off] a gear | Battle Preparations |
 | 38 | Choose a unit you control and another unit you control at a different location. | Smoke and Mirrors |
 | 38 | move each to the other's location. | Smoke and Mirrors |
-| 34 | When any unit takes damage this turn, kill it | Imperial Decree |
 | 32 | Optional additional costs you pay cost 1 or R less | Ezreal - Prodigy |
 | 32 | exhaust: Return another friendly gear, unit, or HIDDEN card to its owner's hand | Pack of Wonders |
 | 31 | recycle me if I was played from face down | Elnuk Herd |
 | 31 | [Show Off] a card with HIDDEN | Gutter Guardian |
-| 31 | Any amount of your damage is enough to kill enemy units | Elder Dragon |
-| 31 | Choose a unit. | Counter Strike, Dragon Form, Ki Barrier, Mirror Image |
 | 30 | I enter there | Baron Nashor |
-| 25 | I have +2 Might | Escaped Grayback, Mournful Witness |
 | 24 | I have DEFLECT and GANKING | Master Yi - Tempered |
 | 22 | play me to an open battlefield | Miss Fortune - Buccaneer, Ocean Drake, Sneaky Deckhand |
 | 22 | I don't deal combat damage unless there's a friendly gear here | Orianna - Exquisite |
@@ -108,8 +104,12 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 15 | Your DEATHKNELL effects trigger an additional time | Karthus - Eternal |
 | 15 | Your Dragons' Energy costs are reduced by 2, to a minimum of 1 | Herald of Scales |
 | 14 | reveal the top card of your Main Deck. | Diana - Lunari, Raving Witness |
+| 14 | Choose a unit. | Mirror Image |
 | 14 | Play a ready Reflection unit token to your base. | Mirror Image |
 | 14 | It becomes a copy of that unit. | Mirror Image |
 | 14 | Give it TEMPORARY | Mirror Image |
 | 13 | Otherwise, kill it | Tomb-Raider Barbara |
 | 13 | When a showdown begins here, you may pay 1. | Diana - Lunari |
+| 13 | draw it | Diana - Lunari |
+| 13 | 1R: Move me and a Shadow Clone you control to each other's locations | Zed - Without a Sound |
+| 12 | give me TEMPORARY | Momentary Companion |
