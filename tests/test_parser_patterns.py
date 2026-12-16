@@ -191,3 +191,57 @@ def test_engine_kostensenkung(decks):
     assert g.cost(0, c)[0] == 3
     g.players[1].points = 5
     assert g.cost(0, c)[0] == 1
+
+
+# ---------- Runde 3 ----------
+
+def test_verbannen_und_neu_spielen():
+    sc = script_for(card("Banish a unit, then its owner plays it to the same location, ignoring its cost."))
+    assert sc.on("resolve") == [("blink", {"friendly_only": False, "where": "same"})] and sc.coverage == 1.0
+    sc = script_for(card("Banish a friendly unit, then play it to base, ignoring its cost."))
+    assert sc.on("resolve") == [("blink", {"friendly_only": True, "where": "base"})]
+
+
+def test_opfer_faehigkeit_nutzt_effekte_beim_verlassen():
+    sc = script_for(card("When this leaves the board, draw 1 and channel 1 rune exhausted.\nR, exhaust: Kill this.", "Gear"))
+    ab = sc.abilities[0]
+    assert ab["kill_self"] and ab["effects"] == sc.on("death") and sc.coverage == 1.0
+    leer = script_for(card("R, exhaust: Kill this.", "Gear", name="Opfer ohne Wirkung"))
+    assert not leer.abilities and leer.coverage == 0.0
+
+
+def test_kosten_buff_und_schlachtfeld():
+    sc = script_for(card("As you play this, you may spend a buff as an additional cost. If you do, ignore this spell's cost.\n"
+                         "Give a unit +3 Might this turn.", energy=3))
+    assert sc.static["buff_free"] and sc.coverage == 1.0
+    sc = script_for(card("This costs 2 less if you've played a unit or gear to a battlefield this turn.\nGive a unit +3 Might this turn."))
+    assert sc.static["self_discount"] == [("played_to_bf", 2, 0)] and sc.coverage == 1.0
+
+
+def test_engine_temporaere_ausruestung_stirbt(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    gear = card("TEMPORARY", "Gear", name="Kurzlebig")
+    g.players[g.active].gear.append(GearInst(gear))
+    g.start_turn()
+    assert not any(x.card is gear for x in g.all_gear(g.active)) and gear in g.players[g.active].trash
+
+
+def test_engine_blink_heilt_eigene_einheit(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    u = Unit(card("", "Unit", name="Verwundet", might=4, energy=4), 0)
+    u.damage = 3
+    g.battlefields[0].units.append(u)
+    g._resolve(0, [("blink", {"friendly_only": True, "where": "same"})], source=u.card, combat_bf=0)
+    neu = [v for v in g.battlefields[0].units if v.card is u.card]
+    assert len(neu) == 1 and neu[0].damage == 0 and neu[0] is not u
+
+
+def test_engine_buff_ersetzt_kosten(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    c = card("As you play this, you may spend a buff as an additional cost. If you do, ignore this spell's cost.\n"
+             "Give a unit +3 Might this turn.", energy=3, name="Ruhmesruf")
+    assert g.cost(0, c) == (3, 0)
+    u = Unit(card("", "Unit", name="Gebufft", might=2), 0)
+    u.buff = 1
+    g.players[0].base.append(u)
+    assert g.cost(0, c) == (0, 0)
