@@ -6,18 +6,18 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 ## Turnierlisten
 
 - 249 Listen, 479 verschiedene Karten
-- **gewichtet nach Kopien: 84.3%** (12830 von 15219 Sätzen)
-- jede Karte einmal: 66.6% (467 von 701 Sätzen)
+- **gewichtet nach Kopien: 86.1%** (13102 von 15219 Sätzen)
+- jede Karte einmal: 69.2% (485 von 701 Sätzen)
 
 ## Je Set (jede Karte einmal, ohne Runen, Schlachtfelder, Legenden)
 
 | Set | Karten | Sätze | verstanden | Abdeckung |
 |---|---|---|---|---|
-| ogn | 271 | 350 | 206 | 58.9% |
-| unl | 196 | 306 | 194 | 63.4% |
-| sfd | 196 | 262 | 145 | 55.3% |
-| ven | 148 | 239 | 125 | 52.3% |
-| rad | 141 | 227 | 117 | 51.5% |
+| ogn | 271 | 350 | 212 | 60.6% |
+| unl | 196 | 306 | 195 | 63.7% |
+| sfd | 196 | 262 | 150 | 57.3% |
+| ven | 148 | 239 | 128 | 53.6% |
+| rad | 141 | 227 | 124 | 54.6% |
 | ogs | 20 | 22 | 15 | 68.2% |
 | opp | 5 | 6 | 3 | 50.0% |
 | spiritforged | 3 | 5 | 1 | 20.0% |
@@ -32,11 +32,8 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 123 | move me to its location and it to my original location |
 | 106 | swap the mights of two units at the same battlefield this turn |
 | 105 | [show off] a card |
-| 75 | return this to its owner's hand |
 | 73 | repeat this gear's play effect |
 | 64 | [show off] a gear |
-| 63 | empower something here |
-| 45 | while i'm empowered three times, i have deflect n and ganking |
 | 38 | choose a unit you control and another unit you control at a different location |
 | 38 | move each to the other's location |
 | 37 | i have +n might |
@@ -45,7 +42,6 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 32 | exhaust: return another friendly gear, unit, or hidden card to its owner's hand |
 | 31 | recycle me if i was played from face down |
 | 31 | [show off] a card with hidden |
-| 31 | friendly units here have ganking |
 | 31 | any amount of your damage is enough to kill enemy units |
 | 31 | choose a unit |
 | 30 | i enter there |
@@ -68,6 +64,10 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 15 | your deathknell effects trigger an additional time |
 | 15 | your dragons' energy costs are reduced by n, to a minimum of n |
 | 14 | reveal the top card of your main deck |
+| 14 | draw it |
+| 14 | play a ready reflection unit token to your base |
+| 14 | it becomes a copy of that unit |
+| 13 | otherwise, kill it |
 
 ## Häufigste nicht verstandene Sätze (Turnierlisten)
 
@@ -77,11 +77,8 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 123 | Move me to its location and it to my original location | Tideturner |
 | 106 | Swap the Mights of two units at the same battlefield this turn | Switcheroo |
 | 105 | [Show Off] a card | The Empyrean |
-| 75 | return this to its owner's hand | Demacian Standard, The Good Stuff |
 | 73 | Repeat this gear's play effect | Sprite Fountain |
 | 64 | [Show Off] a gear | Battle Preparations |
-| 63 | empower something here. | Tornado Warrior |
-| 45 | While I'm EMPOWERED three times, I have DEFLECT 3 and GANKING | Kayle - Justified |
 | 38 | Choose a unit you control and another unit you control at a different location. | Smoke and Mirrors |
 | 38 | move each to the other's location. | Smoke and Mirrors |
 | 34 | When any unit takes damage this turn, kill it | Imperial Decree |
@@ -89,7 +86,6 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 32 | exhaust: Return another friendly gear, unit, or HIDDEN card to its owner's hand | Pack of Wonders |
 | 31 | recycle me if I was played from face down | Elnuk Herd |
 | 31 | [Show Off] a card with HIDDEN | Gutter Guardian |
-| 31 | Friendly units here have GANKING | Portable Portal |
 | 31 | Any amount of your damage is enough to kill enemy units | Elder Dragon |
 | 31 | Choose a unit. | Counter Strike, Dragon Form, Ki Barrier, Mirror Image |
 | 30 | I enter there | Baron Nashor |
@@ -113,3 +109,7 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 | 15 | Your Dragons' Energy costs are reduced by 2, to a minimum of 1 | Herald of Scales |
 | 14 | reveal the top card of your Main Deck. | Diana - Lunari, Raving Witness |
 | 14 | Play a ready Reflection unit token to your base. | Mirror Image |
+| 14 | It becomes a copy of that unit. | Mirror Image |
+| 14 | Give it TEMPORARY | Mirror Image |
+| 13 | Otherwise, kill it | Tomb-Raider Barbara |
+| 13 | When a showdown begins here, you may pay 1. | Diana - Lunari |

@@ -80,6 +80,7 @@ class GearInst:
     """Ausrüstung im Spiel (eigener Zustand: erschöpft oder bereit)."""
     card: Card
     exhausted: bool = False
+    loc: int = -1                 # DEPLOY: Schlachtfeld, auf dem sie liegt (-1 = Basis)
     uid: int = field(default_factory=lambda: next(_uid))
 
     @property
@@ -109,12 +110,14 @@ class Unit:
     temp: int = 0                 # +/- Might bis Zugende
     temp_attack: int = 0          # z. B. "ASSAULT 3 this turn"
     temp_kw: dict = field(default_factory=dict)   # Keywords bis Zugende ("give a unit SHIELD 3 this turn")
+    aura_kw: dict = field(default_factory=dict)   # Keywords von DEPLOY-Ausrüstung am Ort (von Game.might() gesetzt)
     paid_extra: bool = False      # optionale Zusatzkosten beim Ausspielen bezahlt
     stunned: bool = False
     cant_move: bool = False
     token: bool = False
     temporary: bool = False
     empowered: int = 0
+    temp_empower: int = 0          # nur bis Zugende Empowered (Tornado Warrior)
     mighty: bool = False           # wird von Game.might() mitgeführt (5+ Might)
     gear: list = field(default_factory=list)       # GearInst
     uid: int = field(default_factory=lambda: next(_uid))
@@ -129,9 +132,13 @@ class Unit:
             v = max(v, g.keywords.get(name, 0))
         if self.mighty and name in self.script.static.get("mighty_kw", ()):
             v = max(v, 1)
-        if name in self.temp_kw:
-            v += self.temp_kw[name] if name in ("SHIELD", "ASSAULT") else 0
-            v = max(v, 1)
+        ek = self.script.static.get("empowered_kw")
+        if ek and self.empowered >= ek["times"] and name in ek["kws"]:
+            v = max(v, ek["kws"][name])
+        for extra in (self.temp_kw, self.aura_kw):
+            if name in extra:
+                v += extra[name] if name in ("SHIELD", "ASSAULT") else 0
+                v = max(v, 1)
         return v
 
     def has(self, flag: str) -> bool:
@@ -369,6 +376,14 @@ class Game:
         raise KeyError(uid)
 
     def might(self, u: Unit) -> int:
+        loc = self.location(u)
+        aura = {}
+        if loc >= 0:
+            for g in self.players[u.owner].gear:
+                if g.loc == loc and g.script.static.get("here_kw"):
+                    aura = {**aura, **g.script.static["here_kw"]}
+        if aura != u.aura_kw:
+            u.aura_kw = aura
         m = u.card.might + u.buff + u.temp + sum(g.might for g in u.gear)
         emp = u.script.static.get("empower")
         if emp and u.empowered:
@@ -440,6 +455,9 @@ class Game:
                 self._score(p, i, "hält")
                 for u in list(bf.units_of(p)):
                     self._trigger(u, "hold", loc=i)
+                self._gear_trigger(p, "hold", i)
+                for g in [g for g in self.players[1 - p].gear if g.loc == i]:
+                    self._remove_gear(1 - p, g)       # DEPLOY: "When an opponent holds here, kill this."
                 self.legends[p].on_hold(i)
         if self.winner is not None:
             return
@@ -461,6 +479,8 @@ class Game:
             for u in self.all_units(p):
                 u.damage = u.temp = u.temp_attack = 0
                 u.temp_kw = {}
+                if u.temp_empower:
+                    u.empowered, u.temp_empower = max(0, u.empowered - u.temp_empower), 0
                 u.stunned = u.cant_move = False
         ps = self.players[self.active]
         if ps.extra_turns > 0:
@@ -723,9 +743,9 @@ class Game:
                 return True
             if kind in ("kill", "damage", "bounce", "displace", "fight", "bounce_both", "stun", "shrink",
                         "damage_all", "shrink_all", "might_damage", "might_damage_all", "banish", "tuck",
-                        "kill_all", "damage_everyone", "blink") and enemies_bf:
+                        "kill_all", "damage_everyone", "blink", "kill_total", "damage_split") and enemies_bf:
                 return True
-            if kind in ("kill_gear", "bounce_gear") and self.all_gear(1 - p):
+            if kind in ("kill_gear", "bounce_gear", "cull_gear") and self.all_gear(1 - p):
                 return True
             if kind in ("pump", "ready", "pump_all", "temp_kw", "sac_pump") and combat_bf is not None:
                 return True
@@ -753,9 +773,9 @@ class Game:
                 return True
             if kind in ("kill", "damage", "bounce", "displace", "fight", "bounce_both", "stun", "shrink",
                         "damage_all", "shrink_all", "might_damage", "might_damage_all", "banish", "tuck",
-                        "kill_all", "damage_everyone", "blink") and enemies_bf:
+                        "kill_all", "damage_everyone", "blink", "kill_total", "damage_split") and enemies_bf:
                 return True
-            if kind in ("kill_gear", "bounce_gear") and self.all_gear(1 - p):
+            if kind in ("kill_gear", "bounce_gear", "cull_gear") and self.all_gear(1 - p):
                 return True
             if kind in ("pump", "buff", "ready", "pump_all", "temp_kw", "sac_pump") and combat_bf is not None:
                 return True
@@ -873,6 +893,8 @@ class Game:
                                          self.battlefields[a.dest].units_of(p) else None) \
                 if sc.static.get("equip") else None
             gi = GearInst(card, exhausted=bool(sc.static.get("enters_exhausted")))
+            if sc.static.get("deploy"):
+                gi.loc = self._deploy_spot(p, a.dest if a.dest >= 0 else combat_bf)
             if target is not None:
                 target.gear.append(gi)
                 target.temp += sc.static.get("attach_bonus", 0)
@@ -880,7 +902,12 @@ class Game:
             else:
                 ps.gear.append(gi)
             ps.gear_played = True
-            self._resolve(p, sc.on("play") + sc.on("resolve"), source=card, combat_bf=combat_bf)
+            if gi.loc >= 0:
+                ps.played_to_bf = True
+            self._src_gear = gi
+            self._resolve(p, sc.on("play") + sc.on("resolve"), source=card,
+                          combat_bf=combat_bf if combat_bf is not None or gi.loc < 0 else gi.loc)
+            self._src_gear = None
             self.legends[p].on_card_played(card, None, False)
             return True
         # Zauber
@@ -1056,6 +1083,8 @@ class Game:
             u.exhausted = True
 
     def _fx_gold(self, p, prm, bf, me):
+        for _ in range(prm.get("count", 1) - 1):
+            self.players[p].gear.append(GearInst(gold_card(), exhausted=True))
         if prm.get("opp"):
             self.players[1 - p].gear.append(GearInst(gold_card(), exhausted=True))
             return
@@ -1401,6 +1430,106 @@ class Game:
             target.temp += n
             self.choose_friendly(target)
 
+    def _fx_cull_gear(self, p, prm, bf, me):
+        for q in (p, 1 - p):
+            gs = self.all_gear(q)
+            if gs:
+                self._remove_gear(q, min(gs, key=lambda g: g.card.energy + g.card.power))
+
+    def _fx_bounce_all(self, p, prm, bf, me):
+        for q in (p, 1 - p):
+            for u in list(self.all_units(q)):
+                self._remove_from_board(u)
+                if not u.token:
+                    self.players[q].hand.append(u.card)
+                self.players[q].hand.extend(g.card for g in u.gear)
+            for g in list(self.players[q].gear):
+                self.players[q].gear.remove(g)
+                if g.card is not gold_card():
+                    self.players[q].hand.append(g.card)
+
+    def _fx_heal_here(self, p, prm, bf, me):
+        loc = bf if bf is not None else (self.location(me) if me is not None else -1)
+        for u in (self._units_at(loc) if loc >= 0 else self.players[p].base):
+            if u.owner == p:
+                u.damage = 0
+
+    def _fx_kill_total(self, p, prm, bf, me):
+        """Gegnerische Einheiten an einem Schlachtfeld töten, Summe der Might <= n (wertvollste zuerst)."""
+        best, best_val = [], 0.0
+        for i, b in enumerate(self.battlefields):
+            if bf is not None and i != bf:
+                continue
+            us = [u for u in b.units_of(1 - p) if not u.has("untargetable")][:8]
+            for k in range(1, len(us) + 1):      # beste Teilmenge (höchstens 8 Einheiten)
+                for combo in itertools.combinations(us, k):
+                    if sum(self.might(u) for u in combo) <= prm["n"]:
+                        val = sum(u.value for u in combo)
+                        if val > best_val:
+                            best, best_val = list(combo), val
+        for u in best:
+            self._kill(u)
+
+    def _fx_damage_split(self, p, prm, bf, me):
+        left = prm["n"]
+        ts = sorted(self._enemy_targets(p, bf), key=lambda u: -u.value)
+        for u in ts:
+            need = max(0, self.might(u) - u.damage)
+            if 0 < need <= left:
+                u.damage += need
+                left -= need
+        if left and ts:
+            max(ts, key=lambda u: self.might(u)).damage += left
+        self._check_deaths()
+
+    _src_gear = None   # Ausrüstung, deren Effekt gerade aufgelöst wird ("return this")
+
+    def _deploy_spot(self, p: int, wanted: int | None) -> int:
+        """Schlachtfeld für DEPLOY-Ausrüstung: gewünschtes, sonst eins mit eigenen Einheiten/Kontrolle."""
+        if wanted is not None and wanted >= 0:
+            return wanted
+        def score(i):
+            b = self.battlefields[i]
+            return (bool(b.units_of(p)), b.controller == p, -len(b.units_of(1 - p)))
+        return max(range(len(self.battlefields)), key=score)
+
+    def _gear_trigger(self, p: int, event: str, loc: int) -> None:
+        """Auslöser von DEPLOY-Ausrüstung an einem Schlachtfeld ("When you hold here" ...)."""
+        for g in [g for g in self.players[p].gear if g.loc == loc and g.script.on(event)]:
+            if self.winner is not None:
+                return
+            self._src_gear = g
+            self._resolve(p, g.script.on(event), source=g.card, combat_bf=loc)
+            self._src_gear = None
+
+    def _fx_pull(self, p, prm, bf, me):
+        """Gegnerische Einheit aus ihrer Basis an dieses Schlachtfeld holen (schwächste zuerst)."""
+        loc = bf if bf is not None else (self.location(me) if me is not None else -1)
+        if loc < 0:
+            return
+        cands = [u for u in self.players[1 - p].base if not u.has("untargetable")]
+        if cands:
+            u = min(cands, key=lambda u: (self.might(u), -u.value))
+            self.players[1 - p].base.remove(u)
+            self.battlefields[loc].units.append(u)
+
+    def _fx_empower_here(self, p, prm, bf, me):
+        """Tornado Warrior: eine eigene Einheit hier bis Zugende empowern."""
+        loc = self.location(me) if me is not None else (bf if bf is not None else -1)
+        here = self._units_at(loc) if loc >= 0 else self.players[p].base
+        cands = [u for u in here if u.owner == p and u.script.static.get("empower")
+                 and u.empowered < u.script.static["empower"]["max"]]
+        if cands:
+            u = max(cands, key=lambda u: u.script.static["empower"]["bonus"])
+            u.empowered += 1
+            u.temp_empower += 1
+
+    def _fx_return_this(self, p, prm, bf, me):
+        g = self._src_gear
+        if g is not None and g in self.players[p].gear:
+            self.players[p].gear.remove(g)
+            self.players[p].hand.append(g.card)
+
     def _fx_blink(self, p, prm, bf, me):
         """Verbannen und sofort neu spielen: heilt, löst 'play' erneut aus, Buffs/Ausrüstung fallen ab."""
         own = self.battlefields[bf].units_of(p) if bf is not None else self.all_units(p)
@@ -1470,6 +1599,7 @@ class Game:
         if bf.units_of(defender):
             for u in list(bf.units_of(attacker)):
                 self._trigger(u, "attack", loc=i)
+            self._gear_trigger(attacker, "attack", i)
         for q in (attacker, defender):
             self.legends[q].on_showdown_start(i, attacker)
         passes, turn, steps = 0, attacker, 0
@@ -1550,6 +1680,7 @@ class Game:
                 self._score(attacker, i, "erobert")
                 for u in bf.units_of(attacker):
                     self._trigger(u, "conquer", loc=i)
+                self._gear_trigger(attacker, "conquer", i)
                 self.legends[attacker].on_conquer(i)
             return
         a_pow = sum(self.combat_power(u, True) for u in att)
@@ -1574,6 +1705,7 @@ class Game:
             self._score(attacker, i, "erobert")
             for u in att_left:
                 self._trigger(u, "conquer", loc=i)
+            self._gear_trigger(attacker, "conquer", i)
             self.legends[attacker].on_conquer(i)
         elif att_left and dfn_left:
             for u in att_left:

@@ -291,3 +291,88 @@ def test_engine_bewegen_und_deathgrip(decks):
     g.battlefields[1].units += [a, b]
     g._resolve(p, [("sac_pump", {})], source=a.card, combat_bf=1)
     assert b not in g.battlefields[1].units and a.temp == 2
+
+
+@pytest.mark.parametrize("text,kind", [
+    ("Each player kills one of their gear.", "cull_gear"),
+    ("Return all units and gear to their owners' hands.", "bounce_all"),
+    ("Kill any number of units at a battlefield with total Might 4 or less.", "kill_total"),
+    ("Deal 5 damage split among any number of enemy units here.", "damage_split"),
+    ("Choose an enemy unit. Kill it.", "kill"),
+    ("Play two Gold gear tokens exhausted.", "gold"),
+])
+def test_runde4_seltene_effekte(text, kind):
+    sc = script_for(card(text))
+    assert kind in kinds(sc) and sc.coverage == 1.0, sc.unparsed
+
+
+def test_engine_kill_total_und_damage_split(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    e1 = Unit(card("", "Unit", name="E1", might=2, energy=3), 1)
+    e2 = Unit(card("", "Unit", name="E2", might=2, energy=2), 1)
+    e3 = Unit(card("", "Unit", name="E3", might=3, energy=5), 1)
+    g.battlefields[0].units += [e1, e2, e3]
+    g._resolve(0, [("kill_total", {"n": 4})], source=e1.card, combat_bf=None)
+    assert len(g.battlefields[0].units_of(1)) == 1          # zwei Einheiten mit zusammen 4 Might
+    f1 = Unit(card("", "Unit", name="F1", might=2), 1)
+    f2 = Unit(card("", "Unit", name="F2", might=3), 1)
+    g.battlefields[1].units += [f1, f2]
+    g._resolve(0, [("damage_split", {"n": 5})], source=f1.card, combat_bf=1)
+    assert not g.battlefields[1].units_of(1)
+
+
+# ---------- Runde 5: DEPLOY-Ausrüstung, Empower ----------
+
+def test_deploy_ausruestung_wird_verstanden():
+    good = script_for(card("DEPLOY (Play this only to a battlefield.)\nWhen you play this, discard 1, then draw 3.\n"
+                           "When you hold here, return this to its owner's hand.", "Gear", name="Gutes Zeug"))
+    assert good.on("hold") == [("return_this", {})] and good.coverage == 1.0
+    portal = script_for(card("DEPLOY\nFriendly units here have GANKING.", "Gear", name="Portal"))
+    assert portal.static["here_kw"] == {"GANKING": 1} and portal.coverage == 1.0
+    std = script_for(card("DEPLOY\nWhen one or more friendly units attack here, give one of them +2 Might this turn.",
+                          "Gear", name="Standarte"))
+    assert std.on("attack") == [("pump", {"n": 2})]
+
+
+def test_kayle_und_tornado_warrior():
+    k = script_for(card("EMPOWER\n3 (3: Empower me.)\nI can be EMPOWERED up to three times.\n"
+                        "I have +2 Might for each time I'm EMPOWERED.\n"
+                        "While I'm EMPOWERED three times, I have DEFLECT 3 and GANKING.", "Unit", name="Kayle-Test", might=3))
+    assert k.static["empowered_kw"] == {"times": 3, "kws": {"DEFLECT": 3, "GANKING": 1}} and k.coverage == 1.0
+    t = script_for(card("HIDDEN\nWhen you play me from face down, you may empower something here. Disempower it at end of turn.",
+                        "Unit", name="Tornado-Test", might=3))
+    assert t.on("play") == [("empower_here", {})] and t.coverage == 1.0
+
+
+def test_engine_deploy_aura_halten_und_zurueck(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    p = g.active
+    portal = GearInst(card("DEPLOY\nFriendly units here have GANKING.", "Gear", name="Portal2"), loc=0)
+    g.players[p].gear.append(portal)
+    u = Unit(card("", "Unit", name="Läufer2", might=2), p)
+    g.battlefields[0].units.append(u)
+    g.might(u)
+    assert u.kw("GANKING") == 1
+    good = GearInst(card("DEPLOY\nWhen you hold here, return this to its owner's hand.", "Gear", name="Gutes2"), loc=0)
+    g.players[p].gear.append(good)
+    g._gear_trigger(p, "hold", 0)
+    assert good.card in g.players[p].hand and good not in g.players[p].gear
+    # Gegner hält das Schlachtfeld: DEPLOY-Ausrüstung dort stirbt
+    g.battlefields[0].units.remove(u)
+    e = Unit(card("", "Unit", name="Halter", might=2), 1 - p)
+    g.battlefields[0].units.append(e)
+    g.battlefields[0].controller = 1 - p
+    g.end_turn()
+    g.start_turn()
+    assert portal not in g.players[p].gear
+
+
+def test_engine_kayle_keywords_ab_drei_mal(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    k = Unit(card("EMPOWER\n3 (3: Empower me.)\nI can be EMPOWERED up to three times.\n"
+                  "I have +2 Might for each time I'm EMPOWERED.\n"
+                  "While I'm EMPOWERED three times, I have DEFLECT 3 and GANKING.", "Unit", name="Kayle-E", might=3), 0)
+    k.empowered = 2
+    assert k.kw("DEFLECT") == 0
+    k.empowered = 3
+    assert k.kw("DEFLECT") == 3 and k.kw("GANKING") == 1
