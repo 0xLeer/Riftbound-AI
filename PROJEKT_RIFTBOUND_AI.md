@@ -185,6 +185,10 @@ Gegen main nach #5: Matchup-r +0,22 / +0,17 (gleich), MAE 21,9 / 22,6 (vorher 22
 +0,32 / +0,29 (vorher +0,30 / +0,26), Spearman +0,35 / +0,35 (vorher +0,36 / +0,34), Kreuzvalidierung
 Stärke + Simulation +1,1 % / −0,4 % (vorher +0,9 % / −0,5 %). Vex (47 Switcheroo in den Listen):
 47–48 % → 52 % (echt 53 %).
+Nach Parser-Runden 2–4 (PR #32–#34) erneut gemessen: main r +0,20 / +0,16, MAE 22,3 / 22,9, Feld-r
++0,28 / +0,26, Spearman +0,35 / +0,36 → mit #7 r +0,20 / +0,17, MAE 22,1 / 22,6, Feld-r +0,30 / +0,28,
+Spearman +0,38 / +0,37, Kreuzvalidierung Stärke + Simulation +0,8 % / −0,4 % (vorher +0,5 % / −0,6 %).
+Keine Zahl schlechter, Vex-Fehler −6 / −5 → −3 / −2 Pkt. Übernommen.
 
 **#8 EQUIP-Kosten (16.12.2026): verworfen.** Anlegen kostet 1 Power der Domäne (eine Rune recyceln),
 QUICK-DRAW kostenlos, lose Ausrüstung wird zu Beginn der Hauptphase angelegt. Matchup-r −0,01, MAE
