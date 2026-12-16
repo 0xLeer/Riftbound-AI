@@ -89,14 +89,14 @@ python scripts/parser_coverage.py --check    # wie in der CI: 0 fehlende Karten,
 | Kreuzvalidierte Matchup-Vorhersage (`crossval.py`) | nicht besser als pauschal 50 % (Skill +0,8 % / −0,7 %) |
 | LookaheadBot vs. GreedyBot | 66 % Siege, Simulation dadurch nicht realistischer |
 
-**Messbasis für Vergleiche** (Code-Stand nach Parser-Runde 4 / #11, reproduzierbar, Befehle wie oben):
+**Messbasis für Vergleiche** (Code-Stand nach Parser-Runde 5 / #11, reproduzierbar, Befehle wie oben):
 
 | Messung | Seed 1 | Seed 2 |
 |---|---|---|
-| `matchups.py`: Matchup-r / MAE / Feld-r | +0,20 / 22,3 / +0,28 | +0,16 / 22,9 / +0,26 |
-| `validate.py`: Spearman vs. echte Siegquoten | +0,35 | +0,36 |
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,21 / 22,4 / +0,30 | +0,17 / 22,6 / +0,26 |
+| `validate.py`: Spearman vs. echte Siegquoten | +0,34 | +0,37 |
 | `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation (Stand Runde 3) | +0,7 % / +0,7 % / +0,6 % | −0,6 % / +0,7 % / −0,5 % |
-| `parser_coverage.py`: Parser-Abdeckung Turnierlisten | 84,3 % | |
+| `parser_coverage.py`: Parser-Abdeckung Turnierlisten | 86,1 % | |
 
 Skill = 1 − Fehler(Modell) / Fehler(pauschal 50 %), Leave-one-out über die 165 Matchups.
 Skill > 0 heißt besser als 50 %; das Rauschen der echten Daten lässt höchstens +65 % zu.

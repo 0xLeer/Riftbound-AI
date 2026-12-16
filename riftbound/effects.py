@@ -131,6 +131,18 @@ def _p(m): return ("pump_shrink", {"n": int(m[1]), "m": int(m[2])})
 @pat(r"give (?:a unit|a friendly unit|another friendly unit|another unit|the friendly unit|it) \+(\d+) might")
 def _p(m): return ("pump", {"n": int(m[1])})
 
+@pat(r"give one of them \+(\d+) might")
+def _p(m): return ("pump", {"n": int(m[1])})
+
+@pat(r"^empower something here$")
+def _p(m): return ("empower_here", {})
+
+@pat(r"^disempower it at end of turn$")
+def _p(m): return ("noop", {})      # gehört zu empower_here (Engine nimmt es am Zugende zurück)
+
+@pat(r"^return this to its owner's hand$")
+def _p(m): return ("return_this", {})
+
 @pat(r"give (?:me|myself) \+(\d+) might")
 def _p(m): return ("pump_self", {"n": int(m[1])})
 
@@ -168,6 +180,30 @@ def _p(m): return ("bounce_gear", {})
 @pat(r"^blink (a|a friendly) unit to (the same location|any battlefield|base)$")
 def _p(m): return ("blink", {"friendly_only": "friendly" in m[1].lower(),
                              "where": "base" if m[2].lower() == "base" else "same"})
+
+@pat(r"^each player kills one of their gear$")
+def _p(m): return ("cull_gear", {})
+
+@pat(r"^return all units and gear to their owners' hands$")
+def _p(m): return ("bounce_all", {})
+
+@pat(r"^heal your units here$")
+def _p(m): return ("heal_here", {})
+
+@pat(r"kill any number of units at a battlefield with total might (\d+) or less")
+def _p(m): return ("kill_total", {"n": int(m[1])})
+
+@pat(r"deal (\d+) damage split among any number of enemy units")
+def _p(m): return ("damage_split", {"n": int(m[1])})
+
+@pat(r"^banish a unit with (\d+) might or less or a gear$")
+def _p(m): return ("banish", {"max_might": int(m[1])})
+
+@pat(r"^ready up to (\d+) units, gear, and/or runes$")
+def _p(m): return ("ready_runes", {"n": int(m[1])})
+
+@pat(r"^kill it$")
+def _p(m): return ("kill", {})
 
 @pat(r"^kill all units$")
 def _p(m): return ("kill_all", {})
@@ -241,6 +277,9 @@ def _p(m): return ("sac_pump", {})
 @pat(r"it deals damage equal to its might split among enemy units")
 def _p(m): return ("might_damage", {"src": "friendly"})
 
+@pat(r"move (?:an|up to one) enemy unit to (?:this battlefield|here|that battlefield)")
+def _p(m): return ("pull", {})
+
 @pat(r"move an enemy unit|move up to one enemy unit|move an enemy unit at a different location")
 def _p(m): return ("displace", {})
 
@@ -266,6 +305,9 @@ def _p(m): return ("ready_tokens", {"n": _n(m[1])})
 
 @pat(r"(?:play|create) (two|three|four|a) (ready )?(\d+) might")
 def _p(m): return ("tokens", {"count": _n(m[1]), "might": int(m[3]), "ready": bool(m[2])})
+
+@pat(r"(?:play|create) (two|three) gold gear tokens")
+def _p(m): return ("gold", {"count": _n(m[1])})
 
 @pat(r"(?:play|create) a gold gear token")
 def _p(m): return ("gold", {})
@@ -364,6 +406,8 @@ STATIC_SENTENCES = [
     (r"^attach it to a unit you control", "equip"),
     (r"as an additional cost to play me$", "opt_cost"),
     (r"^this enters exhausted$", "enters_exhausted"),
+    (r"^friendly units here have ", "here_kw"),
+    (r"^while i'm empowered (?:\w+ times)?, i have ", "empowered_kw"),
     (r"^when you play your first card each turn, if i'm at a battlefield, your next card costs", "next_card_discount"),
     (r"as an additional cost to play me$", "opt_kill"),
     (r"^i have an additional \+\d+ might$", "attach_bonus"),
@@ -398,12 +442,13 @@ KEYWORD_COST_LINE = re.compile(r"^(?:spend \d+ xp|equip [\dR]+|[\dR]+(?: (?:or|/
 
 TRIGGERS = [
     (r"^when you play me or i attack,?", ["play", "attack"]),
+    (r"^when you play this or when you conquer here,?", ["play", "conquer"]),
     (r"^when you play (?:me|this)(?: from face down)?(?: on your turn)?(?: to a battlefield)?,?", ["play"]),
     (r"^when (?:i|this) enters?(?: from face down)?(?: on your turn)?(?: at a battlefield)?,?", ["play"]),  # Legacy-Wortlaut
-    (r"^when you play this or when you conquer here,?", ["play", "conquer"]),
     (r"^when (?:i|you) conquer(?: here)?,?", ["conquer"]),
     (r"^when i attack(?: or defend)?,?", ["attack"]),
-    (r"^when i hold|^when you hold here", ["hold"]),
+    (r"^when i hold|^when you hold here,?", ["hold"]),
+    (r"^when one or more friendly units attack here,?", ["attack"]),        # DEPLOY-Ausrüstung
     (r"^when i move from a location,?", ["move_from"]),
     (r"^when i move(?: to a battlefield)?,?", ["move"]),
     (r"^when you play a spell,?", ["spell_cast"]),
@@ -473,6 +518,13 @@ def script_for(card: Card) -> Script:
         sc.static["next_card_discount"] = {"energy": int(m[1] or 0), "power": len(m[2])}   # Astral Heron
     if re.search(r"You may kill a friendly unit or gear as an additional cost to play me", text):
         sc.static["opt_kill"] = True                                                       # Shimmering Swimmer
+    m = re.search(r"Friendly units here have ((?:(?:GANKING|SHIELD|ASSAULT|TANK|DEFLECT)(?: \d+)?(?:, and |, | and )?)+)", text)
+    if m:   # DEPLOY-Ausrüstung: Keywords für eigene Einheiten an ihrem Schlachtfeld
+        sc.static["here_kw"] = {k: int(n or 1) for k, n in re.findall(r"([A-Z]+)(?: (\d+))?", m[1])}
+    m = re.search(r"While I'm EMPOWERED (?:(\w+) times)?, I have ((?:(?:DEFLECT|GANKING|SHIELD|ASSAULT|TANK)(?: \d+)?(?:, and |, | and )?)+)", text)
+    if m:   # Kayle: Keywords ab N-mal Empowered
+        sc.static["empowered_kw"] = {"times": _n(m[1]) if m[1] else 1,
+                                     "kws": {k: int(n or 1) for k, n in re.findall(r"([A-Z]+)(?: (\d+))?", m[2])}}
     if re.search(r"This enters exhausted", text):
         sc.static["enters_exhausted"] = True
     m = re.search(r"If this was attached to me this turn, I have an additional \+(\d+) Might", text)
