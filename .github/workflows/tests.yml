@@ -22,3 +22,18 @@ jobs:
         run: python scripts/parser_coverage.py --check
       - name: Meta-Radar läuft durch (echte Daten)
         run: python scripts/meta_radar.py --legend Sett
+
+  arbeitslog:
+    # Rot, wenn der PR riftbound/ oder scripts/ ändert, aber keinen neuen Eintrag
+    # in reports/arbeitslog.md enthält (Regel in CLAUDE.md).
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Arbeitslog-Eintrag vorhanden
+        run: python scripts/check_arbeitslog.py --base "origin/${{ github.base_ref }}"
