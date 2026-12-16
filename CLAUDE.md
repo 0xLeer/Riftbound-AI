@@ -17,6 +17,7 @@ Ausführlicher Projektstand: `PROJEKT_RIFTBOUND_AI.md`. Vor Code-Änderungen ode
 - **Verbesserung nur mit Messwert.** Jede Änderung an Engine/Bot vorher und nachher mit
   `scripts/matchups.py` und `scripts/validate.py` messen. Besser ist sie nur, wenn die Zahl
   steigt (gleicher Seed, gleiche Partienzahl). Ablauf: Skill `sim-verbessern`.
+  Mechaniken einzelner Legenden: Zusatzkriterium im Skill (Fehler der Legende sinkt klar, keine Gesamtzahl schlechter).
 - Aktuelle Infos (Sets, Banns, Turniere, Siegquoten) immer frisch nachschlagen.
 - `data/history/` und die echten Turnierdaten (`data/meta_top3.json`, `meta_decks.json`,
   `meta_rows.json`, `meta_field.json`, `winrate_matrix.json`) nie von Hand ändern oder löschen.
