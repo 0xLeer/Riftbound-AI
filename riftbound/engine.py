@@ -399,6 +399,12 @@ class Game:
             for v in self.battlefields[loc].units:
                 if v is not u and v.owner == u.owner and v.script.static.get("unit_here_kw"):
                     aura = {**aura, **v.script.static["unit_here_kw"]}
+        for v in self.all_units(u.owner):
+            if v.script.static.get("all_kw"):
+                aura = {**aura, **v.script.static["all_kw"]}
+        for g in self.players[u.owner].gear:
+            if g.script.static.get("all_kw"):
+                aura = {**aura, **g.script.static["all_kw"]}
         for v in self.all_units(u.owner):      # Stammes-Effekte: "Your Mechs have ..." (inkl. der Quelle selbst)
             st = v.script.static
             for tag, kws in st.get("tribe_kw", ()):
@@ -656,6 +662,14 @@ class Game:
                 e = max(1, e - n * self.players[p].cards_played)
             elif cond == "per_conquered":
                 e -= n * self.players[p].conquered_turn
+            elif cond == "per_exhausted":
+                e -= n * sum(u.exhausted for u in self.all_units(p))
+            elif cond == "per_gear":
+                e -= n * len([g for g in self.all_gear(p) if is_gear(g.card)])
+            elif cond == "per_trash":
+                e -= n * len(self.players[p].trash)
+            elif cond == "per_name_trash":
+                e -= n * sum(c.name == card.name for c in self.players[p].trash)
             elif cond == "per_mighty":
                 e -= n * sum(self.might(u) >= 5 for u in self.all_units(p))
             elif cond == "highest_might":

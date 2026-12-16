@@ -612,3 +612,20 @@ def test_runde8_statiken(decks):
     assert g.cost(0, swarm)[0] == 2
     g._fx_burn(1, {"n": 2}, None, None)
     assert len(g.players[0].trash) >= 2
+
+
+def test_runde8_auren_und_kosten(decks):
+    mon = card("Friendly units have DEFLECT.", "Gear", name="Monument-T")
+    trash = card("I cost 1 less for each card in your trash.", "Unit", name="Trash-T", might=5, energy=7)
+    for c in (mon, trash):
+        assert script_for(c).coverage == 1.0, script_for(c).unparsed
+    assert script_for(mon).static["all_kw"] == {"DEFLECT": 1}
+    g = Game(decks[0], decks[1], seed=1)
+    u = Unit(card("", "Unit", name="Mitläufer", might=2), 0)
+    g.players[0].base.append(u)
+    g.players[0].base.append(Unit(card("Friendly units have DEFLECT.", "Unit", name="Mon-U", might=1), 0))
+    g.might(u)
+    assert u.kw("DEFLECT") == 1
+    g.players[0].trash = list(g.players[0].trash) + [trash] * 3
+    n = len(g.players[0].trash)
+    assert g.cost(0, trash)[0] == max(0, 7 - n)

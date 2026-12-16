@@ -467,7 +467,10 @@ STATIC_SENTENCES = [
     (r"^i must be assigned combat damage last$", "damage_last"),
     (r"^friendly units may be played to open battlefields$", "play_to_open_all"),
     (r"^this costs \d+ less if you've played a unit or gear to a battlefield this turn$", "self_discount"),
-    (r"^i cost \d+ less for each (?:card you've played this turn|battlefield you've conquered this turn|of your mighty units)(?:, to a minimum of 1)?$", "self_discount"),
+    (r"^i cost \d+ less for each (?:card you've played this turn|battlefield you've conquered this turn|of your mighty units|"
+     r"exhausted unit you control|gear you control|card in your trash|card with my name in your trash)(?:, to a minimum of 1)?$", "self_discount"),
+    (r"^friendly units have (?:(?:deflect|ganking|shield|assault|tank)(?: \d+)?(?:, and |, | and )?)+$", "all_kw"),
+    (r"^a unit may have no more than one buff at a time$", "buff_rule"),
     (r"^(?:this|i) costs? \d+ less$|energy cost is reduced by the highest might|"
      r"^this costs \d+ less if you control something that's empowered$", "self_discount"),
     (r"^i can be empowered up to|^i have \+\d+ might for each time i'm empowered|^i have \+\d+ might$", "empower"),
@@ -606,11 +609,20 @@ def script_for(card: Card) -> Script:
     m = re.search(r"(?:Other friendly|your other) units here have ((?:(?:DEFLECT|GANKING|SHIELD|ASSAULT|TANK)(?: \d+)?(?:, and |, | and )?)+)", text)
     if m:   # Captain Farron, Allay: Keywords für andere eigene Einheiten am selben Ort
         sc.static["unit_here_kw"] = {k: int(n or 1) for k, n in re.findall(r"([A-Z]+)(?: (\d+))?", m[1])}
+    m = re.search(r"^Friendly units have ((?:(?:DEFLECT|GANKING|SHIELD|ASSAULT|TANK)(?: \d+)?(?:, and |, | and )?)+)", text, re.M)
+    if m:   # Petricite Monument: Keywords für alle eigenen Einheiten
+        sc.static["all_kw"] = {k: int(n or 1) for k, n in re.findall(r"([A-Z]+)(?: (\d+))?", m[1])}
+    if re.search(r"A unit may have no more than one buff at a time", text):
+        sc.static["buff_rule"] = True                      # Regelhinweis; Engine erlaubt ohnehin nur 1 Buff
     if re.search(r"Other friendly units enter ready", text):
         sc.static["others_enter_ready"] = True             # Magma Wurm
     for rx, cond in ((r"I cost (\d+) less for each card you've played this turn", "per_card_played"),
                      (r"I cost (\d+) less for each battlefield you've conquered this turn", "per_conquered"),
-                     (r"I cost (\d+) less for each of your MIGHTY units", "per_mighty")):
+                     (r"I cost (\d+) less for each of your MIGHTY units", "per_mighty"),
+                     (r"I cost (\d+) less for each exhausted unit you control", "per_exhausted"),
+                     (r"I cost (\d+) less for each gear you control", "per_gear"),
+                     (r"I cost (\d+) less for each card in your trash", "per_trash"),
+                     (r"I cost (\d+) less for each card with my name in your trash", "per_name_trash")):
         m = re.search(rx, text, re.I)
         if m:
             sc.static.setdefault("self_discount", []).append((cond, int(m[1]), 0))

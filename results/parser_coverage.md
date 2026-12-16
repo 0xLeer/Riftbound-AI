@@ -13,17 +13,17 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 
 | Set | Karten | Sätze | verstanden | Abdeckung |
 |---|---|---|---|---|
-| ogn | 271 | 350 | 237 | 67.7% |
+| ogn | 271 | 350 | 238 | 68.0% |
 | unl | 196 | 306 | 201 | 65.7% |
-| sfd | 196 | 259 | 170 | 65.6% |
-| ven | 148 | 232 | 155 | 66.8% |
-| rad | 141 | 226 | 128 | 56.6% |
+| sfd | 196 | 259 | 171 | 66.0% |
+| ven | 148 | 232 | 157 | 67.7% |
+| rad | 141 | 226 | 129 | 57.1% |
 | ogs | 20 | 22 | 16 | 72.7% |
 | opp | 5 | 6 | 4 | 66.7% |
-| spiritforged | 3 | 5 | 2 | 40.0% |
-| origins | 2 | 3 | 0 | 0.0% |
+| spiritforged | 3 | 5 | 4 | 80.0% |
+| origins | 2 | 3 | 1 | 33.3% |
 | pr | 1 | 1 | 1 | 100.0% |
-| **alle** | 983 | 1410 | 914 | **64.8%** |
+| **alle** | 983 | 1410 | 922 | **65.4%** |
 
 Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die gewichtete.
 
