@@ -43,12 +43,14 @@ SAND_SOLDIER = "Sand Soldier"
 _token_cache: dict = {}
 
 
-def token_card(might: int, temporary: bool, name: str | None = None) -> Card:
-    key = (might, temporary, name)
+def token_card(might: int, temporary: bool, name: str | None = None, tag: str | None = None) -> Card:
+    key = (might, temporary, name, tag)
     if key not in _token_cache:
-        _token_cache[key] = Card(id=f"token-{might}{'t' if temporary else ''}", name=name or f"Token {might}",
+        _token_cache[key] = Card(id=f"token-{might}{'t' if temporary else ''}{tag or ''}",
+                                 name=name or (f"{tag} {might}" if tag else f"Token {might}"),
                                  set_id="token", card_type="Token Unit", domains=(), energy=0, power=0,
-                                 might=might, text="TEMPORARY" if temporary else "", rarity=None)
+                                 might=might, text="TEMPORARY" if temporary else "", rarity=None,
+                                 tags=(tag,) if tag else ())
     return _token_cache[key]
 
 
@@ -390,9 +392,18 @@ class Game:
             for g in self.players[u.owner].gear:
                 if g.loc == loc and g.script.static.get("here_kw"):
                     aura = {**aura, **g.script.static["here_kw"]}
+        tribe_m = 0
+        for v in self.all_units(u.owner):      # Stammes-Effekte: "Your Mechs have ..." (inkl. der Quelle selbst)
+            st = v.script.static
+            for tag, kws in st.get("tribe_kw", ()):
+                if tag in u.card.tags:
+                    aura = {**aura, **kws}
+            for tag, n in st.get("tribe_might", ()):
+                if tag in u.card.tags or (tag == "__token__" and u.token):
+                    tribe_m += n
         if aura != u.aura_kw:
             u.aura_kw = aura
-        m = u.card.might + u.buff + u.temp + sum(g.might for g in u.gear)
+        m = u.card.might + u.buff + u.temp + tribe_m + sum(g.might for g in u.gear)
         emp = u.script.static.get("empower")
         if emp and u.empowered:
             m += emp["bonus"] * u.empowered
@@ -624,6 +635,10 @@ class Game:
                 if nd and self.location(u) >= 0:
                     e, pw = e - nd["energy"], max(0, pw - nd["power"])
                     break
+        for u in self.all_units(p):            # Herald of Scales: "Your Dragons' Energy costs are reduced by 2"
+            td = u.script.static.get("tribe_discount")
+            if td and td[0] in card.tags and e > 1:
+                e = max(1, e - td[1])
         if script_for(card).static.get("buff_free") and any(u.buff for u in self.all_units(p)):
             e, pw = 0, 0
         if accelerate:
@@ -896,7 +911,9 @@ class Game:
         if a.dest >= 0 and not is_spell(card):
             ps.played_to_bf = True
         if is_unit_card(card):
-            ready = a.accelerate or sc.static.get("enter_ready", False)
+            ready = a.accelerate or sc.static.get("enter_ready", False) or \
+                (sc.static.get("enter_ready_if") and any(sc.static["enter_ready_if"] in v.card.tags
+                                                          for v in self.all_units(p)))
             u = Unit(card, p, exhausted=not ready)
             if sc.static.get("opt_kill"):   # Zusatzkosten "kill a friendly unit or gear": Token/Gold opfern
                 fodder = [v for v in self.all_units(p) if v.token and v is not u]
@@ -1258,7 +1275,7 @@ class Game:
 
     def _fx_pump_all(self, p, prm, bf, me):
         for u in self.all_units(p):
-            if u is not me:
+            if u is not me and (not prm.get("tag") or prm["tag"] in u.card.tags):
                 u.temp += prm["n"]
 
     def _fx_pump_shrink(self, p, prm, bf, me):
@@ -1323,7 +1340,7 @@ class Game:
         name = SAND_SOLDIER if prm.get("sand") else None
         made = []
         for _ in range(count):
-            t = Unit(token_card(prm["might"], prm.get("temporary", False), name), p,
+            t = Unit(token_card(prm["might"], prm.get("temporary", False), name, prm.get("tag")), p,
                      exhausted=not prm.get("ready"), token=True, temporary=prm.get("temporary", False))
             self._place(t, loc)
             made.append(t)

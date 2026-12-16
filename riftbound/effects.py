@@ -126,6 +126,9 @@ def _p(m): return ("shrink_all", {"n": int(m[2]), "here": bool(m[1])})
 @pat(r"give (?:a unit|an enemy unit|it) -(\d+) might")
 def _p(m): return ("shrink", {"n": int(m[1])})
 
+@pat(r"give your ([a-z]+?)s \+(\d+) might this turn")
+def _p(m): return ("pump_all", {"n": int(m[2]), "tag": m[1].title()})
+
 @pat(r"give two friendly units each \+(\d+) might this turn")
 def _p(m): return ("pump", {"n": int(m[1]), "count": 2})
 
@@ -318,6 +321,9 @@ def _p(m):
     full = m.string.lower()
     if "sand soldier" in m[0].lower():
         prm["sand"] = True                       # Azir: Sand Soldiers haben WEAPONMASTER
+    tag = re.search(r"\d+ might ([a-z]+) unit token", m[0].lower())
+    if tag and not prm.get("sand"):
+        prm["tag"] = tag[1].title()              # "3 Might Mech unit token" -> Typ Mech
     if "for each equipment you control" in full:
         prm["per"] = "equipment"                 # Arise!
     return ("tokens", prm)
@@ -428,7 +434,7 @@ STATIC_SENTENCES = [
     (r"when an opponent plays a unit while i'm at a battlefield, stun it", "vex_stun"),
     (r"can be played to a battlefield", "play_to_enemy_bf"),
     (r"^i cost \d+ less", "legion_discount"),
-    (r"i enter ready", "enter_ready"),
+    (r"i enter ready(?! if)", "enter_ready"),
     (r"^(?:if i would die, )?kill [\w' ]+ instead|^heal me, exhaust me, and recall me", "death_shield"),
     (r"^while i'm mighty, i have", "mighty_kw"),
     (r"^attach it to a unit you control", "equip"),
@@ -443,6 +449,10 @@ STATIC_SENTENCES = [
     (r"^any amount of your damage is enough to kill enemy units$", "deathtouch"),
     (r"^play me to an open battlefield$", "play_to_open"),
     (r"^i don't deal combat damage$", "no_combat"),
+    (r"^your [a-z]+?s (?:each )?have (?:(?:deflect|ganking|shield|assault|tank)(?: \d+)?(?:, and |, | and )?)+$", "tribe_kw"),
+    (r"^your (?:[a-z]+?s|token units) have \+\d+ might(?: \(including me\))?$", "tribe_might"),
+    (r"^your [a-z]+?s' energy costs are reduced by \d+, to a minimum of 1$", "tribe_discount"),
+    (r"^i enter ready if you control another [a-z]+$", "enter_ready_if"),
     (r"^i must be assigned combat damage last$", "damage_last"),
     (r"^friendly units may be played to open battlefields$", "play_to_open_all"),
     (r"^this costs \d+ less if you've played a unit or gear to a battlefield this turn$", "self_discount"),
@@ -520,7 +530,7 @@ def script_for(card: Card) -> Script:
     m = re.search(r"While I'm MIGHTY, I have ([A-Z ,and]+)", text)
     if m:
         sc.static["mighty_kw"] = [k.strip() for k in re.split(r",| and ", m[1]) if k.strip()]
-    if re.search(r"I enter ready", text):
+    if re.search(r"I enter ready(?! if)", text):
         sc.static["enter_ready"] = True
     if re.search(r"When an opponent plays a unit while I'm at a battlefield, STUN it", text):
         sc.static["vex_stun"] = True
@@ -563,6 +573,16 @@ def script_for(card: Card) -> Script:
     if m:   # Kayle: Keywords ab N-mal Empowered
         sc.static["empowered_kw"] = {"times": _n(m[1]) if m[1] else 1,
                                      "kws": {k: int(n or 1) for k, n in re.findall(r"([A-Z]+)(?: (\d+))?", m[2])}}
+    for tag, kwl in re.findall(r"Your ([A-Z][a-z]+?)s (?:each )?have ((?:(?:DEFLECT|GANKING|SHIELD|ASSAULT|TANK)(?: \d+)?(?:, and |, | and )?)+)(?:\.|$|\s*\()", text):
+        sc.static.setdefault("tribe_kw", []).append((tag, {k: int(n or 1) for k, n in re.findall(r"([A-Z]+)(?: (\d+))?", kwl)}))
+    for tag, n in re.findall(r"Your ([A-Z][a-z]+?s|token units) have \+(\d+) Might", text):
+        sc.static.setdefault("tribe_might", []).append(("__token__" if tag == "token units" else tag[:-1], int(n)))
+    m = re.search(r"Your ([A-Z][a-z]+?)s' Energy costs are reduced by (\d+), to a minimum of 1", text)
+    if m:
+        sc.static["tribe_discount"] = (m[1], int(m[2]))   # Herald of Scales
+    m = re.search(r"I enter ready if you control another ([A-Z][a-z]+)", text)
+    if m:
+        sc.static["enter_ready_if"] = m[1]                 # Direwing, Breakneck Mech
     if re.search(r"I don't deal combat damage", text):
         sc.static["no_combat"] = True                  # Ezreal - Dashing
     if re.search(r"I must be assigned combat damage last", text):

@@ -20,7 +20,8 @@ def kinds(sc, ev="resolve"):
 
 def test_legacy_when_i_enter_und_create():
     sc = script_for(card("When I enter, create a 1 Might Recruit unit token.", "Unit", might=2))
-    assert sc.on("play") == [("tokens", {"count": 1, "might": 1, "ready": False, "temporary": False, "here": False})]
+    assert sc.on("play") == [("tokens", {"count": 1, "might": 1, "ready": False, "temporary": False, "here": False,
+                                       "tag": "Recruit"})]
     assert sc.coverage == 1.0
 
 
@@ -556,3 +557,24 @@ def test_engine_kill_damaged_und_buff_mehrfach(decks):
     g.players[0].base += [f1, f2]
     g._resolve(0, [("buff", {"count": 2})], source=f1.card, combat_bf=None)
     assert f1.buff == 1 and f2.buff == 1
+
+
+def test_stammes_effekte(decks):
+    mech = Card(id="m1", name="Mech-T", set_id="tst", card_type="Unit", domains=("Fury",), energy=3, power=0,
+                might=3, text="", rarity=None, tags=("Mech",))
+    boss = Card(id="m2", name="Boss-T", set_id="tst", card_type="Unit", domains=("Fury",), energy=3, power=0,
+                might=2, text="Your Mechs have +1 Might (including me).\nYour Mechs have DEFLECT and GANKING.",
+                rarity=None, tags=("Mech",))
+    assert script_for(boss).coverage == 1.0
+    g = Game(decks[0], decks[1], seed=1)
+    a, b = Unit(mech, 0), Unit(boss, 0)
+    g.players[0].base += [a, b]
+    assert g.might(a) == 4 and g.might(b) == 3 and a.kw("GANKING") == 1
+    herald = card("Your Dragons' Energy costs are reduced by 2, to a minimum of 1.", "Unit", name="Herald-T", might=2)
+    assert script_for(herald).coverage == 1.0
+    g.players[0].base.append(Unit(herald, 0))
+    drache = Card(id="d1", name="Drache-T2", set_id="tst", card_type="Unit", domains=("Fury",), energy=6, power=0,
+                  might=6, text="", rarity=None, tags=("Dragon",))
+    assert g.cost(0, drache)[0] == 4
+    assert script_for(card("I enter ready if you control another Dragon.", "Unit", name="Dire-T")).static.get(
+        "enter_ready") is None

@@ -47,6 +47,7 @@ class Card:
     text: str
     rarity: str | None
     keywords: dict = field(default_factory=dict, hash=False, compare=False)
+    tags: tuple = field(default=(), hash=False, compare=False)   # Typen wie "Mech", "Dragon" (Stammes-Effekte)
 
     @property
     def champion(self) -> str:
@@ -170,6 +171,7 @@ def _from_riftcodex(raw: dict) -> Card | None:
         text=text,
         rarity=cls.get("rarity"),
         keywords=parse_keywords(text),
+        tags=tuple(raw.get("tags") or ()),
     )
 
 
@@ -219,7 +221,7 @@ def _from_official(raw: dict) -> Card | None:
         id=raw["id"], name=name, set_id=raw["set"].lower(), card_type=ctype,
         domains=tuple(raw.get("domains") or ()), energy=_int(raw.get("energy")),
         power=_int(raw.get("power")), might=_int(raw.get("might")), text=text,
-        rarity=raw.get("rarity"), keywords=parse_keywords(text),
+        rarity=raw.get("rarity"), keywords=parse_keywords(text), tags=tuple(raw.get("tags") or ()),
     )
 
 
