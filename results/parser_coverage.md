@@ -6,24 +6,24 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 ## Turnierlisten
 
 - 249 Listen, 479 verschiedene Karten
-- **gewichtet nach Kopien: 90.9%** (13783 von 15169 Sätzen)
-- jede Karte einmal: 74.4% (518 von 696 Sätzen)
+- **gewichtet nach Kopien: 91.1%** (13812 von 15169 Sätzen)
+- jede Karte einmal: 75.4% (525 von 696 Sätzen)
 
 ## Je Set (jede Karte einmal, ohne Runen, Schlachtfelder, Legenden)
 
 | Set | Karten | Sätze | verstanden | Abdeckung |
 |---|---|---|---|---|
-| ogn | 271 | 350 | 230 | 65.7% |
+| ogn | 271 | 350 | 237 | 67.7% |
 | unl | 196 | 306 | 201 | 65.7% |
-| sfd | 196 | 259 | 167 | 64.5% |
-| ven | 148 | 232 | 150 | 64.7% |
-| rad | 141 | 226 | 126 | 55.8% |
+| sfd | 196 | 259 | 170 | 65.6% |
+| ven | 148 | 232 | 155 | 66.8% |
+| rad | 141 | 226 | 128 | 56.6% |
 | ogs | 20 | 22 | 16 | 72.7% |
 | opp | 5 | 6 | 4 | 66.7% |
-| spiritforged | 3 | 5 | 1 | 20.0% |
+| spiritforged | 3 | 5 | 2 | 40.0% |
 | origins | 2 | 3 | 0 | 0.0% |
 | pr | 1 | 1 | 1 | 100.0% |
-| **alle** | 983 | 1410 | 896 | **63.5%** |
+| **alle** | 983 | 1410 | 914 | **64.8%** |
 
 Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die gewichtete.
 
@@ -57,7 +57,6 @@ Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die
 | 14 | draw it |
 | 14 | it becomes a copy of that unit |
 | 13 | otherwise, kill it |
-| 13 | burn n |
 | 13 | when a showdown begins here, you may pay n |
 | 13 | 1r: move me and a shadow clone you control to each other's locations |
 | 12 | give me temporary |
@@ -71,6 +70,7 @@ Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die
 | 10 | return a friendly gear to its owner's hand as an additional cost to play me |
 | 10 | i cost n less |
 | 10 | i have +n might |
+| 10 | i cost n less to play from anywhere other than your hand |
 
 ## Häufigste nicht verstandene Sätze (Turnierlisten)
 
@@ -111,8 +111,8 @@ Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die
 | 12 | pay R. | Rebuttal |
 | 12 | gain control of it and you may make new choices for it. | Rebuttal |
 | 11 | Return it to its owner's hand instead of putting it in their trash | Abandon |
-| 10 | BURN 2 | Burn Away, Kennen - Storm of Shuriken |
 | 10 | channel that many runes plus 1 exhausted rune instead | Seraphic Wyvern |
 | 10 | return a friendly gear to its owner's hand as an additional cost to play me. | Skystrike Squadron |
 | 10 | I cost 2 less | Skystrike Squadron |
 | 10 | I have +1 Might | Gemhand Hunter |
+| 10 | I cost 2 less to play from anywhere other than your hand | Drag Under, Void Drone |

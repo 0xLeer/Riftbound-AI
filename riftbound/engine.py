@@ -191,6 +191,8 @@ class PlayerState:
     gear_played: bool = False
     played_to_bf: bool = False   # in diesem Zug eine Einheit/Ausrüstung auf ein Schlachtfeld gespielt
     extra_turns: int = 0
+    enter_ready_turn: bool = False   # "Units you play this turn enter ready" (Bushwhack, Confront)
+    conquered_turn: int = 0          # in diesem Zug eroberte Schlachtfelder (Bloodscent Swarm)
 
 
 # ---------- Aktionen ----------
@@ -242,7 +244,7 @@ PlayUnit = PlayCard  # Rückwärtskompatibilität
 Action = PlayCard | Move | Pass | UseLegend | Activate | Empower | Hide
 
 # Effekte, die nur im Kampf etwas bringen
-COMBAT_EFFECTS = {"prevent", "decree", "base_might", "temp_kw", "pump", "shrink", "shrink_all", "stun", "pump_all",
+COMBAT_EFFECTS = {"prevent", "decree", "base_might", "double_might", "temp_kw", "pump", "shrink", "shrink_all", "stun", "pump_all",
                   "save", "pump_shrink", "fight", "swap_might",
                   "bounce", "bounce_both", "kill", "damage", "displace", "pump_self",
                   "might_damage", "might_damage_all", "banish", "tuck"}
@@ -393,6 +395,10 @@ class Game:
                 if g.loc == loc and g.script.static.get("here_kw"):
                     aura = {**aura, **g.script.static["here_kw"]}
         tribe_m = 0
+        if loc >= 0:
+            for v in self.battlefields[loc].units:
+                if v is not u and v.owner == u.owner and v.script.static.get("unit_here_kw"):
+                    aura = {**aura, **v.script.static["unit_here_kw"]}
         for v in self.all_units(u.owner):      # Stammes-Effekte: "Your Mechs have ..." (inkl. der Quelle selbst)
             st = v.script.static
             for tag, kws in st.get("tribe_kw", ()):
@@ -429,6 +435,10 @@ class Game:
             return int(any(e.stunned for e in here if e.owner != u.owner))
         if cond == "per_token":
             return sum(v.token for v in self.all_units(u.owner))
+        if cond == "per_point":
+            return self.players[u.owner].points
+        if cond == "per_trash":
+            return len(self.players[u.owner].trash)
         if cond == "per_gear":
             return len([g for g in self.all_gear(u.owner) if is_gear(g.card)])
         if cond == "per_exhausted_other":
@@ -469,6 +479,8 @@ class Game:
         ps.cards_played = 0
         ps.gear_played = False
         ps.played_to_bf = False
+        ps.enter_ready_turn = False
+        ps.conquered_turn = 0
         self.legends[p].on_turn_start()
         for r in ps.runes:
             r.exhausted = False
@@ -552,6 +564,8 @@ class Game:
         if bf_index in self.scored_this_turn and p == self.active:
             return
         ps = self.players[p]
+        if how == "erobert":
+            ps.conquered_turn += 1
         if how == "erobert" and ps.points == WIN_POINTS - 1:
             if self.scored_this_turn | {bf_index} != set(range(len(self.battlefields))):
                 self.scored_this_turn.add(bf_index)
@@ -638,6 +652,12 @@ class Game:
                 e -= n
             elif cond == "played_to_bf" and self.players[p].played_to_bf:
                 e -= n
+            elif cond == "per_card_played":
+                e = max(1, e - n * self.players[p].cards_played)
+            elif cond == "per_conquered":
+                e -= n * self.players[p].conquered_turn
+            elif cond == "per_mighty":
+                e -= n * sum(self.might(u) >= 5 for u in self.all_units(p))
             elif cond == "highest_might":
                 e -= max((self.might(u) for u in self.all_units(p)), default=0)
         if self.players[p].cards_played == 1:      # Astral Heron: zweite Karte des Zugs billiger
@@ -788,7 +808,7 @@ class Game:
                 return True
             if kind in ("kill_gear", "bounce_gear", "cull_gear") and self.all_gear(1 - p):
                 return True
-            if kind in ("pump", "ready", "pump_all", "temp_kw", "sac_pump", "prevent", "base_might") and combat_bf is not None:
+            if kind in ("pump", "ready", "pump_all", "temp_kw", "sac_pump", "prevent", "base_might", "double_might") and combat_bf is not None:
                 return True
             if kind == "decree" and combat_bf is not None and \
                     len(enemies_bf) >= max(1, len(self.battlefields[combat_bf].units_of(p))):
@@ -825,7 +845,7 @@ class Game:
                 return True
             if kind in ("kill_gear", "bounce_gear", "cull_gear") and self.all_gear(1 - p):
                 return True
-            if kind in ("pump", "buff", "ready", "pump_all", "temp_kw", "sac_pump", "prevent", "base_might") \
+            if kind in ("pump", "buff", "ready", "pump_all", "temp_kw", "sac_pump", "prevent", "base_might", "double_might") \
                     and combat_bf is not None:
                 return True
             if kind == "decree" and combat_bf is not None and \
@@ -922,7 +942,8 @@ class Game:
         if a.dest >= 0 and not is_spell(card):
             ps.played_to_bf = True
         if is_unit_card(card):
-            ready = a.accelerate or sc.static.get("enter_ready", False) or \
+            ready = a.accelerate or sc.static.get("enter_ready", False) or ps.enter_ready_turn or \
+                any(v.script.static.get("others_enter_ready") for v in self.all_units(p)) or \
                 (sc.static.get("enter_ready_if") and any(sc.static["enter_ready_if"] in v.card.tags
                                                           for v in self.all_units(p)))
             u = Unit(card, p, exhausted=not ready)
@@ -1464,6 +1485,22 @@ class Game:
             us = [u for b in self.battlefields for u in b.units]
         for u in list(us):
             u.damage += prm["n"]
+
+    def _fx_burn(self, p, prm, bf, me):
+        """Burn N: der Gegner legt die obersten N Karten seines Decks ab."""
+        lib = self.players[1 - p].library
+        for _ in range(min(prm["n"], len(lib))):
+            self.players[1 - p].trash.append(lib.pop())
+
+    def _fx_enter_ready_turn(self, p, prm, bf, me):
+        self.players[p].enter_ready_turn = True
+
+    def _fx_double_might(self, p, prm, bf, me):
+        """Last Stand: Might einer eigenen Einheit bis Zugende verdoppeln."""
+        u = self._best_friendly(p, bf)
+        if u:
+            self.choose_friendly(u)
+            u.temp += self.might(u)
 
     def _fx_kill_damaged(self, p, prm, bf, me):
         """Warwick: alle beschädigten gegnerischen Einheiten hier töten."""

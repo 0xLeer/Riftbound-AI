@@ -578,3 +578,37 @@ def test_stammes_effekte(decks):
     assert g.cost(0, drache)[0] == 4
     assert script_for(card("I enter ready if you control another Dragon.", "Unit", name="Dire-T")).static.get(
         "enter_ready") is None
+
+
+# ---------- Runde 8 ----------
+
+@pytest.mark.parametrize("text,kind", [
+    ("Burn 2.", "burn"),
+    ("Units you play this turn enter ready.", "enter_ready_turn"),
+    ("Double a friendly unit's Might this turn.", "double_might"),
+])
+def test_runde8_effekte(text, kind):
+    sc = script_for(card(text))
+    assert kind in kinds(sc) and sc.coverage == 1.0, sc.unparsed
+
+
+def test_runde8_statiken(decks):
+    farron = card("Other friendly units here have ASSAULT.", "Unit", name="Farron-T", might=3)
+    draven = card("My Might is increased by your points.", "Unit", name="Draven-T", might=2)
+    swarm = card("I cost 2 less for each battlefield you've conquered this turn.", "Unit", name="Swarm-T",
+                 might=4, energy=6)
+    for c in (farron, draven, swarm):
+        assert script_for(c).coverage == 1.0, script_for(c).unparsed
+    g = Game(decks[0], decks[1], seed=1)
+    f, o = Unit(farron, 0), Unit(card("", "Unit", name="Mitläufer", might=2), 0)
+    g.battlefields[0].units += [f, o]
+    g.might(o)
+    assert o.kw("ASSAULT") == 1
+    d = Unit(draven, 0)
+    g.players[0].base.append(d)
+    g.players[0].points = 3
+    assert g.might(d) == 5
+    g.players[0].conquered_turn = 2
+    assert g.cost(0, swarm)[0] == 2
+    g._fx_burn(1, {"n": 2}, None, None)
+    assert len(g.players[0].trash) >= 2

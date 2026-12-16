@@ -272,6 +272,15 @@ def _p(m): return ("decree", {})                  # Imperial Decree
 @pat(r"its base might becomes (\d+) this turn")
 def _p(m): return ("base_might", {"n": int(m[1])})
 
+@pat(r"^(?:they )?burn (\d+)$")
+def _p(m): return ("burn", {"n": int(m[1])})          # Gegner legt die obersten N Karten ab
+
+@pat(r"^(?:friendly )?units (?:you play this turn )?enter ready(?: this turn)?$|^friendly units enter ready this turn$")
+def _p(m): return ("enter_ready_turn", {})
+
+@pat(r"double (?:a|a friendly) unit's might this turn")
+def _p(m): return ("double_might", {})
+
 @pat(r"^(?:you )?score (\d+) points?$")
 def _p(m): return ("score", {"n": int(m[1])})
 
@@ -449,6 +458,8 @@ STATIC_SENTENCES = [
     (r"^any amount of your damage is enough to kill enemy units$", "deathtouch"),
     (r"^play me to an open battlefield$", "play_to_open"),
     (r"^i don't deal combat damage$", "no_combat"),
+    (r"^(?:other friendly|your other) units here have (?:(?:deflect|ganking|shield|assault|tank)(?: \d+)?(?:, and |, | and )?)+$", "unit_here_kw"),
+    (r"^other friendly units enter ready$", "others_enter_ready"),
     (r"^your [a-z]+?s (?:each )?have (?:(?:deflect|ganking|shield|assault|tank)(?: \d+)?(?:, and |, | and )?)+$", "tribe_kw"),
     (r"^your (?:[a-z]+?s|token units) have \+\d+ might(?: \(including me\))?$", "tribe_might"),
     (r"^your [a-z]+?s' energy costs are reduced by \d+, to a minimum of 1$", "tribe_discount"),
@@ -456,6 +467,7 @@ STATIC_SENTENCES = [
     (r"^i must be assigned combat damage last$", "damage_last"),
     (r"^friendly units may be played to open battlefields$", "play_to_open_all"),
     (r"^this costs \d+ less if you've played a unit or gear to a battlefield this turn$", "self_discount"),
+    (r"^i cost \d+ less for each (?:card you've played this turn|battlefield you've conquered this turn|of your mighty units)(?:, to a minimum of 1)?$", "self_discount"),
     (r"^(?:this|i) costs? \d+ less$|energy cost is reduced by the highest might|"
      r"^this costs \d+ less if you control something that's empowered$", "self_discount"),
     (r"^i can be empowered up to|^i have \+\d+ might for each time i'm empowered|^i have \+\d+ might$", "empower"),
@@ -474,6 +486,8 @@ COND_MIGHT = [
     (r"^i have \+(?P<n>\d+) might for each token unit you control$", "per_token"),
     (r"^i have \+(?P<n>\d+) might while i'm attacking$|^while i'm attacking, i have \+(?P<n2>\d+) might$", "attacking"),
     (r"^i have \+(?P<n>\d+) might for each friendly gear$", "per_gear"),
+    (r"^my might is increased by your points$", "per_point"),
+    (r"^my might is increased by the number of cards in your trash$", "per_trash"),
     (r"^i have \+(?P<n>\d+) might for each other exhausted unit you control$", "per_exhausted_other"),
     (r"^while i'm buffed, i have an additional \+(?P<n>\d+) might$", "buffed"),
     (r"^while i'm attacking or defending alone, i have \+(?P<n>\d+) might$", "alone_bf"),
@@ -589,6 +603,17 @@ def script_for(card: Card) -> Script:
     m = re.search(r"I enter ready if you control another ([A-Z][a-z]+)", text)
     if m:
         sc.static["enter_ready_if"] = m[1]                 # Direwing, Breakneck Mech
+    m = re.search(r"(?:Other friendly|your other) units here have ((?:(?:DEFLECT|GANKING|SHIELD|ASSAULT|TANK)(?: \d+)?(?:, and |, | and )?)+)", text)
+    if m:   # Captain Farron, Allay: Keywords für andere eigene Einheiten am selben Ort
+        sc.static["unit_here_kw"] = {k: int(n or 1) for k, n in re.findall(r"([A-Z]+)(?: (\d+))?", m[1])}
+    if re.search(r"Other friendly units enter ready", text):
+        sc.static["others_enter_ready"] = True             # Magma Wurm
+    for rx, cond in ((r"I cost (\d+) less for each card you've played this turn", "per_card_played"),
+                     (r"I cost (\d+) less for each battlefield you've conquered this turn", "per_conquered"),
+                     (r"I cost (\d+) less for each of your MIGHTY units", "per_mighty")):
+        m = re.search(rx, text, re.I)
+        if m:
+            sc.static.setdefault("self_discount", []).append((cond, int(m[1]), 0))
     if re.search(r"I don't deal combat damage", text):
         sc.static["no_combat"] = True                  # Ezreal - Dashing
     if re.search(r"I must be assigned combat damage last", text):
@@ -643,7 +668,7 @@ def script_for(card: Card) -> Script:
         for rx, cond in COND_MIGHT:
             m = re.match(rx, sent)
             if m:
-                sc.static.setdefault("cond_might", []).append((cond, int(m["n"] or m.groupdict().get("n2") or 0)))
+                sc.static.setdefault("cond_might", []).append((cond, int(m.groupdict().get("n") or m.groupdict().get("n2") or 1)))
                 break
 
     # Erinnerungstext und Keyword-Zeilen entfernen
