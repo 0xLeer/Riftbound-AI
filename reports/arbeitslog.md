@@ -22,6 +22,8 @@ Vorlage:
 - **Ziel:** Jede abgeschlossene Aufgabe nachvollziehbar festhalten, auch Fehlschläge.
 - **Versucht:** Regel in `CLAUDE.md` (Arbeitsregeln + Aufbau) aufgenommen, diese Datei mit
   Vorlage angelegt, Schritt "Dokumentieren" im Skill `sim-verbessern` ergänzt.
+  CI-Job `arbeitslog` (`scripts/check_arbeitslog.py`, 6 Tests): PR wird rot, wenn er
+  `riftbound/` oder `scripts/` ändert, aber keine neue `## `-Überschrift im Arbeitslog hinzufügt.
 - **Nicht funktioniert:** nichts.
-- **Messwerte:** keine (reine Doku-Änderung, kein Engine-/Bot-Code berührt).
+- **Messwerte:** keine (kein Engine-/Bot-Code berührt); `pytest -q` 163 → 169 passed.
 - **Offene Fragen:** Sollen frühere Aufgaben (#37 bis #45) nachgetragen werden?

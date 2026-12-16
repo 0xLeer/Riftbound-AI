@@ -36,6 +36,8 @@ Ausführlicher Projektstand: `PROJEKT_RIFTBOUND_AI.md`. Vor Code-Änderungen ode
   funktioniert hat (und warum), Messwerte vorher/nachher und offenen Fragen. Kurz und
   sachlich, auch bei Fehlschlägen. Der Eintrag gehört in denselben PR wie die Änderung.
   Vorlage steht oben in der Datei.
+  Die CI (`scripts/check_arbeitslog.py`) markiert PRs rot, die `riftbound/` oder `scripts/`
+  ändern, aber keinen neuen Eintrag (`## ...`) im Arbeitslog haben.
 - **Lokal statt Cloud, wenn es besser passt.** Sollte eine Aufgabe besser lokal auf Kemals PC
   in Claude Code laufen (lange Simulationen, Browser-Exporte, lokale Dateien), das **vorher**
   sagen: mit Begründung und einer Schritt-für-Schritt-Anleitung für die Einrichtung.
