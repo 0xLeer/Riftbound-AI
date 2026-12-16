@@ -71,6 +71,7 @@ python scripts/best_deck.py                  # erwartete Siegquote gegen das Fel
 python scripts/import_meta.py                # meta_top3.json übernehmen, meldet fehlende Karten
 python scripts/matchups.py --games 100 --legends 24 --seed 1 --procs 4   # Sim vs. echte Matchups (ca. 25 s)
 python scripts/validate.py --games 40 --seed 1 --procs 4                 # Sim vs. echte Legenden-Siegquoten (ca. 15 s)
+python scripts/crossval.py --games 100 --legends 24 --seed 1 2 --procs 4 # kreuzvalidierte Matchup-Vorhersage (ca. 45 s)
 ```
 
 ## Stand der Simulation (15.12.2026, v0.4)
@@ -81,7 +82,7 @@ python scripts/validate.py --games 40 --seed 1 --procs 4                 # Sim v
 | Legenden-Rangfolge Sim vs. echte Siegquoten (`validate.py`) | Spearman +0,35 |
 | 165 Matchups Sim vs. echt (`matchups.py`) | r = +0,16, mittlerer Fehler 23,6 Pkt. (Rauschen echt: 5,6) |
 | Siegquote gegen das Feld Sim vs. echt (`matchups.py`) | r = +0,19 |
-| Kreuzvalidierte Matchup-Vorhersage | nicht besser als pauschal 50 % |
+| Kreuzvalidierte Matchup-Vorhersage (`crossval.py`) | nicht besser als pauschal 50 % (Skill +0,8 % / −0,7 %) |
 | LookaheadBot vs. GreedyBot | 66 % Siege, Simulation dadurch nicht realistischer |
 
 **Messbasis für Vergleiche** (Code-Stand 7cee938, reproduzierbar, Befehle wie oben):
@@ -90,6 +91,11 @@ python scripts/validate.py --games 40 --seed 1 --procs 4                 # Sim v
 |---|---|---|
 | `matchups.py`: Matchup-r / MAE / Feld-r | +0,20 / 23,3 / +0,25 | +0,15 / 23,9 / +0,21 |
 | `validate.py`: Spearman vs. echte Siegquoten | +0,32 | +0,32 |
+| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +0,8 % / +0,7 % / +0,8 % | −0,7 % / +0,7 % / −0,6 % |
+
+Skill = 1 − Fehler(Modell) / Fehler(pauschal 50 %), Leave-one-out über die 165 Matchups.
+Skill > 0 heißt besser als 50 %; das Rauschen der echten Daten lässt höchstens +65 % zu.
+Die Simulation hilft erst, wenn "Stärke + Simulation" auf beiden Seeds klar über "Stärke" liegt.
 
 Gleicher Seed liefert exakt gleiche Zahlen. Zwischen Seeds schwankt die Matchup-r um ~0,05:
 Verbesserungen unter diesem Wert sind Rauschen.
