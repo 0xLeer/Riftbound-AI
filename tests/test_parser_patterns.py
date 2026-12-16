@@ -126,3 +126,68 @@ def test_engine_kill_all_und_damage_everyone(decks):
     assert b not in g.battlefields[0].units and a.damage == 1
     g._resolve(0, [("kill_all", {})], source=a.card, combat_bf=None)
     assert not g.battlefields[0].units
+
+
+# ---------- Runde 2 ----------
+
+def test_keywords_this_turn():
+    sc = script_for(card("Give a unit SHIELD 3 and TANK this turn."))
+    assert sc.on("resolve") == [("temp_kw", {"kws": {"SHIELD": 3, "TANK": 1}, "who": "one"})]
+    sc = script_for(card("Choose a battlefield. Give friendly units there SHIELD 2 this turn."))
+    assert sc.on("resolve")[0][1]["who"] == "all" and sc.coverage == 1.0
+
+
+def test_optionale_zusatzkosten():
+    sc = script_for(card("You may pay R as an additional cost to play me.\n"
+                         "When you play me, if you paid the additional cost, ready me and give me +2 Might this turn.",
+                         "Unit", might=2))
+    assert sc.static["opt_cost"] == {"energy": 0, "power": 1}
+    assert all(prm.get("if_paid") for _, prm in sc.on("play")) and sc.coverage == 1.0
+
+
+def test_kostensenkung_der_karte():
+    sc = script_for(card("If an opponent's score is within 3 points of the Victory Score, this costs 2 less.\nDraw 1."))
+    assert sc.static["self_discount"] == [("opp_near_win", 2, 3)] and sc.coverage == 1.0
+
+
+def test_konter_that_spell_und_gold_fuer_gegner():
+    assert script_for(card("Choose a friendly unit and a spell. Counter that spell.")).counter == {}
+    sc = script_for(card("Kill a gear. Its controller plays a Gold gear token exhausted."))
+    assert ("gold", {"opp": True}) in sc.on("resolve")
+
+
+def test_handstoerung_und_en_garde():
+    sc = script_for(card("Choose an opponent. They reveal their hand. Choose a non-unit card from it, and recycle that card."))
+    assert ("opp_strip", {"nonunit": True, "recycle": True}) in sc.on("resolve")
+    sc = script_for(card("Give a friendly unit +1 Might this turn, then an additional +1 Might this turn "
+                         "if it is the only unit you control there."))
+    assert [k for k, _ in sc.on("resolve")] == ["pump", "pump_if_alone"]
+
+
+def test_ready_me_macht_sich_selbst_bereit():
+    sc = script_for(card("When you play me, ready me.", "Unit", might=2))
+    assert sc.on("play") == [("ready", {"all": False, "self": True})]
+
+
+def test_engine_zusatzkosten_und_temp_kw(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    u = Unit(card("", "Unit", name="Schildträger", might=2), 0)
+    g.battlefields[0].units.append(u)
+    g._resolve(0, [("temp_kw", {"kws": {"SHIELD": 3, "TANK": 1}, "who": "one"})], source=u.card, combat_bf=0)
+    assert u.kw("SHIELD") >= 3 and u.kw("TANK") == 1
+    g.end_turn()
+    assert u.kw("TANK") == 0
+    # Effekt mit if_paid greift nur, wenn bezahlt wurde
+    g._resolve(0, [("pump_self", {"n": 2, "if_paid": True})], source=u.card, combat_bf=None, me=u)
+    assert u.temp == 0
+    u.paid_extra = True
+    g._resolve(0, [("pump_self", {"n": 2, "if_paid": True})], source=u.card, combat_bf=None, me=u)
+    assert u.temp == 2
+
+
+def test_engine_kostensenkung(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    c = card("If an opponent's score is within 3 points of the Victory Score, this costs 2 less.\nDraw 1.", energy=3)
+    assert g.cost(0, c)[0] == 3
+    g.players[1].points = 5
+    assert g.cost(0, c)[0] == 1
