@@ -118,6 +118,7 @@ class Unit:
     temporary: bool = False
     empowered: int = 0
     temp_empower: int = 0          # nur bis Zugende Empowered (Tornado Warrior)
+    prevent: int = 0               # verhinderter Schaden bis Zugende (Ki Barrier, Counter Strike)
     mighty: bool = False           # wird von Game.might() mitgeführt (5+ Might)
     gear: list = field(default_factory=list)       # GearInst
     uid: int = field(default_factory=lambda: next(_uid))
@@ -239,7 +240,8 @@ PlayUnit = PlayCard  # Rückwärtskompatibilität
 Action = PlayCard | Move | Pass | UseLegend | Activate | Empower | Hide
 
 # Effekte, die nur im Kampf etwas bringen
-COMBAT_EFFECTS = {"temp_kw", "pump", "shrink", "shrink_all", "stun", "pump_all", "save", "pump_shrink", "fight", "swap_might",
+COMBAT_EFFECTS = {"prevent", "decree", "base_might", "temp_kw", "pump", "shrink", "shrink_all", "stun", "pump_all",
+                  "save", "pump_shrink", "fight", "swap_might",
                   "bounce", "bounce_both", "kill", "damage", "displace", "pump_self",
                   "might_damage", "might_damage_all", "banish", "tuck"}
 REMOVAL = {"kill", "bounce", "damage", "displace", "fight", "bounce_both", "damage_all",
@@ -289,6 +291,7 @@ class Game:
                           for bf in self.battlefields]
         g.first, g.active, g.turn, g.winner = self.first, self.active, self.turn, self.winner
         g.scored_this_turn = set(self.scored_this_turn)
+        g.decree = getattr(self, "decree", False)
         g.logging, g.history, g.bots = False, [], [None, None]
         g.stats = dict(self.stats)
         g.legends = []
@@ -435,6 +438,7 @@ class Game:
         ps = self.players[p]
         self.turn += 1
         self.scored_this_turn = set()
+        self.decree = False
         ps.cards_played = 0
         ps.gear_played = False
         ps.played_to_bf = False
@@ -479,6 +483,7 @@ class Game:
             for u in self.all_units(p):
                 u.damage = u.temp = u.temp_attack = 0
                 u.temp_kw = {}
+                u.prevent = 0
                 if u.temp_empower:
                     u.empowered, u.temp_empower = max(0, u.empowered - u.temp_empower), 0
                 u.stunned = u.cant_move = False
@@ -645,6 +650,12 @@ class Game:
                         for i, bf in enumerate(self.battlefields):
                             if bf.controller == p and not bf.units_of(1 - p):
                                 actions.append(PlayCard(card, from_cz, acc, dest=i))
+                        st = script_for(card).static
+                        if st.get("play_to_open") or any(v.script.static.get("play_to_open_all")
+                                                         for v in self.all_units(p)):
+                            for i, bf in enumerate(self.battlefields):
+                                if bf.controller is None and not bf.units:
+                                    actions.append(PlayCard(card, from_cz, acc, dest=i))
                         if script_for(card).static.get("play_to_enemy_bf"):
                             for i, bf in enumerate(self.battlefields):
                                 if bf.units_of(1 - p):
@@ -669,8 +680,7 @@ class Game:
         actions += self.ability_actions(p, combat_bf=None)
         for u in self.all_units(p):
             emp = u.script.static.get("empower")
-            if emp and u.empowered < emp["max"] and \
-                    self._payment_plan(p, emp["energy"], emp["power"], ()) is not None:
+            if emp and u.empowered < emp["max"] and self._empower_payable(p, u, emp):
                 actions.append(Empower(u.uid))
         ready_base = [u for u in ps.base if not u.exhausted and not u.cant_move]
         for i, bf in enumerate(self.battlefields):
@@ -747,7 +757,10 @@ class Game:
                 return True
             if kind in ("kill_gear", "bounce_gear", "cull_gear") and self.all_gear(1 - p):
                 return True
-            if kind in ("pump", "ready", "pump_all", "temp_kw", "sac_pump") and combat_bf is not None:
+            if kind in ("pump", "ready", "pump_all", "temp_kw", "sac_pump", "prevent", "base_might") and combat_bf is not None:
+                return True
+            if kind == "decree" and combat_bf is not None and \
+                    len(enemies_bf) >= max(1, len(self.battlefields[combat_bf].units_of(p))):
                 return True
             if kind == "move_friendly" and combat_bf is None and self.players[p].base:
                 return True
@@ -781,7 +794,11 @@ class Game:
                 return True
             if kind in ("kill_gear", "bounce_gear", "cull_gear") and self.all_gear(1 - p):
                 return True
-            if kind in ("pump", "buff", "ready", "pump_all", "temp_kw", "sac_pump") and combat_bf is not None:
+            if kind in ("pump", "buff", "ready", "pump_all", "temp_kw", "sac_pump", "prevent", "base_might") \
+                    and combat_bf is not None:
+                return True
+            if kind == "decree" and combat_bf is not None and \
+                    len(enemies) >= max(1, len(self.battlefields[combat_bf].units_of(p))):
                 return True
             if kind == "move_friendly" and combat_bf is None and self.players[p].base:
                 return True
@@ -821,11 +838,23 @@ class Game:
         if isinstance(action, Empower):
             u, _ = self.find_unit(action.unit_uid)
             emp = u.script.static["empower"]
-            plan = self._payment_plan(p, emp["energy"], emp["power"], ())
-            if plan is not None:
+            alt = emp.get("alt")
+            if alt is None:
+                plan = self._payment_plan(p, emp["energy"], emp["power"], ())
+                if plan is None:
+                    return
                 self._pay(p, plan)
-                u.empowered += 1
-                self.log(f"empowert {u.card.name}", p)
+            elif not self._empower_payable(p, u, emp):
+                return
+            elif alt == "sac":       # Escaped Grayback: eine andere eigene Einheit opfern
+                self._kill(min((v for v in self.all_units(p) if v is not u), key=lambda v: (v.value, self.might(v))))
+            else:                    # Punching Poro: 1 Karte (bzw. einen Zauber) abwerfen
+                hand = self.players[p].hand
+                c = min((c for c in hand if alt == "discard" or is_spell(c)), key=lambda c: c.energy + c.power)
+                hand.remove(c)
+                self.players[p].trash.append(c)
+            self._empower(u)
+            self.log(f"empowert {u.card.name}", p)
             return
         if isinstance(action, UseLegend):
             if self.legends[p].activated():
@@ -1106,7 +1135,7 @@ class Game:
             ts = self._enemy_targets(p, bf)
             if not ts:
                 return
-            killable = [u for u in ts if self.might(u) - u.damage <= prm["n"]]
+            killable = [u for u in ts if self.might(u) - u.damage + u.prevent <= prm["n"] or self._deathtouch(p)]
             t = max(killable, key=lambda u: u.value) if killable else max(ts, key=lambda u: self.might(u))
             t.damage += prm["n"]
             self._check_deaths()
@@ -1174,6 +1203,37 @@ class Game:
                 u.temp_attack += prm["n"]
             else:
                 u.temp += prm["n"]
+
+    def _fx_prevent(self, p, prm, bf, me):
+        """Ki Barrier / Counter Strike: Schaden an der wichtigsten eigenen Einheit im Kampf verhindern."""
+        u = self._best_friendly(p, bf)
+        if u:
+            self.choose_friendly(u)
+            u.prevent += prm["n"]
+
+    def _empower(self, u: Unit) -> None:
+        """Einheit empowern und "When I become EMPOWERED" auslösen (Tail-Cloaked Matriarch, Mel)."""
+        u.empowered += 1
+        self._trigger(u, "empowered", loc=self.location(u))
+
+    def _fx_empower_self(self, p, prm, bf, me):
+        """Mournful Witness: "empower me" als Auslöser-Wirkung."""
+        emp = me.script.static.get("empower") if me is not None else None
+        if emp and me.empowered < emp["max"]:
+            self._empower(me)
+
+    def _fx_decree(self, p, prm, bf, me):
+        """Imperial Decree: bis Zugende stirbt jede Einheit, die Schaden nimmt."""
+        self.decree = True
+
+    def _fx_base_might(self, p, prm, bf, me):
+        """Dragon Form: Basis-Might einer eigenen Einheit wird N (die mit dem größten Gewinn)."""
+        cands = self.battlefields[bf].units_of(p) if bf is not None else self.all_units(p)
+        cands = [u for u in cands if u.card.might < prm["n"]]
+        if cands:
+            u = min(cands, key=lambda u: u.card.might)
+            self.choose_friendly(u)
+            u.temp += prm["n"] - u.card.might
 
     def _fx_pump_self(self, p, prm, bf, me):
         if me is not None:
@@ -1582,7 +1642,7 @@ class Game:
                  and u.empowered < u.script.static["empower"]["max"]]
         if cands:
             u = max(cands, key=lambda u: u.script.static["empower"]["bonus"])
-            u.empowered += 1
+            self._empower(u)
             u.temp_empower += 1
 
     def _fx_return_this(self, p, prm, bf, me):
@@ -1640,10 +1700,34 @@ class Game:
         ps.trash.extend(g.card for g in u.gear if g.card is not gold_card())
         self._trigger(u, "death", loc=loc)
 
+    def _lethal(self, u: Unit) -> bool:
+        """Tödlicher Schaden: verhinderter Schaden zählt nicht, Imperial Decree tötet bei jedem Schaden."""
+        dmg = u.damage - u.prevent
+        if dmg <= 0:
+            return False
+        return getattr(self, "decree", False) or self._deathtouch(1 - u.owner) or dmg >= self.might(u)
+
+    def _deathtouch(self, p: int) -> bool:
+        """Elder Dragon: jeder Schaden von p tötet gegnerische Einheiten (Schaden an Einheiten kommt
+        praktisch immer vom Gegner; die Quelle wird nicht einzeln verfolgt)."""
+        return any(v.script.static.get("deathtouch") for v in self.all_units(p))
+
+    def _empower_payable(self, p: int, u: Unit, emp: dict) -> bool:
+        alt = emp.get("alt")
+        if alt is None:
+            return self._payment_plan(p, emp["energy"], emp["power"], ()) is not None
+        if alt == "sac":
+            return any(v is not u for v in self.all_units(p))
+        if alt == "discard":
+            return bool(self.players[p].hand)
+        if alt == "discard_spell":
+            return any(is_spell(c) for c in self.players[p].hand)
+        return False                 # "trigger": nur über den Auslöser
+
     def _check_deaths(self) -> None:
         for p in (0, 1):
             for u in list(self.all_units(p)):
-                if u.damage > 0 and u.damage >= self.might(u):
+                if self._lethal(u):
                     self._kill(u)
         for bf in self.battlefields:
             if not bf.units and bf.controller is not None:
@@ -1715,7 +1799,8 @@ class Game:
         for u in order:
             if total <= 0:
                 break
-            lethal = max(1, self.might(u) - u.damage)
+            lethal = 1 if getattr(self, "decree", False) or self._deathtouch(1 - u.owner) \
+                else max(1, self.might(u) - u.damage + u.prevent)
             dealt = min(total, lethal)
             u.damage += dealt
             total -= dealt
@@ -1748,7 +1833,7 @@ class Game:
         d_pow = sum(self.combat_power(u, False) for u in dfn)
         self._assign(a_pow, dfn)
         self._assign(d_pow, att)
-        dead = [u for u in bf.units if u.damage > 0 and u.damage >= self.might(u)]
+        dead = [u for u in bf.units if self._lethal(u)]
         self.log(f"Kampf BF{i}: {a_pow} vs {d_pow}, tot: {dead}")
         for u in dead:
             self._kill(u)
@@ -1757,6 +1842,7 @@ class Game:
         att_left, dfn_left = bf.units_of(attacker), bf.units_of(defender)
         for u in att_left + dfn_left:
             self._trigger(u, "win_combat", loc=i)
+            self._trigger(u, "combat_end", loc=i)
         if att_left and not dfn_left:
             self.legends[attacker].on_win_combat(i)
         if dfn_left and not att_left:
