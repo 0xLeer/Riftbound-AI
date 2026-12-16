@@ -1291,8 +1291,10 @@ class Game:
         self.legends[u.owner].on_friendly_chosen(u)
 
     def _fx_buff(self, p, prm, bf, me):
-        cands = [u for u in self.all_units(p) if u.buff == 0 and u is not me]
-        if cands:
+        for _ in range(prm.get("count", 1)):
+            cands = [u for u in self.all_units(p) if u.buff == 0 and u is not me]
+            if not cands:
+                return
             u = max(cands, key=lambda u: self.might(u))
             u.buff = 1
             self.choose_friendly(u)
@@ -1427,10 +1429,20 @@ class Game:
     def _fx_damage_everyone(self, p, prm, bf, me):
         if prm.get("where") == "base":
             us = self.players[0].base + self.players[1].base
+        elif prm.get("where") == "here":       # Kog'Maw: alle Einheiten an meinem Schlachtfeld
+            loc = self.location(me) if me is not None else (bf if bf is not None else -1)
+            us = list(self.battlefields[loc].units) if loc >= 0 else []
         else:
             us = [u for b in self.battlefields for u in b.units]
         for u in list(us):
             u.damage += prm["n"]
+
+    def _fx_kill_damaged(self, p, prm, bf, me):
+        """Warwick: alle beschädigten gegnerischen Einheiten hier töten."""
+        loc = bf if bf is not None else (self.location(me) if me is not None else -1)
+        if loc >= 0:
+            for u in [u for u in self.battlefields[loc].units_of(1 - p) if u.damage > 0]:
+                self._kill(u)
 
     def _fx_kill_all(self, p, prm, bf, me):
         for q in (p, 1 - p):

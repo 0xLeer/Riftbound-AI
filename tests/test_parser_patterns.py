@@ -529,3 +529,30 @@ def test_kein_kampfschaden_und_schaden_zuletzt(decks):
     g.battlefields[1].units += [c, o]
     g._assign(3, [c, o])
     assert c.damage == 0 and o.damage == 3
+
+
+@pytest.mark.parametrize("text,kind", [
+    ("Return another friendly unit and an enemy unit to their owners' hands.", "bounce_both"),
+    ("Return another unit at a battlefield with 3 Might or less to its owner's hand.", "bounce"),
+    ("Return a unit or gear from your trash to your hand.", "regrow"),
+    ("Stun an attacking unit.", "stun"),
+    ("Buff up to two other friendly units.", "buff"),
+    ("Kill all damaged enemy units here.", "kill_damaged"),
+    ("Ready another friendly Mech.", "ready"),
+])
+def test_runde7_weitere_effekte(text, kind):
+    sc = script_for(card(text))
+    assert kind in kinds(sc) and sc.coverage == 1.0, sc.unparsed
+
+
+def test_engine_kill_damaged_und_buff_mehrfach(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    a, b = Unit(card("", "Unit", name="Wund", might=5), 1), Unit(card("", "Unit", name="Heil", might=5), 1)
+    a.damage = 1
+    g.battlefields[0].units += [a, b]
+    g._resolve(0, [("kill_damaged", {})], source=a.card, combat_bf=0)
+    assert a not in g.battlefields[0].units and b in g.battlefields[0].units
+    f1, f2 = Unit(card("", "Unit", name="F1b", might=2), 0), Unit(card("", "Unit", name="F2b", might=3), 0)
+    g.players[0].base += [f1, f2]
+    g._resolve(0, [("buff", {"count": 2})], source=f1.card, combat_bf=None)
+    assert f1.buff == 1 and f2.buff == 1

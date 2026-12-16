@@ -6,24 +6,24 @@ Erzeugt von `scripts/parser_coverage.py`. Ziel Stufe 2: Turnierlisten **≥ 90 %
 ## Turnierlisten
 
 - 249 Listen, 479 verschiedene Karten
-- **gewichtet nach Kopien: 90.6%** (13748 von 15169 Sätzen)
-- jede Karte einmal: 73.7% (513 von 696 Sätzen)
+- **gewichtet nach Kopien: 90.7%** (13760 von 15169 Sätzen)
+- jede Karte einmal: 74.1% (516 von 696 Sätzen)
 
 ## Je Set (jede Karte einmal, ohne Runen, Schlachtfelder, Legenden)
 
 | Set | Karten | Sätze | verstanden | Abdeckung |
 |---|---|---|---|---|
-| ogn | 271 | 350 | 222 | 63.4% |
+| ogn | 271 | 350 | 227 | 64.9% |
 | unl | 196 | 306 | 200 | 65.4% |
-| sfd | 196 | 259 | 157 | 60.6% |
-| ven | 148 | 232 | 150 | 64.7% |
+| sfd | 196 | 259 | 163 | 62.9% |
+| ven | 148 | 232 | 151 | 65.1% |
 | rad | 141 | 226 | 127 | 56.2% |
 | ogs | 20 | 22 | 16 | 72.7% |
 | opp | 5 | 6 | 4 | 66.7% |
 | spiritforged | 3 | 5 | 1 | 20.0% |
 | origins | 2 | 3 | 0 | 0.0% |
 | pr | 1 | 1 | 1 | 100.0% |
-| **alle** | 983 | 1410 | 878 | **62.3%** |
+| **alle** | 983 | 1410 | 890 | **63.1%** |
 
 Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die gewichtete.
 

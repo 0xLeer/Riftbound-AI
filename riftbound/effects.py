@@ -104,8 +104,12 @@ def _p(m): return ("damage_all", {"n": int(m[1] or m[2])})
 @pat(r"deal (\d+) to (?:up to one (?:other |enemy )?unit|an enemy unit|a unit|it|an enemy|them|that unit)")
 def _p(m): return ("damage", {"n": int(m[1]), "count": 1, "who": "enemy"})
 
-@pat(r"deal (\d+) to all units (at battlefields|in bases)")
-def _p(m): return ("damage_everyone", {"n": int(m[1]), "where": "bf" if "battlefield" in m[2].lower() else "base"})
+@pat(r"deal (\d+) to all units (at battlefields|in bases|at my battlefield)")
+def _p(m): return ("damage_everyone", {"n": int(m[1]), "where": "here" if "my battlefield" in m[2].lower()
+                                         else "bf" if "battlefield" in m[2].lower() else "base"})
+
+@pat(r"kill all damaged enemy units here")
+def _p(m): return ("kill_damaged", {})
 
 @pat(r"deal damage equal to my might to all enemy units here")
 def _p(m): return ("might_damage_all", {})
@@ -165,10 +169,13 @@ def _p(m): return ("exhaust_own", {})
 @pat(r"give (?:a unit|a friendly unit) assault (\d+)")
 def _p(m): return ("pump", {"n": int(m[1]), "attack_only": True})
 
+@pat(r"buff up to (two|three|four) (?:other )?friendly units")
+def _p(m): return ("buff", {"count": _n(m[1])})
+
 @pat(r"buff (?:a|another|a friendly|another friendly) (?:friendly )?unit|buff me")
 def _p(m): return ("buff", {})
 
-@pat(r"stun (?:a unit|an enemy unit|it|an enemy unit here|an attacking enemy unit)|^stun$|stun a unit")
+@pat(r"stun (?:a unit|an enemy unit|it|an enemy unit here|an attacking (?:enemy )?unit)|^stun$|stun a unit|stun a friendly unit and an enemy unit at the same battlefield")
 def _p(m): return ("stun", {})
 
 @pat(r"kill it if it has (\d+) might or less")
@@ -223,20 +230,20 @@ def _p(m): return ("cull", {})
 @pat(r"kill a unit(?: or gear)?(?: at a battlefield)?|kill an enemy unit")
 def _p(m): return ("kill", {})
 
-@pat(r"return a friendly unit and an enemy unit to their owners' hands")
+@pat(r"return (?:another|a) friendly unit and an enemy unit to their owners' hands")
 def _p(m): return ("bounce_both", {})
 
-@pat(r"return a unit at a battlefield with (\d+) might or less to its owner's hand")
+@pat(r"return (?:another|a) unit at a battlefield with (\d+) might or less to its owner's hand")
 def _p(m): return ("bounce", {"max_might": int(m[1])})
 
-@pat(r"return (?:a unit at a battlefield|an enemy unit(?: there| here)?|a unit|a non-dragon unit) to its owner's hand")
+@pat(r"return (?:(?:a|another) unit at a battlefield|an enemy unit(?: there| here)?|a unit|a non-dragon unit) to its owner's hand")
 def _p(m): return ("bounce", {})
 
 @pat(r"return me to my owner's hand")
 def _p(m): return ("return_self", {})
 
-@pat(r"return a (unit|gear|spell) from your trash to your hand")
-def _p(m): return ("regrow", {"type": m[1].lower()})
+@pat(r"return a (unit|gear|spell)(?: or gear)? from your trash to your hand|return up to \d+ (unit)s from trashes to their owners' hands")
+def _p(m): return ("regrow", {"type": (m[1] or m[2]).lower()})
 
 @pat(r"play a unit (?:with cost |costing )?(?:no more than (\d+)[^,]*? )?from your trash")
 def _p(m): return ("reanimate", {"max_energy": int(m[1]) if m[1] else 99})
@@ -301,7 +308,7 @@ def _p(m): return ("displace", {})
 @pat(r"move a friendly unit and ready it")
 def _p(m): return ("ready", {})
 
-@pat(r"ready (?:a|another|a friendly|another friendly) (?:friendly )?unit|ready me|ready your units")
+@pat(r"ready (?:a|another|a friendly|another friendly) (?:friendly )?(?:unit|mech)|ready me|ready your units")
 def _p(m): return ("ready", {"all": "your units" in m[0].lower(), "self": m[0].lower() == "ready me"})
 
 @pat(r"(?:play|create) (a|an|one|two|three|four) (ready )?(\d+) might [\w' ]*?unit tokens?(?: with temporary)?(?: to your base| here| there)?")
