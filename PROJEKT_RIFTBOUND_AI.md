@@ -154,6 +154,13 @@ der Summe der Einheiten-Might im Deck (r = +0,78; echt nur +0,13). Reaktionen (�
 Ausrüstung (−0,59) drücken die simulierte Siegquote, echt kaum. Die Simulation unterschätzt also
 nicht das Zurückhalten von Ressourcen, sondern den Wert von Zaubern und Ausrüstung insgesamt.
 
+**#4 Mehrfachangriffe durch Bereitmachen (16.12.2026): hilft nicht.** Bereitmach-Zauber
+(Ride the Wind, On the Hunt, Perfect Execution …) im eigenen Zug spielbar gemacht, wenn eine
+erschöpfte Einheit in der Basis steht; der Bot spielt sie nur, wenn die Einheit danach erobern oder
+einen gewinnbaren Kampf führen kann. Ergebnis Seed 1 / 2: Matchup-r +0,20 / +0,15 (vorher gleich),
+MAE 23,1 / 23,8 (vorher 23,3 / 23,9), Spearman +0,31 / +0,33 (vorher +0,32 / +0,32). Im Rauschen,
+nicht übernommen. Solche Karten sind in den Turnierlisten selten (Irelia: 1× Ride the Wind).
+
 **Bekannte systematische Fehler:** Simulierte Matchups streuen ~3× so stark wie echte.
 Aggro-Decks mit vielen Einheiten werden überschätzt (Rengar, Fiora, Kai'Sa, Mordekaiser).
 Reaktive Decks und Decks mit Spezialmechaniken werden unterschätzt (Irelia, Azir, Lillia, Ornn).
