@@ -22,6 +22,12 @@ Ausführlicher Projektstand: `PROJEKT_RIFTBOUND_AI.md`. Vor Code-Änderungen ode
   `meta_rows.json`, `meta_field.json`, `winrate_matrix.json`) nie von Hand ändern oder löschen.
   Sie entstehen nur aus Browser-Exporten und `scripts/import_meta.py`. Ein Hook blockiert das.
 - Neue Engine-Regeln bekommen einen Test in `tests/`.
+- **Merges macht nur Kemal.** Claude merged nie: kein `git merge`/`git push` auf main, kein
+  `gh pr merge`, keine Merge-API oder Auto-Merge, keine Merge-Werkzeuge der GitHub-Server.
+  Stattdessen melden, dass der PR bereit ist (CI grün, keine Konflikte). Grund: Kemal prüft
+  jede Änderung selbst, bevor sie auf main landet, damit main immer ein geprüfter Stand ist.
+  Der Hook `.claude/hooks/merge_sperre.py` blockiert Merges zusätzlich. Erlaubt bleibt, main in
+  den eigenen Feature-Branch zu holen.
 
 ## Roadmap und nächster Schritt
 
