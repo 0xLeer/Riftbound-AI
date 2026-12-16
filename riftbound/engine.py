@@ -588,6 +588,12 @@ class Game:
                 e -= n
             elif cond == "highest_might":
                 e -= max((self.might(u) for u in self.all_units(p)), default=0)
+        if self.players[p].cards_played == 1:      # Astral Heron: zweite Karte des Zugs billiger
+            for u in self.all_units(p):
+                nd = u.script.static.get("next_card_discount")
+                if nd and self.location(u) >= 0:
+                    e, pw = e - nd["energy"], max(0, pw - nd["power"])
+                    break
         if script_for(card).static.get("buff_free") and any(u.buff for u in self.all_units(p)):
             e, pw = 0, 0
         if accelerate:
@@ -721,7 +727,9 @@ class Game:
                 return True
             if kind in ("kill_gear", "bounce_gear") and self.all_gear(1 - p):
                 return True
-            if kind in ("pump", "ready", "pump_all", "temp_kw") and combat_bf is not None:
+            if kind in ("pump", "ready", "pump_all", "temp_kw", "sac_pump") and combat_bf is not None:
+                return True
+            if kind == "move_friendly" and combat_bf is None and self.players[p].base:
                 return True
             if kind == "buff" and self.all_units(p):
                 return True
@@ -749,7 +757,9 @@ class Game:
                 return True
             if kind in ("kill_gear", "bounce_gear") and self.all_gear(1 - p):
                 return True
-            if kind in ("pump", "buff", "ready", "pump_all", "temp_kw") and combat_bf is not None:
+            if kind in ("pump", "buff", "ready", "pump_all", "temp_kw", "sac_pump") and combat_bf is not None:
+                return True
+            if kind == "move_friendly" and combat_bf is None and self.players[p].base:
                 return True
             if kind == "buff" and self.all_units(p):
                 return True
@@ -826,6 +836,15 @@ class Game:
         if is_unit_card(card):
             ready = a.accelerate or sc.static.get("enter_ready", False)
             u = Unit(card, p, exhausted=not ready)
+            if sc.static.get("opt_kill"):   # Zusatzkosten "kill a friendly unit or gear": Token/Gold opfern
+                fodder = [v for v in self.all_units(p) if v.token and v is not u]
+                gold = [g for g in self.players[p].gear if g.card is gold_card()]
+                if fodder:
+                    self._kill(min(fodder, key=lambda v: self.might(v)))
+                    u.paid_extra = True
+                elif gold:
+                    self._remove_gear(p, gold[0])
+                    u.paid_extra = True
             oc = sc.static.get("opt_cost")
             if oc:   # optionale Zusatzkosten: bezahlen, wenn die Runen reichen
                 extra = self._payment_plan(p, oc["energy"], oc["power"], card.domains)
@@ -1341,6 +1360,46 @@ class Game:
             ps.trash.remove(c)
             self._resolve(p, script_for(c).on("resolve"), source=c, combat_bf=bf)
             ps.library.insert(0, c)
+
+    def _fx_move_friendly(self, p, prm, bf, me):
+        """Zauber bewegt eine eigene Einheit (ohne Erschöpfen): nur im eigenen Zug außerhalb von Kämpfen,
+        aus der Basis auf ein Schlachtfeld, das sie erobern oder halten kann."""
+        if bf is not None or p != self.active:
+            return
+        base = [u for u in self.players[p].base if not u.stunned]
+        if not base:
+            return
+        u = max(base, key=lambda u: (u.exhausted, self.might(u)))
+        best, score = None, 0.0
+        for i, b in enumerate(self.battlefields):
+            enemy = sum(self.might(e) for e in b.units_of(1 - p))
+            if b.controller == p and not enemy:
+                continue
+            if self.might(u) + sum(self.might(v) for v in b.units_of(p)) > enemy:
+                sc_ = 2.0 - 0.1 * enemy
+                if sc_ > score:
+                    best, score = i, sc_
+        if best is None:
+            return
+        self.players[p].base.remove(u)
+        self.battlefields[best].units.append(u)
+        self._trigger(u, "move", loc=best)
+        b = self.battlefields[best]
+        if self.winner is None and (b.units_of(1 - p) or b.controller != p):
+            self._showdown(p, best)
+
+    def _fx_sac_pump(self, p, prm, bf, me):
+        """Deathgrip: schwächste eigene Einheit töten, ihre Might einer anderen geben."""
+        us = self.battlefields[bf].units_of(p) if bf is not None else self.all_units(p)
+        if len(us) < 2:
+            return
+        target = self._best_friendly(p, bf)
+        fodder = min([v for v in us if v is not target], key=lambda v: (v.value, self.might(v)))
+        n = self.might(fodder)
+        self._kill(fodder)
+        if target in self.all_units(p):
+            target.temp += n
+            self.choose_friendly(target)
 
     def _fx_blink(self, p, prm, bf, me):
         """Verbannen und sofort neu spielen: heilt, löst 'play' erneut aus, Buffs/Ausrüstung fallen ab."""

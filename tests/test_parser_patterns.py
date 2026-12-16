@@ -245,3 +245,49 @@ def test_engine_buff_ersetzt_kosten(decks):
     u.buff = 1
     g.players[0].base.append(u)
     assert g.cost(0, c) == (0, 0)
+
+
+# ---------- Runde 4 ----------
+
+def test_astral_heron_und_shimmering_swimmer():
+    sc = script_for(card("When you play your first card each turn, if I'm at a battlefield, your next card costs 2RR less.",
+                         "Unit", might=7))
+    assert sc.static["next_card_discount"] == {"energy": 2, "power": 2} and sc.coverage == 1.0
+    sc = script_for(card("You may kill a friendly unit or gear as an additional cost to play me.\n"
+                         "When you play me, if you paid the additional cost, deal 2 to a unit.", "Unit", might=3))
+    assert sc.static["opt_kill"] and sc.on("play")[0][1]["if_paid"] and sc.coverage == 1.0
+
+
+@pytest.mark.parametrize("text,kind", [
+    ("Deal 2 to up to one enemy unit at a battlefield, then move a friendly unit.", "move_friendly"),
+    ("Move any number of friendly units at a battlefield to their base.", "save"),
+    ("Kill a friendly unit to give +Might equal to its Might to another friendly unit this turn. Draw 1.", "sac_pump"),
+])
+def test_runde4_effekte(text, kind):
+    sc = script_for(card(text))
+    assert kind in kinds(sc) and sc.coverage == 1.0, sc.unparsed
+
+
+def test_engine_astral_heron(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    heron = Unit(card("When you play your first card each turn, if I'm at a battlefield, your next card costs 2RR less.",
+                      "Unit", name="Reiher", might=7), 0)
+    g.battlefields[0].units.append(heron)
+    teuer = card("Draw 1.", energy=4, power=2, name="Teuer")
+    assert g.cost(0, teuer) == (4, 2)
+    g.players[0].cards_played = 1
+    assert g.cost(0, teuer) == (2, 0)
+
+
+def test_engine_bewegen_und_deathgrip(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    p = g.active
+    u = Unit(card("", "Unit", name="Läufer", might=3), p)
+    g.players[p].base.append(u)
+    g._resolve(p, [("move_friendly", {})], source=u.card, combat_bf=None)
+    assert u not in g.players[p].base
+    a = Unit(card("", "Unit", name="Stark", might=4), p)
+    b = Unit(card("", "Unit", name="Futter", might=2), p)
+    g.battlefields[1].units += [a, b]
+    g._resolve(p, [("sac_pump", {})], source=a.card, combat_bf=1)
+    assert b not in g.battlefields[1].units and a.temp == 2

@@ -29,7 +29,7 @@ from riftbound.meta import load_meta_decks  # noqa: E402
 
 # Untergrenze für die CI (Issue #13). Wird nach jeder Parser-Runde auf den erreichten Wert
 # angehoben (Ratsche), Ziel der Stufe 2 ist 0.90. So kann keine Änderung die Abdeckung senken.
-MIN_COVERAGE = 0.82
+MIN_COVERAGE = 0.84
 TARGET_COVERAGE = 0.90
 
 # Kartentypen ohne Effekttext, den der Parser übersetzen muss

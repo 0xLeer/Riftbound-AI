@@ -220,6 +220,18 @@ def _p(m): return ("save", {})
 @pat(r"move up to (\d+) friendly units to base")
 def _p(m): return ("save", {"count": int(m[1])})
 
+@pat(r"^move (?:a friendly unit|it to a battlefield)$")
+def _p(m): return ("move_friendly", {})
+
+@pat(r"move any number of friendly units at a battlefield to their base")
+def _p(m): return ("save", {"count": 9})
+
+@pat(r"kill a friendly unit to give \+might equal to its might to another friendly unit")
+def _p(m): return ("sac_pump", {})
+
+@pat(r"it deals damage equal to its might split among enemy units")
+def _p(m): return ("might_damage", {"src": "friendly"})
+
 @pat(r"move an enemy unit|move up to one enemy unit|move an enemy unit at a different location")
 def _p(m): return ("displace", {})
 
@@ -343,6 +355,8 @@ STATIC_SENTENCES = [
     (r"^attach it to a unit you control", "equip"),
     (r"as an additional cost to play me$", "opt_cost"),
     (r"^this enters exhausted$", "enters_exhausted"),
+    (r"^when you play your first card each turn, if i'm at a battlefield, your next card costs", "next_card_discount"),
+    (r"as an additional cost to play me$", "opt_kill"),
     (r"^i have an additional \+\d+ might$", "attach_bonus"),
     (r"^ignore this spell's cost$", "buff_free"),
     (r"^this costs \d+ less if you've played a unit or gear to a battlefield this turn$", "self_discount"),
@@ -445,6 +459,11 @@ def script_for(card: Card) -> Script:
     m = re.search(r"(?:You may )?pay (\d*)(R*) as an additional cost to play me", text, re.I)
     if m and (m[1] or m[2]):
         sc.static["opt_cost"] = {"energy": int(m[1] or 0), "power": len(m[2])}
+    m = re.search(r"When you play your first card each turn, if I'm at a battlefield, your next card costs (\d*)(R*) less", text)
+    if m:
+        sc.static["next_card_discount"] = {"energy": int(m[1] or 0), "power": len(m[2])}   # Astral Heron
+    if re.search(r"You may kill a friendly unit or gear as an additional cost to play me", text):
+        sc.static["opt_kill"] = True                                                       # Shimmering Swimmer
     if re.search(r"This enters exhausted", text):
         sc.static["enters_exhausted"] = True
     m = re.search(r"If this was attached to me this turn, I have an additional \+(\d+) Might", text)
@@ -521,7 +540,7 @@ def script_for(card: Card) -> Script:
                 continue
             sc.sentences += 1
             effs = parse_sentence(sentence)
-            if if_paid and "opt_cost" in sc.static:
+            if if_paid and ("opt_cost" in sc.static or "opt_kill" in sc.static):
                 effs = [(k, {**prm, "if_paid": True}) for k, prm in effs]
             low = sentence.lower().strip(" .")
             if not effs and prelude is None and re.match(r"^choose (?:an?|up to one|another|one) [^.]*$", low):
