@@ -26,10 +26,10 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | Bot: reaktive Decks halten Ressourcen offen (Befund: hilft nicht, Sim hängt an Einheiten-Might) | erledigt | #3 |
 | Bot: Mehrfachangriffe durch Bereitmachen (Befund: hilft nicht, zu selten) | erledigt | #4 |
 | Mechanik: Sand-Soldaten / WEAPONMASTER (Azir): Azir-Fehler −27 → −12 Pkt. | erledigt | #5 |
-| Mechanik: Ausrüstung wird zur Einheit (Orianna) | offen | #6 |
-| Mechanik: Tausch- und Kopiereffekte | offen | #7 |
-| Mechanik: XP/Level, Flow, Show Off, Predict, Equip-Kosten | offen | #8 |
-| Fähigkeiten der restlichen Legenden | offen | #9 |
+| Mechanik: Ausrüstung wird zur Einheit (Orianna): verworfen, Feld-r fällt | erledigt | #6 |
+| Mechanik: Tausch- und Kopiereffekte (Vex-Fehler −6 → −1 Pkt.) | erledigt | #7 |
+| Mechanik: Equip-Kosten verworfen (schlechter); XP/Level, Flow, Show Off, Predict offen | in Arbeit | #8 |
+| Fähigkeiten der restlichen Legenden: Evelynn verworfen, fehlende Legenden schon überschätzt | erledigt | #9 |
 
 ## Stufe 2: Neue Sets automatisch einlesen
 
@@ -75,5 +75,5 @@ Stands mit Rangkorrelation **≥ 0,6** voraus; ein Update dauert **≤ 30 Min.**
 
 ## Nächster Schritt
 
-**#7 Mechanik: Tausch- und Kopiereffekte** (Switcheroo, Tideturner, Mirror Image). Umgesetzt und
-gemessen; Übernahme nach dem Zusatzkriterium im Skill `sim-verbessern`.
+**LookaheadBot als Messbot (neue Aufgabe).** Größter Hebel bisher: Feld-r +0,41 / +0,40 statt
++0,23 / +0,28 (20 Partien je Matchup). Danach #8 Rest (XP/Level, Flow, Show Off, Predict).

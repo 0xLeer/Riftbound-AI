@@ -173,6 +173,38 @@ Feld-r +0,29 / +0,25, Spearman +0,33 / +0,32 → mit Azir r +0,22 / +0,17, MAE 2
 Feld-r +0,30 / +0,26, Spearman +0,36 / +0,34; Azir 22–23 % → 37–39 % (echt 51 %). Übernommen nach
 dem Zusatzkriterium für Legenden-Mechaniken.
 
+**#6 Orianna-Legende (16.12.2026): verworfen.** Ausrüstung wird zu Beginn der Hauptphase für 1 Energie
+zur Einheit (Might = Energiekosten). Orianna 20–26 % → 36–40 % (echt 34 %), Feld-r fiel von
++0,27 / +0,22 auf +0,16 / +0,13. Mit dem Nachteil von "Orianna - Exquisite" (kein Kampfschaden ohne
+eigene Ausrüstung am Schlachtfeld) Orianna 28 / 32 %, aber Feld-r +0,21 / +0,18 und MAE schlechter.
+Patch: Projektdateien `stufe1-patches/orianna.patch`.
+
+**#7 Tausch- und Kopiereffekte (16.12.2026).** Switcheroo (Mights tauschen), Tideturner (verdeckt am
+Schlachtfeld: stärkere Einheit aus der Basis hereintauschen), Mirror Image (bereite Kopie mit TEMPORARY).
+Gegen main nach #5: Matchup-r +0,22 / +0,17 (gleich), MAE 21,9 / 22,6 (vorher 22,1 / 22,8), Feld-r
++0,32 / +0,29 (vorher +0,30 / +0,26), Spearman +0,35 / +0,35 (vorher +0,36 / +0,34), Kreuzvalidierung
+Stärke + Simulation +1,1 % / −0,4 % (vorher +0,9 % / −0,5 %). Vex (47 Switcheroo in den Listen):
+47–48 % → 52 % (echt 53 %).
+Nach Parser-Runden 2–4 (PR #32–#34) erneut gemessen: main r +0,20 / +0,16, MAE 22,3 / 22,9, Feld-r
++0,28 / +0,26, Spearman +0,35 / +0,36 → mit #7 r +0,20 / +0,17, MAE 22,1 / 22,6, Feld-r +0,30 / +0,28,
+Spearman +0,38 / +0,37, Kreuzvalidierung Stärke + Simulation +0,8 % / −0,4 % (vorher +0,5 % / −0,6 %).
+Keine Zahl schlechter, Vex-Fehler −6 / −5 → −3 / −2 Pkt. Übernommen.
+Nach PR #35 (DEPLOY, Empower) ein drittes Mal: main r +0,21 / +0,17, MAE 22,4 / 22,6, Feld-r +0,30 / +0,26,
+Spearman +0,34 / +0,37 → mit #7 r +0,21 / +0,17, MAE 22,3 / 22,3, Feld-r +0,32 / +0,29, Spearman +0,36 / +0,39,
+Kreuzvalidierung +0,8 % / −0,3 % (vorher +0,6 % / −0,4 %); Vex 46 / 48 % → 50 / 52 % (echt 53 %).
+
+**#8 EQUIP-Kosten (16.12.2026): verworfen.** Anlegen kostet 1 Power der Domäne (eine Rune recyceln),
+QUICK-DRAW kostenlos, lose Ausrüstung wird zu Beginn der Hauptphase angelegt. Matchup-r −0,01, MAE
++0,5 / +0,3, Spearman −0,02 / −0,03. Patch: `stufe1-patches/equip.patch`.
+
+**#9 Fehlende Legenden (16.12.2026): verworfen.** Im gemessenen Feld fehlen Evelynn, Akali und Pyke;
+alle drei werden schon überschätzt (Sim 50–57 %, echt 41–47 %). Evelynn umgesetzt (Karte verdeckt
+ausgespielt → 1 ziehen): Gesamtwerte unverändert, Evelynn 57 % → 59–61 %. Patch: `stufe1-patches/evelynn.patch`.
+
+**LookaheadBot statt GreedyBot (20 Partien je Matchup):** Feld-r +0,41 / +0,40 statt +0,23 / +0,28,
+MAE 23,4 / 23,1 statt 24,0 / 25,0, Matchup-r gleich; Kreuzvalidierung Stärke + Simulation +2,6 % / +0,2 %
+statt +1,6 % / 0,0 %. Größter Hebel bisher, kostet aber ~20× Rechenzeit.
+
 **Bekannte systematische Fehler:** Simulierte Matchups streuen ~3× so stark wie echte.
 Aggro-Decks mit vielen Einheiten werden überschätzt (Rengar, Fiora, Kai'Sa, Mordekaiser).
 Reaktive Decks und Decks mit Spezialmechaniken werden unterschätzt (Irelia, Azir, Lillia, Ornn).
