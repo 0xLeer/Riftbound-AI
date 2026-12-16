@@ -14,10 +14,25 @@ Ausführlicher Projektstand: `PROJEKT_RIFTBOUND_AI.md`. Vor Code-Änderungen ode
   (echte Turnierpartien), nie aus der Simulation.
 - Die Simulation ist ein Forschungswerkzeug ohne Vorhersagekraft für Matchups
   (kreuzvalidiert). Das offen sagen, wenn Simulationszahlen zitiert werden.
-- **Verbesserung nur mit Messwert.** Jede Änderung an Engine/Bot vorher und nachher mit
-  `scripts/matchups.py` und `scripts/validate.py` messen. Besser ist sie nur, wenn die Zahl
-  steigt (gleicher Seed, gleiche Partienzahl). Ablauf: Skill `sim-verbessern`.
+- **Übernahmeregel für alle Änderungen an Engine, Parser und Bot** (`riftbound/`, Kemal 17.12.2026):
+  Messung mit `scripts/messung.py` (LookaheadBot, 40 Partien, Seed 1 und 2) vorher und nachher.
+  Keine Gesamtzahl darf auf einem Seed schlechter werden als: Korrelationen (Matchup-r, Feld-r,
+  Spearman, Kreuzvalidierungs-Skill) −0,03, MAE +0,5 Pkt. Sonst wird die Änderung verworfen.
+  **Die erste Messung zählt, kein Nachmessen** (kein anderer Seed, keine weitere Wiederholung).
+  `python scripts/messung.py --basis results/messung_<ausgangshash>.json` prüft die Regel.
+- **Verbesserung nur mit Messwert.** Als Verbesserung gilt eine Änderung nur, wenn die Zahl
+  zusätzlich steigt (gleicher Seed, gleiche Partienzahl). Ablauf: Skill `sim-verbessern`.
   Mechaniken einzelner Legenden: Zusatzkriterium im Skill (Fehler der Legende sinkt klar, keine Gesamtzahl schlechter).
+- **Messdateien committen.** `scripts/messung.py` schreibt Werte plus Commit-Hash nach
+  `results/messung_<hash>.json` (nur bei committetem, sauberem Stand; vorhandene Datei = schon
+  gemessen, Abbruch). Jeder Engine-PR committet die Messdatei(en) und nennt in der Messtabelle
+  den Hash des Ausgangswerts (z. B. "Ausgang `cf79be0` → dieser PR `abc1234`").
+- **Review-Pflicht.** Jeder PR, der `riftbound/` oder `scripts/` ändert, hat im PR-Text einen
+  Abschnitt `## Review` mit dem Ergebnis des Subagenten `code-reviewer`. Die CI
+  (`scripts/check_pr_review.py`, Workflow `PR-Regeln`) markiert ihn sonst rot.
+- **Höchstens 2 Parser-Runden pro PR.** Änderungen an der Definition der Abdeckungszählung
+  (`scripts/parser_coverage.py`: was als Satz, Karte oder "verstanden" zählt) kommen in einen
+  eigenen PR ohne Parser-Muster, damit Abdeckungssprünge eindeutig zuzuordnen sind.
 - Aktuelle Infos (Sets, Banns, Turniere, Siegquoten) immer frisch nachschlagen.
 - `data/history/` und die echten Turnierdaten (`data/meta_top3.json`, `meta_decks.json`,
   `meta_rows.json`, `meta_field.json`, `winrate_matrix.json`) nie von Hand ändern oder löschen.
@@ -61,8 +76,8 @@ riftbound/   cards.py (Karten laden), decks.py, meta.py (Turnierlisten), effects
 scripts/     meta_radar.py (Hauptwerkzeug), best_deck.py, consensus_list.py, import_meta.py,
              matchups.py, validate.py, run_meta.py, run_tournament.py, browser/1-3_*.js (Exporte)
 data/        Karten, Turnierlisten, Platzierungen, Winrate-Matrix, history/ (archivierte Matrizen)
-results/     meta_radar.html/.md, empfehlung.md, matchup_validation.md, Berichte
-tests/       pytest (Engine-Regeln, Daten-Schutz, Merge-Sperre)
+results/     meta_radar.html/.md, empfehlung.md, matchup_validation.md, messung_<hash>.json, Berichte
+tests/       pytest (Engine-Regeln, Daten-Schutz, Merge-Sperre, CI-Prüfungen)
 reports/     arbeitslog.md (ein Eintrag je abgeschlossener Aufgabe)
 ROADMAP.md   Stufen, Aufgaben, Status, Ziel-Messwerte
 .claude/     Skills, Subagents, Hooks
@@ -79,7 +94,8 @@ python scripts/consensus_list.py Sett        # Konsens-Liste einer Legende
 python scripts/best_deck.py                  # erwartete Siegquote gegen das Feld
 python scripts/fetch_data.py                 # Kartendaten (Galerie, Riftcodex) + data/sets.json aktualisieren
 python scripts/import_meta.py                # meta_top3.json übernehmen, meldet fehlende Karten
-python scripts/messung.py                    # komplette Messung (LookaheadBot, Seed 1+2, crossval), gut 2,5 h
+python scripts/messung.py                    # komplette Messung (LookaheadBot, Seed 1+2, crossval), gut 2,5 h -> results/messung_<hash>.json
+python scripts/messung.py --basis results/messung_<hash>.json   # zusätzlich Übernahmeregel gegen den Ausgangswert prüfen
 python scripts/messung.py --schnell          # Vorprüfung mit GreedyBot (ca. 2 Min.), entscheidet nicht
 python scripts/matchups.py --games 40 --legends 24 --seed 1 --procs 4 --bot lookahead   # Sim vs. echte Matchups (ca. 20 Min.)
 python scripts/validate.py --games 40 --seed 1 --procs 4 --bot lookahead                # Sim vs. echte Legenden-Siegquoten (ca. 30 Min.)
@@ -89,32 +105,22 @@ python scripts/parser_coverage.py            # Parser-Abdeckung + nicht verstand
 python scripts/parser_coverage.py --check    # wie in der CI: 0 fehlende Karten, Abdeckung >= MIN_COVERAGE (nach Parser-Runden anheben)
 ```
 
-## Stand der Simulation (15.12.2026, v0.4)
+## Messbasis
 
-| Prüfung | Wert |
-|---|---|
-| Echte Daten in sich (Platzierung vs. Siegquote) | 0,94, Zuverlässigkeit 0,87 |
-| Legenden-Rangfolge Sim vs. echte Siegquoten (`validate.py`) | Spearman +0,35 |
-| 165 Matchups Sim vs. echt (`matchups.py`) | r = +0,16, mittlerer Fehler 23,6 Pkt. (Rauschen echt: 5,6) |
-| Siegquote gegen das Feld Sim vs. echt (`matchups.py`) | r = +0,19 |
-| Kreuzvalidierte Matchup-Vorhersage (`crossval.py`) | nicht besser als pauschal 50 % (Skill +0,8 % / −0,7 %) |
-| LookaheadBot vs. GreedyBot | 66 % Siege; als Messbot Feld-r +0,39 / +0,41 statt +0,31 / +0,29 (#37) |
+Einzige Referenz für Vergleiche: **Commit `cf79be0`** (Parser-Runde 7 / #45; Engine-Code bis
+`ae8f160` unverändert). LookaheadBot, 40 Partien, 24 Legenden, reproduzierbar mit
+`python scripts/messung.py`. Wird eine Änderung übernommen, ersetzt ihr Messwert diese Tabelle
+(neuer Hash, Messdatei `results/messung_<hash>.json`). `--schnell` (GreedyBot) ist nur Vorprüfung
+und entscheidet nichts.
 
-**Messbasis für Vergleiche** (seit #37 mit **LookaheadBot, 40 Partien**; Code-Stand nach Parser-Runde 7 / #43,
-reproduzierbar, Befehle wie oben). Entscheidungen über Engine/Bot nur mit dieser Messung; die Greedy-Werte
-dienen als schnelle Vorprüfung.
-
-| Messung (LookaheadBot, 40 Partien) | Seed 1 | Seed 2 |
+| Messung (LookaheadBot, 40 Partien, Commit `cf79be0`) | Seed 1 | Seed 2 |
 |---|---|---|
 | `matchups.py`: Matchup-r / MAE / Feld-r | +0,22 / 22,2 / +0,41 | +0,21 / 21,7 / +0,43 |
 | `validate.py`: Spearman vs. echte Siegquoten | +0,39 | +0,44 |
-| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation (Stand 32e6466) | +2,0 % / +0,7 % / +1,4 % | +0,9 % / +0,7 % / +0,4 % |
+| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation (gemessen auf `32e6466`) | +2,0 % / +0,7 % / +1,4 % | +0,9 % / +0,7 % / +0,4 % |
 | `parser_coverage.py`: Parser-Abdeckung Turnierlisten / je Karte | 90,9 % / 63,5 % | |
 
-| Vorprüfung (GreedyBot, 100 Partien, `--schnell`) | Seed 1 | Seed 2 |
-|---|---|---|
-| `matchups.py`: Matchup-r / MAE / Feld-r | +0,22 / 22,0 / +0,34 | +0,20 / 21,6 / +0,34 |
-| `validate.py`: Spearman (40 Partien) | +0,37 | +0,38 |
+Die Simulation hat keine Vorhersagekraft für Matchups: kreuzvalidiert kaum besser als pauschal 50 %.
 
 Der MAE ist mit 40 Partien je Matchup durch Stichprobenrauschen etwas höher als mit 100; Vergleiche
 deshalb immer mit gleicher Partienzahl.

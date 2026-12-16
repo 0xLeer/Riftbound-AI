@@ -1,48 +1,15 @@
-# Riftbound AI – Projekt-Übergabe
+# Riftbound AI – Projektwissen
 
 Stand: 15.12.2026 · Besitzer: Kemal (GitHub: 0xLeer) · Lokaler Ordner: `Dokumente\riftbound-ai`
 
-Diese Datei hat zwei Teile:
-- **Teil A** kommt in die Projekt-Anweisungen („Set project instructions“).
-- **Teil B** kommt als Datei ins Projektwissen. Am einfachsten lädst du diese ganze Datei hoch.
-
----
-
-## TEIL A – Projekt-Anweisungen (in „Set project instructions“ kopieren)
-
-```
-Du unterstützt mich bei "Riftbound AI": einem Python-Werkzeug, mit dem ich im
-Riftbound-TCG (Riot Games) kompetitiv so gut wie möglich aufgestellt sein will –
-für das aktuelle und alle kommenden Sets.
-
-Arbeitsweise:
-- Antworte auf Deutsch. Erkläre bei jedem Schritt kurz, was er bewirkt und warum.
-- Den kompletten Projektstand findest du in PROJEKT_RIFTBOUND_AI.md im Projektwissen.
-  Lies ihn, bevor du Code änderst oder Empfehlungen gibst.
-- Entscheidungen (welches Deck, welche Liste) stützen wir auf ECHTE Turnierdaten
-  (Meta-Radar). Die eigene Spielsimulation ist ein Forschungswerkzeug: Sie hat
-  laut Kreuzvalidierung noch keine Vorhersagekraft für Matchups. Sage das offen,
-  wenn Simulationsergebnisse zitiert werden.
-- Jede Änderung an Engine/Bot wird gemessen (scripts/matchups.py bzw.
-  scripts/validate.py) – Verbesserung nur behaupten, wenn die Zahl steigt.
-- Aktuelle Infos (Sets, Banns, Turniere, Siegquoten) immer frisch nachschlagen,
-  nicht aus dem Gedächtnis.
-- Datenquellen: playriftbound.com (Kartengalerie, Regeln), riftdecks.com
-  (Turnierlisten, Winrate-Matrix), riftbound.zone (Turnierberichte).
-```
-
----
-
-## TEIL B – Projektwissen
-
-### 1. Ziel
+## 1. Ziel
 
 Ein Werkzeug, das zu jedem Set beantwortet:
 1. Welche Legende/welches Deck hat gegen das aktuelle Meta die höchste Siegchance?
 2. Welche Liste genau, und welche Matchups sind kritisch?
 3. Langfristig: eine Simulation, mit der man Decks testen kann, bevor es echte Daten gibt.
 
-### 2. Aktuelles Ergebnis (Radiance, nach dem Bann vom 23.11.2026)
+## 2. Aktuelles Ergebnis (Radiance, nach dem Bann vom 23.11.2026)
 
 Grundlage: 19.532 echte Partien aus 180 Turnieren (riftdecks.com-Winrate-Matrix).
 
@@ -72,7 +39,7 @@ Sideboard: 3 Decree of Strength, 2 Repulse, 2 Stalwart Goatherd, 1 Rampage, 1 Vi
 Einschränkungen: Sett wird selten gespielt (3 % Meta-Anteil), auch von Profis. Ein Teil des
 Vorsprungs kann an den Spielern liegen. Die Top 5 liegen nur 3 Prozentpunkte auseinander.
 
-### 3. Projektaufbau
+## 3. Projektaufbau
 
 ```
 riftbound-ai/
@@ -106,7 +73,7 @@ riftbound-ai/
 
 Python 3, Abhängigkeiten: pytest (Tests), numpy (nur für Analysen). Keine weiteren Pakete nötig.
 
-### 4. Meta-Update (jedes neue Set / jede Turnierwoche)
+## 4. Meta-Update (jedes neue Set / jede Turnierwoche)
 
 1. **Karten:** https://playriftbound.com/en-us/card-gallery/ → F12 → Konsole →
    `scripts/browser/1_karten.js` einfügen → `data/playriftbound-cards.json`
@@ -123,7 +90,7 @@ Hinweise: Chrome einmal erlauben, dass riftdecks.com mehrere Dateien herunterlad
 Fehlen Karten, meldet `import_meta.py` die Namen. Dann Schritt 1 wiederholen oder die Karte
 in `data/extra-cards.json` nachtragen.
 
-### 5. Stand der Simulation (ehrliche Bewertung)
+## 5. Stand der Simulation (ehrliche Bewertung)
 
 | Prüfung | Ergebnis |
 |---|---|
@@ -253,7 +220,7 @@ und fehlende Spezialmechaniken.
 5. Später: MCTS bzw. Self-Play-Reinforcement-Learning (gymnasium, stable-baselines3);
    Deck-Optimierer erst, wenn die Matchup-Validierung klar über 50:50 liegt
 
-### 6. Wichtige Regeln (wie in der Engine umgesetzt)
+## 6. Wichtige Regeln (wie in der Engine umgesetzt)
 
 - 1v1: 8 Punkte gewinnen. Erobern und Halten geben je 1 Punkt, jedes Schlachtfeld kann pro Zug
   einmal gewertet werden. Final-Point-Regel: Der letzte Punkt durch Erobern zählt nur, wenn man
@@ -268,7 +235,7 @@ und fehlende Spezialmechaniken.
   abwechselnd ACTION-/REACTION-Karten, dann folgt der Kampf. Überleben beide Seiten, gehen die
   Angreifer zur Basis zurück.
 
-### 7. Datenquellen
+## 7. Datenquellen
 
 - Karten: https://playriftbound.com/en-us/card-gallery/ (offiziell, inkl. Radiance), Riftcodex,
   github.com/apitcg/riftbound-tcg-data
