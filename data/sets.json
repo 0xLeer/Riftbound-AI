@@ -1,32 +1,76 @@
 [
-  {
-    "id": "origins",
-    "name": "Origins",
-    "total": 360,
-    "releaseDate": "2025-10-31",
-    "description": "The first set of Riftbound: League of Legends Trading Card Game",
-    "tcgplayer": {
-      "group": 24439
-    }
-  },
-  {
-    "id": "origins-proving-grounds",
-    "name": "Origins: Proving Grounds",
-    "total": 24,
-    "releaseDate": "2025-10-31",
-    "description": "The first set of Riftbound: League of Legends Trading Card Game",
-    "tcgplayer": {
-      "group": 24439
-    }
-  },
-  {
-    "id": "spiritforged",
-    "name": "Spiritforged",
-    "total": 315,
-    "releaseDate": "2026-02-13",
-    "description": "",
-    "tcgplayer": {
-      "group": 24519
-    }
-  }
+ {
+  "id": "OGN",
+  "name": "Origins",
+  "releaseDate": "2025-10-31",
+  "promo": false,
+  "gallery_cards": 352,
+  "riftcodex_cards": 352
+ },
+ {
+  "id": "OGS",
+  "name": "Origins: Proving Grounds",
+  "releaseDate": "2025-10-31",
+  "promo": false,
+  "gallery_cards": 24,
+  "riftcodex_cards": 24
+ },
+ {
+  "id": "SFD",
+  "name": "Spiritforged",
+  "releaseDate": "2026-02-13",
+  "promo": false,
+  "gallery_cards": 288,
+  "riftcodex_cards": 288
+ },
+ {
+  "id": "UNL",
+  "name": "Unleashed",
+  "releaseDate": "2026-05-08",
+  "promo": false,
+  "gallery_cards": 288,
+  "riftcodex_cards": 280
+ },
+ {
+  "id": "VEN",
+  "name": "Vendetta",
+  "releaseDate": "2026-07-31",
+  "promo": false,
+  "gallery_cards": 237,
+  "riftcodex_cards": 358
+ },
+ {
+  "id": "RAD",
+  "name": "Radiance",
+  "promo": false,
+  "gallery_cards": 219,
+  "releaseDate": "2026-10-23"
+ },
+ {
+  "id": "LGC",
+  "name": "Legacy",
+  "releaseDate": "2027-01-29",
+  "promo": false
+ },
+ {
+  "id": "OPP",
+  "name": "Riftbound Organized Play Promotional Cards",
+  "promo": true,
+  "releaseDate": "2025-10-31",
+  "riftcodex_cards": 133
+ },
+ {
+  "id": "PR",
+  "name": "Riftbound Promotional Cards",
+  "promo": true,
+  "releaseDate": "2025-10-31",
+  "riftcodex_cards": 13
+ },
+ {
+  "id": "JDG",
+  "name": "Riftbound Judge Promotional Cards",
+  "promo": true,
+  "releaseDate": "2025-12-01",
+  "riftcodex_cards": 3
+ }
 ]
