@@ -1,0 +1,86 @@
+# Riftbound AI
+
+Python-Werkzeug, um im Riftbound-TCG (Riot Games) kompetitiv optimal aufgestellt zu sein,
+für das aktuelle und alle kommenden Sets. Es beantwortet pro Set: Welche Legende hat gegen
+das Meta die höchste Siegchance, welche Liste genau, welche Matchups sind kritisch?
+Langfristig: eine Simulation, mit der man Decks vor echten Daten testen kann.
+
+Ausführlicher Projektstand: `PROJEKT_RIFTBOUND_AI.md`. Vor Code-Änderungen oder Empfehlungen lesen.
+
+## Arbeitsregeln
+
+- Antworten auf Deutsch. Jeden Schritt kurz erklären: was er bewirkt und warum.
+- **Echte Daten entscheiden.** Deck- und Listen-Empfehlungen kommen aus dem Meta-Radar
+  (echte Turnierpartien), nie aus der Simulation.
+- Die Simulation ist ein Forschungswerkzeug ohne Vorhersagekraft für Matchups
+  (kreuzvalidiert). Das offen sagen, wenn Simulationszahlen zitiert werden.
+- **Verbesserung nur mit Messwert.** Jede Änderung an Engine/Bot vorher und nachher mit
+  `scripts/matchups.py` und `scripts/validate.py` messen. Besser ist sie nur, wenn die Zahl
+  steigt (gleicher Seed, gleiche Partienzahl). Ablauf: Skill `sim-verbessern`.
+- Aktuelle Infos (Sets, Banns, Turniere, Siegquoten) immer frisch nachschlagen.
+- `data/history/` und die echten Turnierdaten (`data/meta_top3.json`, `meta_decks.json`,
+  `meta_rows.json`, `meta_field.json`, `winrate_matrix.json`) nie von Hand ändern oder löschen.
+  Sie entstehen nur aus Browser-Exporten und `scripts/import_meta.py`. Ein Hook blockiert das.
+- Neue Engine-Regeln bekommen einen Test in `tests/`.
+
+## Aufbau
+
+```
+riftbound/   cards.py (Karten laden), decks.py, meta.py (Turnierlisten), effects.py (Text -> Effekte),
+             legends.py (26 Legenden), engine.py (Regel-Engine), bots.py (Random/Greedy/Lookahead), sim.py
+scripts/     meta_radar.py (Hauptwerkzeug), best_deck.py, consensus_list.py, import_meta.py,
+             matchups.py, validate.py, run_meta.py, run_tournament.py, browser/1-3_*.js (Exporte)
+data/        Karten, Turnierlisten, Platzierungen, Winrate-Matrix, history/ (archivierte Matrizen)
+results/     meta_radar.html/.md, empfehlung.md, matchup_validation.md, Berichte
+tests/       pytest (Engine-Regeln + Hook-Schutz)
+.claude/     Skills, Subagents, Hooks
+```
+
+Python 3, einzige Abhängigkeit: `pytest`.
+
+## Befehle
+
+```bash
+python -m pytest -q                          # Regeltests (ca. 2 s)
+python scripts/meta_radar.py --legend Sett   # Tierliste, Trend, Matchups, Fokus -> results/meta_radar.*
+python scripts/consensus_list.py Sett        # Konsens-Liste einer Legende
+python scripts/best_deck.py                  # erwartete Siegquote gegen das Feld
+python scripts/import_meta.py                # meta_top3.json übernehmen, meldet fehlende Karten
+python scripts/matchups.py --games 100 --legends 24 --seed 1 --procs 4   # Sim vs. echte Matchups (ca. 25 s)
+python scripts/validate.py --games 40 --seed 1 --procs 4                 # Sim vs. echte Legenden-Siegquoten (ca. 15 s)
+```
+
+## Stand der Simulation (15.12.2026, v0.4)
+
+| Prüfung | Wert |
+|---|---|
+| Echte Daten in sich (Platzierung vs. Siegquote) | 0,94, Zuverlässigkeit 0,87 |
+| Legenden-Rangfolge Sim vs. echte Siegquoten (`validate.py`) | Spearman +0,35 |
+| 165 Matchups Sim vs. echt (`matchups.py`) | r = +0,16, mittlerer Fehler 23,6 Pkt. (Rauschen echt: 5,6) |
+| Siegquote gegen das Feld Sim vs. echt (`matchups.py`) | r = +0,19 |
+| Kreuzvalidierte Matchup-Vorhersage | nicht besser als pauschal 50 % |
+
+**Messbasis für Vergleiche** (Code-Stand 7cee938, reproduzierbar, Befehle wie oben):
+
+| Messung | Seed 1 | Seed 2 |
+|---|---|---|
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,20 / 23,3 / +0,25 | +0,15 / 23,9 / +0,21 |
+| `validate.py`: Spearman vs. echte Siegquoten | +0,32 | +0,32 |
+
+Gleicher Seed liefert exakt gleiche Zahlen. Zwischen Seeds schwankt die Matchup-r um ~0,05:
+Verbesserungen unter diesem Wert sind Rauschen.
+| LookaheadBot vs. GreedyBot | 66 % Siege, Simulation dadurch nicht realistischer |
+
+Bekannte Fehler: simulierte Matchups streuen ~3x so stark wie echte. Aggro-Decks
+(Rengar, Fiora, Kai'Sa, Mordekaiser) werden überschätzt, reaktive Decks und Spezialmechaniken
+(Irelia, Azir, Lillia, Ornn) unterschätzt.
+
+Offene Baustellen (vermutete Wirkung absteigend): 1. Bot-Spielweise reaktiver Decks,
+2. Spezialmechaniken (Azir, Orianna, Tausch-/Kopiereffekte), 3. XP/Level, Flow, Show Off, Predict,
+4. restliche Legenden, 5. MCTS/Self-Play. Deck-Optimierer erst, wenn die Matchup-Validierung
+klar über 50:50 liegt.
+
+## Aktuelle Empfehlung (Radiance, nach Bann vom 23.11.2026)
+
+Sett – The Boss, 56,6 % erwartete Siegquote gegen das Feld (19.532 echte Partien).
+Details: `results/empfehlung.md`.
