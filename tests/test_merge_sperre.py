@@ -86,3 +86,19 @@ def test_folgt_verzeichniswechsel(repo, tmp_path_factory):
     anderswo = tmp_path_factory.mktemp("anderswo")
     assert lauf("Bash", cwd=anderswo, command=f"cd {pfad} && git merge feature").returncode == 2
     assert lauf("Bash", cwd=anderswo, command=f"git -C {pfad} merge feature").returncode == 2
+
+
+def test_repo_ohne_commits_auf_main(tmp_path):
+    """Frisches Repo (noch kein Commit): main muss trotzdem erkannt werden."""
+    subprocess.run(["git", "init", "-q", "-b", "main", str(tmp_path)], check=True)
+    assert lauf("Bash", cwd=tmp_path, command="git merge x").returncode == 2
+    assert lauf("Bash", cwd=tmp_path, command="git push").returncode == 2
+
+
+@pytest.mark.parametrize("cmd", [
+    "git fetch origin main && git merge --no-edit FETCH_HEAD",
+    "git pull origin main",
+    "git merge-base HEAD origin/main",
+])
+def test_main_in_feature_branch_holen_erlaubt(cmd, repo):
+    assert lauf("Bash", cwd=repo[0], command=cmd).returncode == 0

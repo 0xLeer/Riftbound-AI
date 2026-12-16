@@ -47,7 +47,8 @@ def blockieren(grund: str) -> None:
 
 def aktueller_zweig(cwd: str) -> str:
     try:
-        r = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=cwd or None,
+        # symbolic-ref klappt auch in einem Repo ohne Commits (anders als rev-parse)
+        r = subprocess.run(["git", "symbolic-ref", "--short", "-q", "HEAD"], cwd=cwd or None,
                            capture_output=True, text=True, timeout=5)
         return r.stdout.strip() if r.returncode == 0 else ""
     except Exception:

@@ -25,7 +25,7 @@ Ausführlicher Projektstand: `PROJEKT_RIFTBOUND_AI.md`. Vor Code-Änderungen ode
 - **Merges macht nur Kemal.** Claude merged nie nach `main`: kein `git merge`/`git pull`
   auf `main`, kein `git push` auf `main`, kein `gh pr merge`, keine Merge- oder
   Auto-Merge-Aufrufe über die GitHub-API oder GitHub-Werkzeuge. Stattdessen den PR fertig
-  machen und melden, dass er bereit ist.
+  machen und melden, dass er bereit ist. Erlaubt bleibt, `main` in den eigenen Feature-Branch zu holen.
   Begründung: `main` ist die Quelle der Wahrheit für Code, Messbasis und echte Turnierdaten.
   Was dort landet, soll Kemal vorher selbst gesehen und freigegeben haben, damit keine
   ungeprüfte Engine-Änderung oder Datenänderung die Empfehlungen verfälscht.
