@@ -33,7 +33,8 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | Fähigkeiten der restlichen Legenden: Evelynn verworfen, fehlende Legenden schon überschätzt | erledigt | #9 |
 | Bot: Showdowns/Konter vorausrechnen, Gewichte per Self-Play (alle verworfen, Matchup-r bleibt ~0,2) | erledigt | #42 |
 | Engine gegen offizielle Core Rules prüfen: Regeln in `docs/regeln/`, 26 Lücken in `reports/regel-luecken.md` | erledigt (PR #64) | #63 |
-| Regel-Fix L2 + L7: SHIELD/ASSAULT beim Sterben, Kampfsieg nur ohne Patt | offen | #65 |
+| Regel-Fix L2 + L7: SHIELD/ASSAULT beim Sterben, Kampfsieg nur ohne Patt (Übernahmeregel verletzt: Seed 2 MAE 21,7 → 22,5; von Kemal trotzdem übernommen) | erledigt (PR #68, #69) | #65 |
+| Regel-Fix L6 + L3: Ausrüstung bleibt beim Tod, Entfernung trifft Basis-Einheiten | offen | #70 |
 
 ## Stufe 2: Neue Sets automatisch einlesen
 
@@ -102,3 +103,9 @@ letzte Bot-Idee, ist aber teuer (Messung eher lokal über Nacht) und nach #42 we
 angleichen.** Die Prüfung (#63) fand 26 Abweichungen, darunter keine Chain, SHIELD/ASSAULT ohne Wirkung
 aufs Überleben, Entfernung ohne Basis-Ziele und Schlachtfelder ohne Wirkung. Nächster Schritt: #65
 (L2 + L7, klein und gut testbar), mit Messung nach der Übernahmeregel. Danach L6 + L3, L9, dann L4 und L1.
+
+**Stand 17.12. abends:** #65 ist gemessen. Der regelrichtige Fix (L2 + L7) verschlechtert den MAE auf Seed 2
+um 0,8 Pkt. (Grenze +0,5), vermutlich weil andere Lücken die fehlende SHIELD-Wirkung bisher ausgleichen.
+**Kemal hat ihn bewusst übernommen (PR #68)**; neue Messbasis `7a10aeb` (`results/messung_7a10aeb.json`).
+**Offen, Entscheidung Kemal:** ob Regel-Fixes künftig generell nach Regeltreue statt Übernahmeregel
+übernommen werden. Nächster Schritt: #70 (L6 + L3).
