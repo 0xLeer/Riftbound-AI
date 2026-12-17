@@ -35,6 +35,7 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | Engine gegen offizielle Core Rules prüfen: Regeln in `docs/regeln/`, 26 Lücken in `reports/regel-luecken.md` | erledigt (PR #64) | #63 |
 | Regel-Fix L2 + L7: SHIELD/ASSAULT beim Sterben, Kampfsieg nur ohne Patt (Übernahmeregel verletzt: Seed 2 MAE 21,7 → 22,5; von Kemal trotzdem übernommen) | erledigt (PR #68, #69) | #65 |
 | Regel-Fix L6 + L3: Ausrüstung bleibt beim Tod, Entfernung trifft Basis-Einheiten | offen | #70 |
+| Simulator-Diagnose: 95 % der messbaren Text-Auslöser rufen einen Effekt auf; "Sim zählt nur Might" liegt nicht an fehlenden Auslösern (Lücke: DEATHKNELL, z. B. Scuttle Crab) | erledigt (PR #57) | #56 |
 
 ## Stufe 2: Neue Sets automatisch einlesen
 
@@ -56,6 +57,7 @@ Nebenwert ehrliche Parser-Abdeckung: Turnierlisten 66,3 %, je Karte 44,5 % (die 
 | Parser: Abdeckung je Karte (alle Karten einmal) auf 80 % für neue Sets | abgelöst durch #50 (Gold-Kennzahl) | #43 |
 | Rückwärtstest: Parser vor Radiance gegen Radiance (Stichprobe 0 von 20 korrekt) | erledigt (PR #60 gemergt 17.12.) | #49 |
 | Ehrliche Kennzahl: Gold-Set mit 60 geprüften Karten, ehrliche Abdeckungszählung | erledigt (PR #61 gemergt 17.12.) | #50 |
+| Effekt-Inventur aller Sets: Reihenfolge für Parser-Runden (1 Buff, 2 Karte aus anderer Zone spielen, 3 Ablage, 4 Schaden) | erledigt (PR #55) | #54 |
 
 ## Stufe 3: Deck-Optimierer
 
@@ -71,6 +73,7 @@ echte Spieler später besser abgeschnitten haben, häufiger als Zufall.
 | Rückwärtstest mit Verlaufsdaten | offen | #15 |
 | Sideboard-Vorschläge für kritische Matchups | offen | #16 |
 | Karten-Bewertung ohne Simulation (Effizienz-Kurve, Test auf neuestem Set) | erledigt (PR #52): Baseline Might/Kosten nicht klar geschlagen; neue Fassung erst auf Legacy testen | #51 |
+| Deck-Baukasten ohne Simulation (Notfallplan Legacy): schlägt Might/Kosten und Zufall nicht (Überlappung 5 % / 5 % / 6 %) | erledigt (PR #59) | #58 |
 
 ## Stufe 4: Meta-Radar-Updates
 
