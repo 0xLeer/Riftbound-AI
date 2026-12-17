@@ -61,6 +61,7 @@ echte Spieler später besser abgeschnitten haben, häufiger als Zufall.
 | Kartentausch-Suche gegen das Meta-Feld | offen | #14 |
 | Rückwärtstest mit Verlaufsdaten | offen | #15 |
 | Sideboard-Vorschläge für kritische Matchups | offen | #16 |
+| Karten-Bewertung ohne Simulation (Effizienz-Kurve, Test auf neuestem Set) | in Arbeit: Baseline nicht klar geschlagen | #51 |
 
 ## Stufe 4: Meta-Radar-Updates
 
