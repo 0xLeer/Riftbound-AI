@@ -150,6 +150,34 @@ Vorlage:
 
 ---
 
+## 2026-12-17 · #54 / PR #55 · Effekt-Inventur aller Sets
+
+- **Ziel:** Alle Kartentexte Effekttypen zuordnen; Häufigkeit, Anteil im neuesten Set,
+  Gold-Abdeckung; daraus eine Reihenfolge für künftige Parser-Runden. Nur Analyse.
+- **Versucht:** `scripts/effekt_inventur.py`: 963 spielbare Karten (ohne Promo, Runen,
+  Schlachtfelder, Legenden), Sätze ohne Erinnerungstext und Keyword-Zeilen, 25 Effekttypen per
+  Stichwort auf den Effektteil (Auslöser "When I move, ..." und Kosten "exhaust: ..." abgetrennt;
+  ein Satz kann mehrere Typen haben). Lücke = Sätze, die der Parser selbst als nicht verstanden
+  meldet. Priorität = Mittel aus Anteil der Karten mit Lücke über alle Sets und im neuesten Set.
+  Gold-Liste (#50) aus dem Stufe-2-Thread (`/mnt/project-files/nachtplan/gold_karten.json`,
+  60/60 Karten gefunden; liegt noch nicht im Repo).
+- **Nicht funktioniert:** Erste Fassung (`90cbf08`, verworfen) zählte jedes "Might" als Buff
+  und Auslöser/Kosten als Effekt (Fund von code-reviewer); Bewegen und Erschöpfen waren dadurch
+  überschätzt. Die Lücke bleibt eine Untergrenze (laut #49 erkennt die Zählung viele falsch
+  ausgeführte Sätze nicht). 183 Karten (19 %) haben einen Satz ohne Typ ("Sonstiges", ohne Rang),
+  meist Regelausnahmen einzelner Karten.
+- **Messwerte:** `results/effekt_inventur_cd29346.{json,md}`. Reihenfolge: 1 Might/Buff
+  (53 Karten mit Lücke, davon 7 RAD), 2 Karte aus anderer Zone spielen (26/10),
+  3 Ablage/Recyceln/Abwerfen (39/7), 4 Schaden (39/6), 5 Bewegen (35/6), 6 Zielwahl (38/5).
+  Gold-Abdeckung: Buff 10, Ablage 11, Schaden 5, Bewegen 5, aus anderer Zone spielen 4,
+  Kopieren/Tauschen und Konter 0. Keine Engine-Messung (nichts in `riftbound/` geändert).
+- **Offene Fragen:** Aufgabe 3 zielt auf Schaden (in #49 häufigster Typ, dort nach erstem
+  Treffer gezählt). Hier liegt Schaden auf Rang 4, knapp hinter Buff, "aus anderer Zone spielen"
+  und Ablage (Prioritäten 5,2 / 4,9 / 4,5 / 4,2 %, also eng beieinander). Schaden bleibt eine
+  vertretbare Wahl; danach Buff. "Aus anderer Zone spielen" ist im Gold-Set mit 4 Karten dünn.
+
+---
+
 ## 2026-12-17 · #51 / PR #52 · Karten-Bewertung ohne Simulation
 
 - **Ziel:** Neue Karten ohne Engine einschätzen: Effizienz-Kurve aus älteren Sets, Bewertungsmodell
