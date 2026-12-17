@@ -48,3 +48,18 @@ def test_inventur_echte_daten_rangfolge():
     assert res["typen"][-1]["typ"] == "Sonstiges" and res["typen"][-1]["rang"] is None
     prios = [r["prioritaet"] for r in ranked]
     assert prios == sorted(prios, reverse=True)
+
+
+def test_might_als_bedingung_ist_kein_buff():
+    assert "Might ändern/Buff" not in ei.typen("Move a unit with 3 Might or less")
+    assert "Might ändern/Buff" not in ei.typen("Deal damage equal to its Might to a unit")
+    assert "Might ändern/Buff" in ei.typen("Give a unit +2 Might this turn")
+    assert "Might ändern/Buff" in ei.typen("Give a unit –2 Might this turn")
+
+
+def test_ausloeser_und_kosten_zaehlen_nicht_als_effekt():
+    assert "Bewegen" not in ei.typen("When I move, draw 1")
+    assert "Karten ziehen" in ei.typen("When I move, draw 1")
+    assert "Erschöpfen" not in ei.typen("exhaust: Draw 1")
+    assert "Bewegen" not in ei.typen("The first time I move each turn, ADD 1R")
+    assert "Bewegen" in ei.typen("Move a friendly unit to its base")

@@ -11,9 +11,12 @@ mehrere Typen haben, z. B. "Deal 3 to a unit. Draw 1." -> Schaden, Ziehen). Je T
   Wert ist also eine Untergrenze für die Lücke,
 - wie viele Gold-Karten (#50) den Typ haben, wenn eine Gold-Liste vorliegt (`--gold`).
 
-Priorität für künftige Parser-Runden (vorab festgelegt): Mittelwert aus dem Anteil der Karten
-mit einem nicht verstandenen Satz dieses Typs über alle Sets und dem gleichen Anteil im neuesten
-Set. Das gewichtet Allgemeinheit (kommt in jedem Set vor) und Aktualität (neues Set) gleich.
+Zugeordnet wird nur der Effektteil eines Satzes: Auslöser ("When I move, ...") und Kosten
+("exhaust: ...") werden vorher abgetrennt.
+
+Priorität für künftige Parser-Runden: Mittelwert aus dem Anteil der Karten mit einem nicht
+verstandenen Satz dieses Typs über alle Sets (neuestes Set eingeschlossen) und dem gleichen
+Anteil im neuesten Set. Das neueste Set zählt damit etwas mehr als die älteren.
 
 Aufruf:
   python scripts/effekt_inventur.py                       # -> results/effekt_inventur_<hash>.{json,md}
@@ -54,7 +57,7 @@ EFFEKTTYPEN = [
     ("Zurückrufen (Recall)", r"\brecall"),
     ("Karten ziehen", r"\bdraws?\b"),
     ("Aufdecken/Ansehen/Vorhersagen", r"\breveal|\blook at\b|\bpredict\b"),
-    ("Might ändern/Buff", r"[+-]\d+ might|\bbuff\b|\bmight\b"),
+    ("Might ändern/Buff", r"[+\-–]\s*\d*\s*might|\bbuff\b|might (?:is|becomes?)\b|base might"),
     ("Keyword vergeben", r"\b(?:give|gives|gain|gains|have|has)\b[^.]*\b(?:assault|shield|tank|ganking|deflect|"
                          r"accelerate|hidden|vision|temporary|disarm|backline|weaponmaster|ambush|deathknell)\b"),
     ("Betäuben/Entwaffnen", r"\bstun|\bdisarm"),
@@ -93,8 +96,23 @@ def sentences(text: str) -> list[str]:
     return out
 
 
+TRIGGER_PREFIX = re.compile(
+    r"^(?:when(?:ever)?|the (?:first|second|third|next) time|at the (?:start|end) of|after|if|while|"
+    r"each time|until)\b[^,]*,\s*", re.I)
+COST_PREFIX = re.compile(r"^[^:]{1,40}:\s*")
+
+
+def effektteil(satz: str) -> str:
+    """Nur der Effekt: Auslöser ("When I move, ...") und Kosten ("exhaust: ...") abtrennen,
+    damit sie nicht als Effekt zählen."""
+    s = COST_PREFIX.sub("", satz.strip()) if ":" in satz[:42] else satz.strip()
+    for _ in range(2):  # "When you play me, if ..., draw 1"
+        s = TRIGGER_PREFIX.sub("", s)
+    return s
+
+
 def typen(satz: str) -> list[str]:
-    s = satz.lower()
+    s = effektteil(satz).lower()
     hits = [name for name, rx in EFFEKTTYPEN if re.search(rx, s)]
     return hits or ["Sonstiges"]
 
@@ -210,17 +228,19 @@ def markdown(res: dict) -> str:
          f"Commit `{res.get('commit', '?')[:7]}` · {res.get('datum', '')} · {res['karten']} spielbare Karten "
          f"({', '.join(f'{k} {v}' for k, v in sorted(res['karten_je_set'].items()))}) · neuestes Set **{new}** · "
          f"{res['turnierdecks']} Turnierdecks.", "",
-         "Zuordnung per Stichwort, ein Satz kann mehrere Typen haben. \"Nicht verstanden\" ist die Zählung des "
+         "Zuordnung per Stichwort auf den Effektteil (Auslöser und Kosten abgetrennt), ein Satz kann mehrere "
+         "Typen haben. \"Nicht verstanden\" ist die Zählung des "
          "Parsers (`Script.unparsed`) und damit eine **Untergrenze** der Lücke: Laut Rückwärtstest (#49) war von "
          "20 als verstanden gezählten Radiance-Karten nur 1 wirklich korrekt.", ""]
     if res["gold_datei"]:
         L += [f"Gold-Liste `{res['gold_datei']}`: {res['gold_karten_gefunden']} von {res['gold_karten_gesucht']} "
-              "Karten gefunden.", ""]
+              "Karten gefunden (Liste aus #50, liegt noch nicht im Repo; Namen stehen in der JSON-Ergebnisdatei).", ""]
     else:
         L += ["Gold-Abdeckung: noch keine Gold-Liste (#50) vorhanden; Spalte leer, Nachtrag mit `--gold`.", ""]
     L += ["## Priorisierte Reihenfolge für Parser-Runden", "",
           "Priorität = Mittel aus (Karten mit nicht verstandenem Satz des Typs / alle Karten) und demselben "
-          f"Anteil im neuesten Set ({new}).", "",
+          f"Anteil im neuesten Set ({new}; zählt in \"alle\" mit, also leicht stärker gewichtet). "
+          "Turnier-Kopien: alle Karten des Typs, nicht nur die mit Lücke.", "",
           f"| Rang | Effekttyp | Karten (alle) | Anteil alle | Anteil {new} | Turnier-Kopien | nicht verstanden: Karten (davon {new}) | Gold-Karten | Priorität |",
           "|---|---|---|---|---|---|---|---|---|"]
     for r in res["typen"]:
@@ -228,6 +248,11 @@ def markdown(res: dict) -> str:
         L.append(f"| {r['rang'] or '–'} | {r['typ']} | {r['karten']} | {p(r['anteil_karten_alle'])} | "
                  f"{p(r['anteil_karten_neuestes_set'])} | {r['turnier_kopien']} | {r['nicht_verstanden_karten']} "
                  f"({r['nicht_verstanden_karten_neuestes_set']}) | {g} | {p(r['prioritaet'])} |")
+    sonst = next((r for r in res["typen"] if r["typ"] == "Sonstiges"), None)
+    if sonst:
+        L += ["", f"**Nicht abgedeckt:** {sonst['karten']} Karten ({p(sonst['anteil_karten_alle'])}) haben mindestens "
+              f"einen Satz ohne erkannten Typ, {sonst['nicht_verstanden_karten']} davon mit Lücke. Die Reihenfolge "
+              "sagt über diesen Teil nichts; er besteht meist aus Regelausnahmen einzelner Karten."]
     L += ["", f"## Beispiele nicht verstandener Sätze ({new}, je Typ bis zu 3)", ""]
     for r in res["typen"][:12]:
         if r["beispiele_neuestes_set"]:
