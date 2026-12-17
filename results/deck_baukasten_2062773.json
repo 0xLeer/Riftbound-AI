@@ -1,0 +1,4488 @@
+{
+ "commit": "2062773b09d06edf604bcbd4e7ae8e5f8f6db2cc",
+ "datum": "2026-12-17",
+ "neuestes_set": "RAD",
+ "legenden": 52,
+ "turnierdecks": 249,
+ "regeln": {
+  "hauptdeck": 39,
+  "max_kopien": 3,
+  "max_signature": 3,
+  "min_einheiten": 16,
+  "kostenkurve": [
+   [
+    0,
+    2,
+    12
+   ],
+   [
+    3,
+    3,
+    9
+   ],
+   [
+    4,
+    4,
+    8
+   ],
+   [
+    5,
+    5,
+    5
+   ],
+   [
+    6,
+    99,
+    5
+   ]
+  ]
+ },
+ "mittel": {
+  "effizienz": {
+   "ueberlappung": 0.0517,
+   "rad_treffer": 0.1064,
+   "rad_abdeckung": 0.0669
+  },
+  "might_kosten": {
+   "ueberlappung": 0.0458,
+   "rad_treffer": 0.2131,
+   "rad_abdeckung": 0.0902
+  },
+  "zufall": {
+   "ueberlappung": 0.06,
+   "rad_treffer": 0.1104,
+   "rad_abdeckung": 0.0554
+  }
+ },
+ "effizienz_besser_als_beide_baselines": {
+  "ueberlappung": 11,
+  "rad_treffer": 3,
+  "rad_abdeckung": 5
+ },
+ "je_legende": [
+  {
+   "legende": "Vex, Gloomist",
+   "decks": 21,
+   "pool": 285,
+   "effizienz": {
+    "ueberlappung": 0.094,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 4
+   },
+   "vorschlag": {
+    "champion": "Vex - Apathetic",
+    "karten": [
+     [
+      "Decree of Discord",
+      3
+     ],
+     [
+      "Acceptable Losses",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "The Waters' Wage",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      3
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Astral Heron",
+      3
+     ],
+     [
+      "Monch",
+      2
+     ],
+     [
+      "Twisted Fate - Gambler",
+      3
+     ],
+     [
+      "Shadowblade Lurker",
+      2
+     ],
+     [
+      "Party Favors",
+      3
+     ],
+     [
+      "Find Your Center",
+      3
+     ],
+     [
+      "Harpoon Squad",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.1607,
+    "rad_treffer": 0.3333,
+    "rad_abdeckung": 0.25,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 4
+   },
+   "zufall": {
+    "ueberlappung": 0.054,
+    "rad_treffer": 0.1808,
+    "rad_abdeckung": 0.0875
+   }
+  },
+  {
+   "legende": "Lillia, Bashful Bloom",
+   "decks": 12,
+   "pool": 287,
+   "effizienz": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 3
+   },
+   "vorschlag": {
+    "champion": "Lillia - Fae Fawn",
+    "karten": [
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Resource Extractor",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Parallel Convergence",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      3
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Jayce - Man of Progress",
+      3
+     ],
+     [
+      "Astral Heron",
+      2
+     ],
+     [
+      "Pickpocket",
+      3
+     ],
+     [
+      "Shock Blast",
+      2
+     ],
+     [
+      "Jeweled Colossus",
+      3
+     ],
+     [
+      "Blue Sentinel",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 3
+   },
+   "zufall": {
+    "ueberlappung": 0.0775,
+    "rad_treffer": 0.1583,
+    "rad_abdeckung": 0.1
+   }
+  },
+  {
+   "legende": "Nasus, Curator of the Sands",
+   "decks": 11,
+   "pool": 287,
+   "effizienz": {
+    "ueberlappung": 0.0068,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 2
+   },
+   "vorschlag": {
+    "champion": "Nasus - Guardian of Knowledge",
+    "karten": [
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Resource Extractor",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Parallel Convergence",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      3
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Jayce - Man of Progress",
+      3
+     ],
+     [
+      "Astral Heron",
+      2
+     ],
+     [
+      "Pickpocket",
+      3
+     ],
+     [
+      "Siphoning Strike",
+      2
+     ],
+     [
+      "Jeweled Colossus",
+      3
+     ],
+     [
+      "Blue Sentinel",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0023,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 2
+   },
+   "zufall": {
+    "ueberlappung": 0.0623,
+    "rad_treffer": 0.0333,
+    "rad_abdeckung": 0.05
+   }
+  },
+  {
+   "legende": "Diana, Scorn of the Moon",
+   "decks": 10,
+   "pool": 283,
+   "effizienz": {
+    "ueberlappung": 0.0425,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 5,
+    "rad_echt": 1
+   },
+   "vorschlag": {
+    "champion": "Diana - Lunari",
+    "karten": [
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Resource Extractor",
+      3
+     ],
+     [
+      "Decree of Discord",
+      3
+     ],
+     [
+      "Parallel Convergence",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      3
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      3
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Jayce - Man of Progress",
+      2
+     ],
+     [
+      "Pickpocket",
+      3
+     ],
+     [
+      "Temporal Breach",
+      3
+     ],
+     [
+      "Shadowblade Lurker",
+      2
+     ],
+     [
+      "Angler Wyrm",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0425,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 1
+   },
+   "zufall": {
+    "ueberlappung": 0.063,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0
+   }
+  },
+  {
+   "legende": "Irelia, Blade Dancer",
+   "decks": 10,
+   "pool": 285,
+   "effizienz": {
+    "ueberlappung": 0.06,
+    "rad_treffer": 0.3333,
+    "rad_abdeckung": 0.2,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 5
+   },
+   "vorschlag": {
+    "champion": "Irelia - Graceful",
+    "karten": [
+     [
+      "Decree of Discord",
+      3
+     ],
+     [
+      "Acceptable Losses",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "The Waters' Wage",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      3
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Astral Heron",
+      3
+     ],
+     [
+      "Monch",
+      2
+     ],
+     [
+      "Twisted Fate - Gambler",
+      3
+     ],
+     [
+      "Shadowblade Lurker",
+      2
+     ],
+     [
+      "Party Favors",
+      3
+     ],
+     [
+      "Find Your Center",
+      3
+     ],
+     [
+      "Harpoon Squad",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.02,
+    "rad_treffer": 0.3333,
+    "rad_abdeckung": 0.2,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 5
+   },
+   "zufall": {
+    "ueberlappung": 0.0614,
+    "rad_treffer": 0.1433,
+    "rad_abdeckung": 0.09
+   }
+  },
+  {
+   "legende": "Master Yi, Wuju Bladesman",
+   "decks": 10,
+   "pool": 295,
+   "effizienz": {
+    "ueberlappung": 0.045,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 1
+   },
+   "vorschlag": {
+    "champion": "Master Yi - Tempered",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Hold 'Em",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Burn Away",
+      3
+     ],
+     [
+      "Astral Heron",
+      2
+     ],
+     [
+      "Highlander - Yi",
+      3
+     ],
+     [
+      "Kraken Hunter",
+      3
+     ],
+     [
+      "Trevor Snoozebottom",
+      3
+     ],
+     [
+      "Jayce - Hammer in Hand",
+      2
+     ],
+     [
+      "Akshan - Mischievous",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0275,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 1
+   },
+   "zufall": {
+    "ueberlappung": 0.0364,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0
+   }
+  },
+  {
+   "legende": "Fiora, Grand Duelist",
+   "decks": 8,
+   "pool": 298,
+   "effizienz": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 4
+   },
+   "vorschlag": {
+    "champion": "Fiora - Victorious",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Decree of Unity",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Burn Away",
+      2
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Dune Devourer",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0156,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 4
+   },
+   "zufall": {
+    "ueberlappung": 0.0553,
+    "rad_treffer": 0.0725,
+    "rad_abdeckung": 0.0375
+   }
+  },
+  {
+   "legende": "Evelynn, Agony's Embrace",
+   "decks": 7,
+   "pool": 290,
+   "effizienz": {
+    "ueberlappung": 0.1964,
+    "rad_treffer": 0.25,
+    "rad_abdeckung": 0.125,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 8
+   },
+   "vorschlag": {
+    "champion": "Evelynn - Entrancing",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Overloaded Traveler",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      3
+     ],
+     [
+      "Hold 'Em",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Rampage",
+      3
+     ],
+     [
+      "Burn Away",
+      2
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Twisted Fate - Gambler",
+      3
+     ],
+     [
+      "Shadowblade Lurker",
+      2
+     ],
+     [
+      "Punch First",
+      3
+     ],
+     [
+      "Lee Sin - Centered",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0679,
+    "rad_treffer": 0.3333,
+    "rad_abdeckung": 0.125,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 8
+   },
+   "zufall": {
+    "ueberlappung": 0.0673,
+    "rad_treffer": 0.1346,
+    "rad_abdeckung": 0.0687
+   }
+  },
+  {
+   "legende": "Kennen, Heart of the Tempest",
+   "decks": 7,
+   "pool": 289,
+   "effizienz": {
+    "ueberlappung": 0.0,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 5,
+    "rad_echt": 4
+   },
+   "vorschlag": {
+    "champion": "Lulu - Whimsical",
+    "karten": [
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Concert Poster",
+      3
+     ],
+     [
+      "Decree of Discord",
+      3
+     ],
+     [
+      "Acceptable Losses",
+      3
+     ],
+     [
+      "Decree of Unity",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      2
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Sacred Protector",
+      2
+     ],
+     [
+      "Dune Devourer",
+      3
+     ],
+     [
+      "Angler Wyrm",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0607,
+    "rad_treffer": 0.25,
+    "rad_abdeckung": 0.25,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 4
+   },
+   "zufall": {
+    "ueberlappung": 0.0462,
+    "rad_treffer": 0.0958,
+    "rad_abdeckung": 0.05
+   }
+  },
+  {
+   "legende": "Reksai, Void Burrower",
+   "decks": 7,
+   "pool": 292,
+   "effizienz": {
+    "ueberlappung": 0.1214,
+    "rad_treffer": 0.5,
+    "rad_abdeckung": 0.2857,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 7
+   },
+   "vorschlag": {
+    "champion": "Rek'Sai - Breacher",
+    "karten": [
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Concert Poster",
+      3
+     ],
+     [
+      "Forbidden Technique",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      2
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Renekton - Rage Fueled",
+      3
+     ],
+     [
+      "Dune Devourer",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 7
+   },
+   "zufall": {
+    "ueberlappung": 0.0562,
+    "rad_treffer": 0.185,
+    "rad_abdeckung": 0.0571
+   }
+  },
+  {
+   "legende": "Sett, The Boss",
+   "decks": 7,
+   "pool": 298,
+   "effizienz": {
+    "ueberlappung": 0.0393,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 3
+   },
+   "vorschlag": {
+    "champion": "Sett - Kingpin",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Decree of Unity",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Burn Away",
+      2
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Dune Devourer",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0214,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 3
+   },
+   "zufall": {
+    "ueberlappung": 0.0764,
+    "rad_treffer": 0.075,
+    "rad_abdeckung": 0.05
+   }
+  },
+  {
+   "legende": "Leblanc, Deceiver",
+   "decks": 6,
+   "pool": 291,
+   "effizienz": {
+    "ueberlappung": 0.0083,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 3
+   },
+   "vorschlag": {
+    "champion": "LeBlanc - Everywhere at Once",
+    "karten": [
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Concert Poster",
+      3
+     ],
+     [
+      "Decree of Unity",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      2
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Dune Devourer",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0083,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 3
+   },
+   "zufall": {
+    "ueberlappung": 0.0577,
+    "rad_treffer": 0.01,
+    "rad_abdeckung": 0.0167
+   }
+  },
+  {
+   "legende": "Rengar, Pridestalker",
+   "decks": 6,
+   "pool": 293,
+   "effizienz": {
+    "ueberlappung": 0.0583,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 1
+   },
+   "vorschlag": {
+    "champion": "Rengar - Trophy Hunter",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Hold 'Em",
+      3
+     ],
+     [
+      "Dancing Grenade",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Burn Away",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      3
+     ],
+     [
+      "Xerath - Freed",
+      3
+     ],
+     [
+      "Renekton - Rage Fueled",
+      2
+     ],
+     [
+      "Battering Ram",
+      2
+     ],
+     [
+      "Falling Star",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 1
+   },
+   "zufall": {
+    "ueberlappung": 0.0802,
+    "rad_treffer": 0.01,
+    "rad_abdeckung": 0.05
+   }
+  },
+  {
+   "legende": "Akali, Rogue Assassin",
+   "decks": 5,
+   "pool": 288,
+   "effizienz": {
+    "ueberlappung": 0.06,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 0
+   },
+   "vorschlag": {
+    "champion": "Akali - Brash",
+    "karten": [
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Forbidden Technique",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "Cleave",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Dancing Grenade",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      3
+     ],
+     [
+      "Astral Heron",
+      3
+     ],
+     [
+      "Xerath - Freed",
+      3
+     ],
+     [
+      "Monch",
+      2
+     ],
+     [
+      "Battering Ram",
+      2
+     ],
+     [
+      "Falling Star",
+      3
+     ],
+     [
+      "Rumble - Hotheaded",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 0
+   },
+   "zufall": {
+    "ueberlappung": 0.036,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0
+   }
+  },
+  {
+   "legende": "Azir, Emperor of the Sands",
+   "decks": 5,
+   "pool": 293,
+   "effizienz": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 1
+   },
+   "vorschlag": {
+    "champion": "Azir - Sovereign",
+    "karten": [
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Concert Poster",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "Ki Burst",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Astral Heron",
+      3
+     ],
+     [
+      "Monch",
+      2
+     ],
+     [
+      "Fiora - Victorious",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 1
+   },
+   "zufall": {
+    "ueberlappung": 0.0465,
+    "rad_treffer": 0.0267,
+    "rad_abdeckung": 0.1
+   }
+  },
+  {
+   "legende": "Khazix, Voidreaver",
+   "decks": 5,
+   "pool": 290,
+   "effizienz": {
+    "ueberlappung": 0.16,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 2
+   },
+   "vorschlag": {
+    "champion": "Kha'Zix - Mutating Horror",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Overloaded Traveler",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      3
+     ],
+     [
+      "Hold 'Em",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Rampage",
+      3
+     ],
+     [
+      "Burn Away",
+      2
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Twisted Fate - Gambler",
+      3
+     ],
+     [
+      "Shadowblade Lurker",
+      2
+     ],
+     [
+      "Punch First",
+      3
+     ],
+     [
+      "Lee Sin - Centered",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 2
+   },
+   "zufall": {
+    "ueberlappung": 0.0648,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0
+   }
+  },
+  {
+   "legende": "Riven, The Exile",
+   "decks": 5,
+   "pool": 285,
+   "effizienz": {
+    "ueberlappung": 0.095,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 7
+   },
+   "vorschlag": {
+    "champion": "Riven - Shattered",
+    "karten": [
+     [
+      "Decree of Discord",
+      3
+     ],
+     [
+      "Acceptable Losses",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "The Waters' Wage",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      3
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Astral Heron",
+      3
+     ],
+     [
+      "Monch",
+      2
+     ],
+     [
+      "Twisted Fate - Gambler",
+      3
+     ],
+     [
+      "Shadowblade Lurker",
+      2
+     ],
+     [
+      "Party Favors",
+      3
+     ],
+     [
+      "Find Your Center",
+      3
+     ],
+     [
+      "Harpoon Squad",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.15,
+    "rad_treffer": 0.5,
+    "rad_abdeckung": 0.2857,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 7
+   },
+   "zufall": {
+    "ueberlappung": 0.0603,
+    "rad_treffer": 0.3408,
+    "rad_abdeckung": 0.1214
+   }
+  },
+  {
+   "legende": "Mel, Soul's Reflection",
+   "decks": 4,
+   "pool": 283,
+   "effizienz": {
+    "ueberlappung": 0.0625,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 5,
+    "rad_echt": 3
+   },
+   "vorschlag": {
+    "champion": "Mel - Defiant Soul",
+    "karten": [
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Resource Extractor",
+      3
+     ],
+     [
+      "Decree of Discord",
+      3
+     ],
+     [
+      "Parallel Convergence",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      3
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      3
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Jayce - Man of Progress",
+      2
+     ],
+     [
+      "Pickpocket",
+      3
+     ],
+     [
+      "Temporal Breach",
+      3
+     ],
+     [
+      "Shadowblade Lurker",
+      2
+     ],
+     [
+      "Angler Wyrm",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.05,
+    "rad_treffer": 0.3333,
+    "rad_abdeckung": 0.3333,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 3
+   },
+   "zufall": {
+    "ueberlappung": 0.0688,
+    "rad_treffer": 0.05,
+    "rad_abdeckung": 0.0333
+   }
+  },
+  {
+   "legende": "Zed, Master of Shadows",
+   "decks": 4,
+   "pool": 284,
+   "effizienz": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 6
+   },
+   "vorschlag": {
+    "champion": "Zed - Without a Sound",
+    "karten": [
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Decree of Discord",
+      3
+     ],
+     [
+      "Forbidden Technique",
+      3
+     ],
+     [
+      "Acceptable Losses",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      3
+     ],
+     [
+      "Dancing Grenade",
+      3
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      3
+     ],
+     [
+      "Xerath - Freed",
+      2
+     ],
+     [
+      "Renekton - Rage Fueled",
+      3
+     ],
+     [
+      "Twisted Fate - Gambler",
+      2
+     ],
+     [
+      "Void Drone",
+      3
+     ],
+     [
+      "Angler Wyrm",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0625,
+    "rad_treffer": 0.5,
+    "rad_abdeckung": 0.1667,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 6
+   },
+   "zufall": {
+    "ueberlappung": 0.0778,
+    "rad_treffer": 0.15,
+    "rad_abdeckung": 0.075
+   }
+  },
+  {
+   "legende": "Ahri, Nine-Tailed Fox",
+   "decks": 3,
+   "pool": 287,
+   "effizienz": {
+    "ueberlappung": 0.0417,
+    "rad_treffer": 0.2,
+    "rad_abdeckung": 0.25,
+    "rad_vorgeschlagen": 5,
+    "rad_echt": 4
+   },
+   "vorschlag": {
+    "champion": "Ahri - Confident",
+    "karten": [
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Resource Extractor",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Parallel Convergence",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      3
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Jayce - Man of Progress",
+      3
+     ],
+     [
+      "Astral Heron",
+      2
+     ],
+     [
+      "Pickpocket",
+      3
+     ],
+     [
+      "Shock Blast",
+      2
+     ],
+     [
+      "Jeweled Colossus",
+      3
+     ],
+     [
+      "Blue Sentinel",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0417,
+    "rad_treffer": 0.3333,
+    "rad_abdeckung": 0.25,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 4
+   },
+   "zufall": {
+    "ueberlappung": 0.0608,
+    "rad_treffer": 0.2071,
+    "rad_abdeckung": 0.1
+   }
+  },
+  {
+   "legende": "Ambessa, Matriarch of War",
+   "decks": 3,
+   "pool": 298,
+   "effizienz": {
+    "ueberlappung": 0.0417,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 3
+   },
+   "vorschlag": {
+    "champion": "Ambessa - Respected and Feared",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Decree of Unity",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Burn Away",
+      2
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Dune Devourer",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 3
+   },
+   "zufall": {
+    "ueberlappung": 0.055,
+    "rad_treffer": 0.025,
+    "rad_abdeckung": 0.0333
+   }
+  },
+  {
+   "legende": "Draven, Glorious Executioner",
+   "decks": 3,
+   "pool": 284,
+   "effizienz": {
+    "ueberlappung": 0.0,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 2
+   },
+   "vorschlag": {
+    "champion": "Draven - Audacious",
+    "karten": [
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Decree of Discord",
+      3
+     ],
+     [
+      "Forbidden Technique",
+      3
+     ],
+     [
+      "Acceptable Losses",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      3
+     ],
+     [
+      "Dancing Grenade",
+      3
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      3
+     ],
+     [
+      "Xerath - Freed",
+      2
+     ],
+     [
+      "Renekton - Rage Fueled",
+      3
+     ],
+     [
+      "Twisted Fate - Gambler",
+      2
+     ],
+     [
+      "Void Drone",
+      3
+     ],
+     [
+      "Angler Wyrm",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.075,
+    "rad_treffer": 0.5,
+    "rad_abdeckung": 0.5,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 2
+   },
+   "zufall": {
+    "ueberlappung": 0.0913,
+    "rad_treffer": 0.1458,
+    "rad_abdeckung": 0.15
+   }
+  },
+  {
+   "legende": "Ekko, Boy Who Shattered Time",
+   "decks": 3,
+   "pool": 286,
+   "effizienz": {
+    "ueberlappung": 0.0333,
+    "rad_treffer": 0.4,
+    "rad_abdeckung": 0.3333,
+    "rad_vorgeschlagen": 5,
+    "rad_echt": 6
+   },
+   "vorschlag": {
+    "champion": "Ekko - Ingenious",
+    "karten": [
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Chronobreak",
+      3
+     ],
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Parallel Convergence",
+      3
+     ],
+     [
+      "Dancing Grenade",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      3
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Jayce - Man of Progress",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      2
+     ],
+     [
+      "Xerath - Freed",
+      3
+     ],
+     [
+      "Renekton - Rage Fueled",
+      2
+     ],
+     [
+      "Battering Ram",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.075,
+    "rad_treffer": 1.0,
+    "rad_abdeckung": 0.1667,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 6
+   },
+   "zufall": {
+    "ueberlappung": 0.06,
+    "rad_treffer": 0.55,
+    "rad_abdeckung": 0.175
+   }
+  },
+  {
+   "legende": "Ezreal, Prodigal Explorer",
+   "decks": 3,
+   "pool": 283,
+   "effizienz": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 5,
+    "rad_echt": 1
+   },
+   "vorschlag": {
+    "champion": "Ezreal - Prodigy",
+    "karten": [
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Resource Extractor",
+      3
+     ],
+     [
+      "Decree of Discord",
+      3
+     ],
+     [
+      "Parallel Convergence",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      3
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      3
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Jayce - Man of Progress",
+      2
+     ],
+     [
+      "Pickpocket",
+      3
+     ],
+     [
+      "Temporal Breach",
+      3
+     ],
+     [
+      "Shadowblade Lurker",
+      2
+     ],
+     [
+      "Angler Wyrm",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 1
+   },
+   "zufall": {
+    "ueberlappung": 0.0608,
+    "rad_treffer": 0.0167,
+    "rad_abdeckung": 0.05
+   }
+  },
+  {
+   "legende": "Ivern, Green Father",
+   "decks": 3,
+   "pool": 293,
+   "effizienz": {
+    "ueberlappung": 0.1,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 1
+   },
+   "vorschlag": {
+    "champion": "Ivern - Friend to All",
+    "karten": [
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Concert Poster",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "Ki Burst",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Astral Heron",
+      3
+     ],
+     [
+      "Monch",
+      2
+     ],
+     [
+      "Fiora - Victorious",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.1583,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 1
+   },
+   "zufall": {
+    "ueberlappung": 0.0763,
+    "rad_treffer": 0.0167,
+    "rad_abdeckung": 0.05
+   }
+  },
+  {
+   "legende": "Jarvaniv, Exemplar of Demacia",
+   "decks": 3,
+   "pool": 298,
+   "effizienz": {
+    "ueberlappung": 0.0167,
+    "rad_treffer": 0.3333,
+    "rad_abdeckung": 0.1111,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 9
+   },
+   "vorschlag": {
+    "champion": "Jarvan IV - Royal Heir",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Decree of Unity",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Burn Away",
+      2
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Dune Devourer",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0083,
+    "rad_treffer": 0.3333,
+    "rad_abdeckung": 0.1111,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 9
+   },
+   "zufall": {
+    "ueberlappung": 0.0525,
+    "rad_treffer": 0.545,
+    "rad_abdeckung": 0.1556
+   }
+  },
+  {
+   "legende": "Jax, Grandmaster at Arms",
+   "decks": 3,
+   "pool": 294,
+   "effizienz": {
+    "ueberlappung": 0.0583,
+    "rad_treffer": 0.25,
+    "rad_abdeckung": 0.3333,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 3
+   },
+   "vorschlag": {
+    "champion": "Jax - Unmatched",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Hold 'Em",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Burn Away",
+      3
+     ],
+     [
+      "Astral Heron",
+      2
+     ],
+     [
+      "Kraken Hunter",
+      3
+     ],
+     [
+      "Trevor Snoozebottom",
+      3
+     ],
+     [
+      "Jayce - Hammer in Hand",
+      2
+     ],
+     [
+      "Akshan - Mischievous",
+      3
+     ],
+     [
+      "Stalwart Goatherd",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0583,
+    "rad_treffer": 1.0,
+    "rad_abdeckung": 0.3333,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 3
+   },
+   "zufall": {
+    "ueberlappung": 0.0687,
+    "rad_treffer": 0.12,
+    "rad_abdeckung": 0.0833
+   }
+  },
+  {
+   "legende": "Jayce, Defender of Tomorrow",
+   "decks": 3,
+   "pool": 292,
+   "effizienz": {
+    "ueberlappung": 0.0167,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 2
+   },
+   "vorschlag": {
+    "champion": "Jayce - Man of Progress",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Parallel Convergence",
+      3
+     ],
+     [
+      "Hold 'Em",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Burn Away",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      3
+     ],
+     [
+      "Mega-Mech",
+      2
+     ],
+     [
+      "Jayce - Man of Progress",
+      2
+     ],
+     [
+      "Pickpocket",
+      3
+     ],
+     [
+      "Kraken Hunter",
+      3
+     ],
+     [
+      "Jayce - Hammer in Hand",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 2
+   },
+   "zufall": {
+    "ueberlappung": 0.0438,
+    "rad_treffer": 0.0833,
+    "rad_abdeckung": 0.1
+   }
+  },
+  {
+   "legende": "Jhin, Virtuoso",
+   "decks": 3,
+   "pool": 286,
+   "effizienz": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 2
+   },
+   "vorschlag": {
+    "champion": "Jhin - Meticulous Killer",
+    "karten": [
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Resource Extractor",
+      3
+     ],
+     [
+      "Parallel Convergence",
+      3
+     ],
+     [
+      "Dancing Grenade",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      3
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Jayce - Man of Progress",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      2
+     ],
+     [
+      "Xerath - Freed",
+      3
+     ],
+     [
+      "Renekton - Rage Fueled",
+      2
+     ],
+     [
+      "Battering Ram",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.05,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 2
+   },
+   "zufall": {
+    "ueberlappung": 0.0471,
+    "rad_treffer": 0.0167,
+    "rad_abdeckung": 0.025
+   }
+  },
+  {
+   "legende": "Jinx, Loose Cannon",
+   "decks": 3,
+   "pool": 284,
+   "effizienz": {
+    "ueberlappung": 0.0833,
+    "rad_treffer": 0.25,
+    "rad_abdeckung": 0.2,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 5
+   },
+   "vorschlag": {
+    "champion": "Jinx - Demolitionist",
+    "karten": [
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Decree of Discord",
+      3
+     ],
+     [
+      "Forbidden Technique",
+      3
+     ],
+     [
+      "Acceptable Losses",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      3
+     ],
+     [
+      "Dancing Grenade",
+      3
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      3
+     ],
+     [
+      "Xerath - Freed",
+      2
+     ],
+     [
+      "Renekton - Rage Fueled",
+      3
+     ],
+     [
+      "Twisted Fate - Gambler",
+      2
+     ],
+     [
+      "Void Drone",
+      3
+     ],
+     [
+      "Angler Wyrm",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0917,
+    "rad_treffer": 0.5,
+    "rad_abdeckung": 0.2,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 5
+   },
+   "zufall": {
+    "ueberlappung": 0.0542,
+    "rad_treffer": 0.0375,
+    "rad_abdeckung": 0.02
+   }
+  },
+  {
+   "legende": "Kai'sa, Daughter of the Void",
+   "decks": 3,
+   "pool": 286,
+   "effizienz": {
+    "ueberlappung": 0.0,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 2
+   },
+   "vorschlag": {
+    "champion": "Kai'Sa - Evolutionary",
+    "karten": [
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Resource Extractor",
+      3
+     ],
+     [
+      "Parallel Convergence",
+      3
+     ],
+     [
+      "Dancing Grenade",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      3
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Jayce - Man of Progress",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      2
+     ],
+     [
+      "Xerath - Freed",
+      3
+     ],
+     [
+      "Renekton - Rage Fueled",
+      2
+     ],
+     [
+      "Battering Ram",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 2
+   },
+   "zufall": {
+    "ueberlappung": 0.0467,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0
+   }
+  },
+  {
+   "legende": "Ksante, Pride of Nazumah",
+   "decks": 3,
+   "pool": 294,
+   "effizienz": {
+    "ueberlappung": 0.0333,
+    "rad_treffer": 0.4,
+    "rad_abdeckung": 0.1818,
+    "rad_vorgeschlagen": 5,
+    "rad_echt": 11
+   },
+   "vorschlag": {
+    "champion": "K'Sante - Dauntless",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Hold 'Em",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Burn Away",
+      3
+     ],
+     [
+      "Astral Heron",
+      2
+     ],
+     [
+      "Kraken Hunter",
+      3
+     ],
+     [
+      "Trevor Snoozebottom",
+      3
+     ],
+     [
+      "Jayce - Hammer in Hand",
+      2
+     ],
+     [
+      "Akshan - Mischievous",
+      3
+     ],
+     [
+      "Stalwart Goatherd",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0167,
+    "rad_treffer": 0.5,
+    "rad_abdeckung": 0.0909,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 11
+   },
+   "zufall": {
+    "ueberlappung": 0.0504,
+    "rad_treffer": 0.4517,
+    "rad_abdeckung": 0.1227
+   }
+  },
+  {
+   "legende": "Leona, Radiant Dawn",
+   "decks": 3,
+   "pool": 293,
+   "effizienz": {
+    "ueberlappung": 0.0583,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 3
+   },
+   "vorschlag": {
+    "champion": "Leona - Determined",
+    "karten": [
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Concert Poster",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "Ki Burst",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Astral Heron",
+      3
+     ],
+     [
+      "Monch",
+      2
+     ],
+     [
+      "Fiora - Victorious",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0417,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 3
+   },
+   "zufall": {
+    "ueberlappung": 0.06,
+    "rad_treffer": 0.0417,
+    "rad_abdeckung": 0.0333
+   }
+  },
+  {
+   "legende": "Lucian, Purifier",
+   "decks": 3,
+   "pool": 293,
+   "effizienz": {
+    "ueberlappung": 0.0667,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 2
+   },
+   "vorschlag": {
+    "champion": "Lucian - Merciless",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Hold 'Em",
+      3
+     ],
+     [
+      "Dancing Grenade",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Burn Away",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      3
+     ],
+     [
+      "Xerath - Freed",
+      3
+     ],
+     [
+      "Renekton - Rage Fueled",
+      2
+     ],
+     [
+      "Battering Ram",
+      2
+     ],
+     [
+      "Falling Star",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 2
+   },
+   "zufall": {
+    "ueberlappung": 0.0812,
+    "rad_treffer": 0.025,
+    "rad_abdeckung": 0.025
+   }
+  },
+  {
+   "legende": "Lux, Lady of Luminosity",
+   "decks": 3,
+   "pool": 291,
+   "effizienz": {
+    "ueberlappung": 0.0,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 2
+   },
+   "vorschlag": {
+    "champion": "Lux - Illuminated",
+    "karten": [
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Concert Poster",
+      3
+     ],
+     [
+      "Decree of Unity",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      2
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Dune Devourer",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 2
+   },
+   "zufall": {
+    "ueberlappung": 0.0604,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0
+   }
+  },
+  {
+   "legende": "Master Yi, Wuju Master",
+   "decks": 3,
+   "pool": 295,
+   "effizienz": {
+    "ueberlappung": 0.0333,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 2
+   },
+   "vorschlag": {
+    "champion": "Master Yi - Tempered",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Hold 'Em",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Burn Away",
+      3
+     ],
+     [
+      "Astral Heron",
+      2
+     ],
+     [
+      "Highlander - Yi",
+      3
+     ],
+     [
+      "Kraken Hunter",
+      3
+     ],
+     [
+      "Trevor Snoozebottom",
+      3
+     ],
+     [
+      "Jayce - Hammer in Hand",
+      2
+     ],
+     [
+      "Akshan - Mischievous",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 2
+   },
+   "zufall": {
+    "ueberlappung": 0.0529,
+    "rad_treffer": 0.0167,
+    "rad_abdeckung": 0.025
+   }
+  },
+  {
+   "legende": "Mordekaiser, Iron Revenant",
+   "decks": 3,
+   "pool": 292,
+   "effizienz": {
+    "ueberlappung": 0.0083,
+    "rad_treffer": 0.2,
+    "rad_abdeckung": 0.1667,
+    "rad_vorgeschlagen": 5,
+    "rad_echt": 6
+   },
+   "vorschlag": {
+    "champion": "Mordekaiser - Twice Slain",
+    "karten": [
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Concert Poster",
+      3
+     ],
+     [
+      "Forbidden Technique",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      2
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Renekton - Rage Fueled",
+      3
+     ],
+     [
+      "Dune Devourer",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.5,
+    "rad_abdeckung": 0.1667,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 6
+   },
+   "zufall": {
+    "ueberlappung": 0.0733,
+    "rad_treffer": 0.2624,
+    "rad_abdeckung": 0.1333
+   }
+  },
+  {
+   "legende": "Orianna, Lady of Clockwork",
+   "decks": 3,
+   "pool": 287,
+   "effizienz": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.25,
+    "rad_abdeckung": 0.1667,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 6
+   },
+   "vorschlag": {
+    "champion": "Orianna - Exquisite",
+    "karten": [
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Resource Extractor",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      2
+     ],
+     [
+      "Parallel Convergence",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      3
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Jayce - Man of Progress",
+      3
+     ],
+     [
+      "Astral Heron",
+      2
+     ],
+     [
+      "Pickpocket",
+      3
+     ],
+     [
+      "Temporal Breach",
+      1
+     ],
+     [
+      "Shock Blast",
+      2
+     ],
+     [
+      "Jeweled Colossus",
+      3
+     ],
+     [
+      "Blue Sentinel",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.5,
+    "rad_abdeckung": 0.1667,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 6
+   },
+   "zufall": {
+    "ueberlappung": 0.07,
+    "rad_treffer": 0.23,
+    "rad_abdeckung": 0.1083
+   }
+  },
+  {
+   "legende": "Ornn, Fire Below the Mountain",
+   "decks": 3,
+   "pool": 289,
+   "effizienz": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 1
+   },
+   "vorschlag": {
+    "champion": "Ornn - Blacksmith",
+    "karten": [
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Resource Extractor",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Parallel Convergence",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      3
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Jayce - Man of Progress",
+      3
+     ],
+     [
+      "Astral Heron",
+      2
+     ],
+     [
+      "Pickpocket",
+      3
+     ],
+     [
+      "Shock Blast",
+      2
+     ],
+     [
+      "Jeweled Colossus",
+      3
+     ],
+     [
+      "Blue Sentinel",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0917,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 1
+   },
+   "zufall": {
+    "ueberlappung": 0.0663,
+    "rad_treffer": 0.05,
+    "rad_abdeckung": 0.05
+   }
+  },
+  {
+   "legende": "Poppy, Keeper of the Hammer",
+   "decks": 3,
+   "pool": 298,
+   "effizienz": {
+    "ueberlappung": 0.0333,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 3
+   },
+   "vorschlag": {
+    "champion": "Poppy - Paragon",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Decree of Unity",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Burn Away",
+      2
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Dune Devourer",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0583,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 3
+   },
+   "zufall": {
+    "ueberlappung": 0.0646,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0
+   }
+  },
+  {
+   "legende": "Pyke, Bloodharbor Ripper",
+   "decks": 3,
+   "pool": 284,
+   "effizienz": {
+    "ueberlappung": 0.0917,
+    "rad_treffer": 0.25,
+    "rad_abdeckung": 0.1429,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 7
+   },
+   "vorschlag": {
+    "champion": "Pyke - Returned",
+    "karten": [
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Decree of Discord",
+      3
+     ],
+     [
+      "Forbidden Technique",
+      3
+     ],
+     [
+      "Acceptable Losses",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      3
+     ],
+     [
+      "Dancing Grenade",
+      3
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      3
+     ],
+     [
+      "Xerath - Freed",
+      2
+     ],
+     [
+      "Renekton - Rage Fueled",
+      3
+     ],
+     [
+      "Twisted Fate - Gambler",
+      2
+     ],
+     [
+      "Void Drone",
+      3
+     ],
+     [
+      "Angler Wyrm",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 7
+   },
+   "zufall": {
+    "ueberlappung": 0.0513,
+    "rad_treffer": 0.2017,
+    "rad_abdeckung": 0.0429
+   }
+  },
+  {
+   "legende": "Renekton, Butcher of the Sands",
+   "decks": 3,
+   "pool": 293,
+   "effizienz": {
+    "ueberlappung": 0.1083,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 2
+   },
+   "vorschlag": {
+    "champion": "Renekton - Rage Fueled",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Hold 'Em",
+      3
+     ],
+     [
+      "Dancing Grenade",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Burn Away",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      3
+     ],
+     [
+      "Xerath - Freed",
+      3
+     ],
+     [
+      "Renekton - Rage Fueled",
+      2
+     ],
+     [
+      "Battering Ram",
+      2
+     ],
+     [
+      "Falling Star",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 2
+   },
+   "zufall": {
+    "ueberlappung": 0.0529,
+    "rad_treffer": 0.025,
+    "rad_abdeckung": 0.025
+   }
+  },
+  {
+   "legende": "Rumble, Mechanized Menace",
+   "decks": 3,
+   "pool": 286,
+   "effizienz": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 2
+   },
+   "vorschlag": {
+    "champion": "Rumble - Hotheaded",
+    "karten": [
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Resource Extractor",
+      3
+     ],
+     [
+      "Parallel Convergence",
+      3
+     ],
+     [
+      "Dancing Grenade",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      3
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Jayce - Man of Progress",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      2
+     ],
+     [
+      "Xerath - Freed",
+      3
+     ],
+     [
+      "Renekton - Rage Fueled",
+      2
+     ],
+     [
+      "Battering Ram",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.1,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 2
+   },
+   "zufall": {
+    "ueberlappung": 0.0762,
+    "rad_treffer": 0.0417,
+    "rad_abdeckung": 0.05
+   }
+  },
+  {
+   "legende": "Seraphine, Starry-Eyed Songstress",
+   "decks": 3,
+   "pool": 291,
+   "effizienz": {
+    "ueberlappung": 0.1,
+    "rad_treffer": 0.5,
+    "rad_abdeckung": 0.4,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 5
+   },
+   "vorschlag": {
+    "champion": "Seraphine - Inspiring",
+    "karten": [
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Concert Poster",
+      3
+     ],
+     [
+      "Decree of Unity",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      2
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Dune Devourer",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.3333,
+    "rad_abdeckung": 0.2,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 5
+   },
+   "zufall": {
+    "ueberlappung": 0.0512,
+    "rad_treffer": 0.1908,
+    "rad_abdeckung": 0.13
+   }
+  },
+  {
+   "legende": "Shen, Eye of Twilight",
+   "decks": 3,
+   "pool": 293,
+   "effizienz": {
+    "ueberlappung": 0.1,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 1
+   },
+   "vorschlag": {
+    "champion": "Shen - Scourge of Shadows",
+    "karten": [
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Concert Poster",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "Ki Burst",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Astral Heron",
+      3
+     ],
+     [
+      "Monch",
+      2
+     ],
+     [
+      "Fiora - Victorious",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.05,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 1
+   },
+   "zufall": {
+    "ueberlappung": 0.0517,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0
+   }
+  },
+  {
+   "legende": "Sivir, Battle Mistress",
+   "decks": 3,
+   "pool": 290,
+   "effizienz": {
+    "ueberlappung": 0.0833,
+    "rad_treffer": 0.25,
+    "rad_abdeckung": 0.0769,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 13
+   },
+   "vorschlag": {
+    "champion": "Sivir - Mercenary",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Overloaded Traveler",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      3
+     ],
+     [
+      "Hold 'Em",
+      3
+     ],
+     [
+      "On the Hunt",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Rampage",
+      3
+     ],
+     [
+      "Burn Away",
+      2
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Twisted Fate - Gambler",
+      3
+     ],
+     [
+      "Shadowblade Lurker",
+      2
+     ],
+     [
+      "Lee Sin - Centered",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0667,
+    "rad_treffer": 0.3333,
+    "rad_abdeckung": 0.0769,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 13
+   },
+   "zufall": {
+    "ueberlappung": 0.0688,
+    "rad_treffer": 0.2433,
+    "rad_abdeckung": 0.05
+   }
+  },
+  {
+   "legende": "Teemo, Swift Scout",
+   "decks": 3,
+   "pool": 283,
+   "effizienz": {
+    "ueberlappung": 0.0667,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 5,
+    "rad_echt": 7
+   },
+   "vorschlag": {
+    "champion": "Teemo - Scout",
+    "karten": [
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Resource Extractor",
+      3
+     ],
+     [
+      "Decree of Discord",
+      3
+     ],
+     [
+      "Parallel Convergence",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      3
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      3
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Jayce - Man of Progress",
+      2
+     ],
+     [
+      "Pickpocket",
+      3
+     ],
+     [
+      "Temporal Breach",
+      3
+     ],
+     [
+      "Shadowblade Lurker",
+      2
+     ],
+     [
+      "Angler Wyrm",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0667,
+    "rad_treffer": 0.3333,
+    "rad_abdeckung": 0.1429,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 7
+   },
+   "zufall": {
+    "ueberlappung": 0.0629,
+    "rad_treffer": 0.1417,
+    "rad_abdeckung": 0.0429
+   }
+  },
+  {
+   "legende": "Viktor, Herald of the Arcane",
+   "decks": 3,
+   "pool": 291,
+   "effizienz": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 3
+   },
+   "vorschlag": {
+    "champion": "Viktor - Leader",
+    "karten": [
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Scrutinizing Scope",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Chemtech Cask",
+      3
+     ],
+     [
+      "Concert Poster",
+      3
+     ],
+     [
+      "Decree of Unity",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Grumpy Rockbear",
+      2
+     ],
+     [
+      "Mega-Mech",
+      3
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Dune Devourer",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.025,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 2,
+    "rad_echt": 3
+   },
+   "zufall": {
+    "ueberlappung": 0.045,
+    "rad_treffer": 0.025,
+    "rad_abdeckung": 0.0167
+   }
+  },
+  {
+   "legende": "Vi, Piltover Enforcer",
+   "decks": 3,
+   "pool": 292,
+   "effizienz": {
+    "ueberlappung": 0.0,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 4
+   },
+   "vorschlag": {
+    "champion": "Vi - Destructive",
+    "karten": [
+     [
+      "Cruel Patron",
+      3
+     ],
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Tactical Retreat",
+      3
+     ],
+     [
+      "Galio - Indefatigable",
+      3
+     ],
+     [
+      "Undying Loyalty",
+      3
+     ],
+     [
+      "Concert Poster",
+      3
+     ],
+     [
+      "Forbidden Technique",
+      3
+     ],
+     [
+      "Zaun Punk",
+      3
+     ],
+     [
+      "Sacred Protector",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      2
+     ],
+     [
+      "Stalking Wolf",
+      2
+     ],
+     [
+      "Renekton - Rage Fueled",
+      3
+     ],
+     [
+      "Dune Devourer",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 4
+   },
+   "zufall": {
+    "ueberlappung": 0.0542,
+    "rad_treffer": 0.0167,
+    "rad_abdeckung": 0.0125
+   }
+  },
+  {
+   "legende": "Volibear, Relentless Storm",
+   "decks": 3,
+   "pool": 293,
+   "effizienz": {
+    "ueberlappung": 0.0583,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 6
+   },
+   "vorschlag": {
+    "champion": "Volibear - Furious",
+    "karten": [
+     [
+      "Decree of Strength",
+      3
+     ],
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Stare Down",
+      3
+     ],
+     [
+      "Sabotage",
+      3
+     ],
+     [
+      "Hold 'Em",
+      3
+     ],
+     [
+      "Dancing Grenade",
+      3
+     ],
+     [
+      "Mountain Drake",
+      3
+     ],
+     [
+      "Burn Away",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      3
+     ],
+     [
+      "Xerath - Freed",
+      3
+     ],
+     [
+      "Renekton - Rage Fueled",
+      2
+     ],
+     [
+      "Battering Ram",
+      2
+     ],
+     [
+      "Falling Star",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.15,
+    "rad_treffer": 1.0,
+    "rad_abdeckung": 0.1667,
+    "rad_vorgeschlagen": 1,
+    "rad_echt": 6
+   },
+   "zufall": {
+    "ueberlappung": 0.0379,
+    "rad_treffer": 0.0,
+    "rad_abdeckung": 0.0
+   }
+  },
+  {
+   "legende": "Yasuo, Unforgiven",
+   "decks": 3,
+   "pool": 285,
+   "effizienz": {
+    "ueberlappung": 0.0333,
+    "rad_treffer": 0.6667,
+    "rad_abdeckung": 0.2222,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 9
+   },
+   "vorschlag": {
+    "champion": "Yasuo - Remorseful",
+    "karten": [
+     [
+      "Decree of Discord",
+      3
+     ],
+     [
+      "Acceptable Losses",
+      3
+     ],
+     [
+      "Ol' Poro",
+      3
+     ],
+     [
+      "The Waters' Wage",
+      3
+     ],
+     [
+      "Orianna - Exquisite",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      3
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Astral Heron",
+      3
+     ],
+     [
+      "Monch",
+      2
+     ],
+     [
+      "Twisted Fate - Gambler",
+      3
+     ],
+     [
+      "Shadowblade Lurker",
+      2
+     ],
+     [
+      "Party Favors",
+      3
+     ],
+     [
+      "Find Your Center",
+      3
+     ],
+     [
+      "Harpoon Squad",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.0417,
+    "rad_treffer": 0.6667,
+    "rad_abdeckung": 0.2222,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 9
+   },
+   "zufall": {
+    "ueberlappung": 0.0629,
+    "rad_treffer": 0.2167,
+    "rad_abdeckung": 0.05
+   }
+  },
+  {
+   "legende": "Ziggs, Hexplosives Expert",
+   "decks": 3,
+   "pool": 284,
+   "effizienz": {
+    "ueberlappung": 0.125,
+    "rad_treffer": 0.5,
+    "rad_abdeckung": 0.2857,
+    "rad_vorgeschlagen": 4,
+    "rad_echt": 7
+   },
+   "vorschlag": {
+    "champion": "Ziggs - Explosive",
+    "karten": [
+     [
+      "Detonate",
+      3
+     ],
+     [
+      "Decree of Discord",
+      3
+     ],
+     [
+      "Forbidden Technique",
+      3
+     ],
+     [
+      "Acceptable Losses",
+      3
+     ],
+     [
+      "Ziggs - Explosive",
+      2
+     ],
+     [
+      "Dancing Grenade",
+      3
+     ],
+     [
+      "Walking Roost",
+      3
+     ],
+     [
+      "Shimmering Swimmer",
+      3
+     ],
+     [
+      "Perched Grimwyrm",
+      3
+     ],
+     [
+      "Xerath - Freed",
+      2
+     ],
+     [
+      "Renekton - Rage Fueled",
+      3
+     ],
+     [
+      "Twisted Fate - Gambler",
+      3
+     ],
+     [
+      "Void Drone",
+      3
+     ],
+     [
+      "Angler Wyrm",
+      2
+     ]
+    ]
+   },
+   "might_kosten": {
+    "ueberlappung": 0.05,
+    "rad_treffer": 0.6667,
+    "rad_abdeckung": 0.2857,
+    "rad_vorgeschlagen": 3,
+    "rad_echt": 7
+   },
+   "zufall": {
+    "ueberlappung": 0.0583,
+    "rad_treffer": 0.1333,
+    "rad_abdeckung": 0.0357
+   }
+  }
+ ]
+}
