@@ -17,6 +17,31 @@ Vorlage:
 
 ---
 
+## 2026-12-17 · #54 / PR #? · Effekt-Inventur aller Sets
+
+- **Ziel:** Alle Kartentexte Effekttypen zuordnen; Häufigkeit, Anteil im neuesten Set,
+  Gold-Abdeckung; daraus eine Reihenfolge für künftige Parser-Runden. Nur Analyse.
+- **Versucht:** `scripts/effekt_inventur.py`: 963 spielbare Karten (ohne Promo, Runen,
+  Schlachtfelder, Legenden), Sätze ohne Erinnerungstext und Keyword-Zeilen, 25 Effekttypen per
+  Stichwort (ein Satz kann mehrere haben). Lücke = Sätze, die der Parser selbst als nicht
+  verstanden meldet. Priorität (vorab festgelegt) = Mittel aus Anteil der Karten mit Lücke über
+  alle Sets und im neuesten Set. Gold-Liste (#50) aus dem Stufe-2-Thread
+  (`/mnt/project-files/nachtplan/gold_karten.json`, 60/60 Karten gefunden).
+- **Nicht funktioniert:** Die Lücke ist eine Untergrenze: Laut #49 erkennt die Parser-Zählung
+  viele falsch ausgeführte Sätze nicht. 160 Karten (16,6 %) haben mindestens einen Satz ohne
+  Typ ("Sonstiges", ohne Rang): Regelausnahmen wie "Opponents can't play spells this turn".
+- **Messwerte:** `results/effekt_inventur_90cbf08.{json,md}`. Reihenfolge: 1 Might/Buff
+  (75 Karten mit Lücke, davon 8 RAD), 2 Bewegen (47/10), 3 Karte aus anderer Zone spielen
+  (29/11), 4 Erschöpfen (40/9), 5 Ablage/Recyceln (42/8), 6 Schaden (40/6). Gold deckt Buff mit
+  17 Karten ab, Bewegen nur mit 6, "aus anderer Zone spielen" mit 4, Kopieren/Tauschen und Konter
+  gar nicht. Keine Engine-Messung (nichts in `riftbound/` geändert).
+- **Offene Fragen:** Aufgabe 3 des Nachtplans zielt auf Schaden (häufigster Typ in #49, dort
+  nach erstem Treffer gezählt). Mit Mehrfachzuordnung steht Schaden nur auf Rang 6; Buff und
+  Bewegen haben mehr Lücken. Für die nächste Runde nach Aufgabe 3 Buff/Bewegen erwägen;
+  Bewegen und "aus anderer Zone spielen" sind im Gold-Set dünn besetzt (6 bzw. 4 Karten).
+
+---
+
 ## 2026-12-17 · #51 / PR #52 · Karten-Bewertung ohne Simulation
 
 - **Ziel:** Neue Karten ohne Engine einschätzen: Effizienz-Kurve aus älteren Sets, Bewertungsmodell
