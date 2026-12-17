@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # Rückwärtstest liest alte Parser-Stände per git show
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -18,8 +20,10 @@ jobs:
         run: pip install -r requirements.txt
       - name: Tests ausführen
         run: python -m pytest -q
-      - name: Turnierlisten vollständig und Parser-Abdeckung nicht gesunken (#13)
+      - name: Turnierlisten vollständig und ehrliche Parser-Abdeckung nicht gesunken (#13, #50)
         run: python scripts/parser_coverage.py --check
+      - name: Gold-Kennzahl nicht gesunken (#50)
+        run: python scripts/gold_set.py --check
       - name: Meta-Radar läuft durch (echte Daten)
         run: python scripts/meta_radar.py --legend Sett
 

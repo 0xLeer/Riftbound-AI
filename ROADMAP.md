@@ -32,11 +32,18 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | Bot: LookaheadBot als Messbot (40 Partien): Feld-r +0,39 / +0,41 statt +0,31 / +0,29 | erledigt | #37 |
 | Fähigkeiten der restlichen Legenden: Evelynn verworfen, fehlende Legenden schon überschätzt | erledigt | #9 |
 | Bot: Showdowns/Konter vorausrechnen, Gewichte per Self-Play (alle verworfen, Matchup-r bleibt ~0,2) | erledigt | #42 |
+| Engine gegen offizielle Core Rules prüfen: Regeln in `docs/regeln/`, 26 Lücken in `reports/regel-luecken.md` | erledigt (PR #64) | #63 |
+| Regel-Fix L2 + L7: SHIELD/ASSAULT beim Sterben, Kampfsieg nur ohne Patt (Übernahmeregel verletzt: Seed 2 MAE 21,7 → 22,5; von Kemal trotzdem übernommen) | erledigt (PR #68, #69) | #65 |
+| Regel-Fix L6 + L3: Ausrüstung bleibt beim Tod, Entfernung trifft Basis-Einheiten | offen | #70 |
 
 ## Stufe 2: Neue Sets automatisch einlesen
 
-**Ziel-Messwert:** Bei einem neuen Set versteht der Parser **≥ 90 %** der Kartentexte in den
-Turnierlisten (Ausgangswert 67,7 %, erreicht 90,0 % am 16.12.2026, jetzt 90,9 %; je Karte 63,5 %), und `import_meta.py` meldet **0 fehlende Karten**, ohne Handarbeit.
+**Ziel-Messwert (seit #50):** Gold-Kennzahl `scripts/gold_set.py`: auf dem zurückgehaltenen neuesten Set
+**≥ 70 %** der Gold-Karten korrekt ausgeführt, auf den bekannten Sets **≥ 80 %**, und `import_meta.py` meldet
+**0 fehlende Karten**, ohne Handarbeit (Zielwerte als Vorschlag, von Kemal zu bestätigen).
+**Stand (Ausgangswert, Commit c7a9fca, Code wie main ae8f160 plus Zählung):** bekannte Sets 12/40 (30 %), Radiance 3/20 (15 %).
+Nebenwert ehrliche Parser-Abdeckung: Turnierlisten 66,3 %, je Karte 44,5 % (die alte Zählung mit 90,9 % / 63,5 %
+überschätzte, siehe Rückwärtstest #49).
 
 | Aufgabe | Status | Issue |
 |---|---|---|
@@ -46,7 +53,9 @@ Turnierlisten (Ausgangswert 67,7 %, erreicht 90,0 % am 16.12.2026, jetzt 90,9 %;
 | Kartendaten-Update ohne Handarbeit (`fetch_data.py`, `sets.json` inkl. Radiance/Legacy) | erledigt | #12 |
 | CI-Prüfung: fehlende Karten und Parser-Abdeckung (`parser_coverage.py --check`, Ratsche `MIN_COVERAGE`) | erledigt | #13 |
 | Legacy (LGC) einlesen und Abdeckung pro Set prüfen, sobald die Karten in der Galerie stehen (ab 29.01.2027) | offen | #36 |
-| Parser: Abdeckung je Karte (alle Karten einmal) auf 80 % für neue Sets | in Arbeit (63,5 %) | #43 |
+| Parser: Abdeckung je Karte (alle Karten einmal) auf 80 % für neue Sets | abgelöst durch #50 (Gold-Kennzahl) | #43 |
+| Rückwärtstest: Parser vor Radiance gegen Radiance (Stichprobe 0 von 20 korrekt) | erledigt (PR #60 gemergt 17.12.) | #49 |
+| Ehrliche Kennzahl: Gold-Set mit 60 geprüften Karten, ehrliche Abdeckungszählung | erledigt (PR #61 gemergt 17.12.) | #50 |
 
 ## Stufe 3: Deck-Optimierer
 
@@ -80,8 +89,23 @@ Stands mit Rangkorrelation **≥ 0,6** voraus; ein Update dauert **≤ 30 Min.**
 
 ## Nächster Schritt
 
+**Kurswechsel Kemal (17.12.2026): keine Parser-Runden mehr.** Grundlage ist jetzt die Lückenliste
+`reports/regel-luecken.md` (#63, Engine gegen die offiziellen Core Rules in `docs/regeln/`). Gemessen wird
+weiter an der Gold-Kennzahl (#50, Ausgangswert bekannte Sets 12/40, Radiance 3/20).
+
 Stufe 1 ist ohne Ziel abgeschlossen: Weder Legenden-Mechaniken noch stärkere Bots (#42) heben die
 Matchup-r über ~0,2 (Ziel +0,40). **Entscheidung Kemal (16.12.2026): Stufe 1 pausiert, Parser zuerst.**
 Stufe 1 wird wieder aufgenommen, wenn Stufe 2 den Parser weiter ausgebaut hat: dann mit
 `scripts/messung.py` (inkl. Kreuzvalidierung) prüfen, ob die Matchup-r steigt. Ein MCTS-Bot bleibt die
 letzte Bot-Idee, ist aber teuer (Messung eher lokal über Nacht) und nach #42 wenig aussichtsreich.
+
+**Kurswechsel Kemal (17.12.2026): keine weiteren Parser-Runden, Engine an die offiziellen Regeln
+angleichen.** Die Prüfung (#63) fand 26 Abweichungen, darunter keine Chain, SHIELD/ASSAULT ohne Wirkung
+aufs Überleben, Entfernung ohne Basis-Ziele und Schlachtfelder ohne Wirkung. Nächster Schritt: #65
+(L2 + L7, klein und gut testbar), mit Messung nach der Übernahmeregel. Danach L6 + L3, L9, dann L4 und L1.
+
+**Stand 17.12. abends:** #65 ist gemessen. Der regelrichtige Fix (L2 + L7) verschlechtert den MAE auf Seed 2
+um 0,8 Pkt. (Grenze +0,5), vermutlich weil andere Lücken die fehlende SHIELD-Wirkung bisher ausgleichen.
+**Kemal hat ihn bewusst übernommen (PR #68)**; neue Messbasis `7a10aeb` (`results/messung_7a10aeb.json`).
+**Offen, Entscheidung Kemal:** ob Regel-Fixes künftig generell nach Regeltreue statt Übernahmeregel
+übernommen werden. Nächster Schritt: #70 (L6 + L3).
