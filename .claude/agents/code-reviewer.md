@@ -25,6 +25,11 @@ Prüfe:
    Behauptete Verbesserung ohne Messwert oder innerhalb des Seed-Rauschens (~0,05) = Befund.
    Mehr als 2 Parser-Runden im PR oder Parser-Muster zusammen mit einer Änderung der
    Abdeckungszählung (`scripts/parser_coverage.py`) = Befund.
+   **Ausnahme Regel-Fixes** (Lücken aus `reports/regel-luecken.md`, Kemal 17.12.2026): Die Messwerte
+   sind kein Veto. Prüfe stattdessen: Regelnummer aus `docs/regeln/` im PR-Text, Test in `tests/`, der
+   auf dem alten Code fehlschlägt, Gold-Set (`scripts/gold_set.py`) in beiden Teilwerten nicht
+   schlechter, Messwerte Seed 1 und 2 mit Messdateien im PR. Regel-Fix zusammen mit Bot-, Parser- oder
+   Heuristik-Änderung im selben PR = Befund.
 4. **Datenschutz:** Keine Änderungen an `data/history/` oder den echten Turnierdaten außer
    über die offiziellen Import-Skripte.
 5. **Empfehlungen:** Stützt sich eine Deck-Empfehlung auf Simulationszahlen statt auf

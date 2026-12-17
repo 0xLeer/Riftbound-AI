@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: 16.12.2026 (nach PR #1, #22, #23). Status: **offen** / **in Arbeit** / **erledigt**.
+Stand: 17.12.2026 (nach PR #68, #69, #71: Kurswechsel zu Regel-Fixes, eigene Übernahmeregel für Regel-Fixes). Status: **offen** / **in Arbeit** / **erledigt**.
 Jede offene Aufgabe hat ein GitHub-Issue mit Label `stufe-1` bis `stufe-4`.
 Ein PR, der eine Aufgabe erledigt, schreibt `Closes #<nr>` in die Beschreibung.
 Nach jedem gemergten PR wird diese Datei aktualisiert (siehe `CLAUDE.md`).
@@ -110,5 +110,8 @@ aufs Überleben, Entfernung ohne Basis-Ziele und Schlachtfelder ohne Wirkung. N�
 **Stand 17.12. abends:** #65 ist gemessen. Der regelrichtige Fix (L2 + L7) verschlechtert den MAE auf Seed 2
 um 0,8 Pkt. (Grenze +0,5), vermutlich weil andere Lücken die fehlende SHIELD-Wirkung bisher ausgleichen.
 **Kemal hat ihn bewusst übernommen (PR #68)**; neue Messbasis `7a10aeb` (`results/messung_7a10aeb.json`).
-**Offen, Entscheidung Kemal:** ob Regel-Fixes künftig generell nach Regeltreue statt Übernahmeregel
-übernommen werden. Nächster Schritt: #70 (L6 + L3).
+**Entscheidung Kemal (17.12.2026):** Für alle Regel-Fixes aus `reports/regel-luecken.md` gilt eine eigene
+Übernahmeregel (Regelzitat, Tests schlagen auf altem Code fehl, Gold-Set nicht schlechter, Messung
+berichtet, aber kein Veto; siehe `CLAUDE.md`). **Nächster Schritt: #70 (L6 + L3)**: Ausrüstung bleibt beim
+Tod der Einheit in der Basis (719.5, 459.1), Entfernung trifft auch Einheiten in der Basis (191.3.a).
+Fertig, wenn der PR die vier Bedingungen erfüllt.
