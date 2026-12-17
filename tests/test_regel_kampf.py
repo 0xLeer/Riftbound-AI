@@ -22,16 +22,28 @@ def decks(cards):
     return [d for d in out if d]
 
 
-def _kampf(decks, att_card, dfn_card, att_kw=None, dfn_kw=None, dfn_stunned=False):
-    g = Game(decks[0], decks[1], seed=1)
+def _spiel(decks, dfn_deck=None):
+    """Spiel nach dem ersten start_turn; dfn_deck (falls gesetzt) gehört dem Verteidiger."""
+    a, b = decks[0], dfn_deck or decks[1]
+    g = Game(a, b, seed=1)
     g.start_turn()
+    if dfn_deck is not None and g.active == 1:   # gleicher Seed, gleiche Startreihenfolge: Decks tauschen
+        g = Game(b, a, seed=1)
+        g.start_turn()
+    return g
+
+
+def _kampf(decks, att_card, dfn_card, att_kw=None, dfn_kw=None, dfn_stunned=False,
+           dfn_extra=(), dfn_deck=None, decree=False):
+    g = _spiel(decks, dfn_deck)
     p, o = g.active, 1 - g.active
     bf = g.battlefields[0]
     bf.units.clear()
     bf.controller = o
     dfn = Unit(dfn_card, o, exhausted=False, temp_kw=dict(dfn_kw or {}), stunned=dfn_stunned)
     att = Unit(att_card, p, exhausted=False, temp_kw=dict(att_kw or {}))
-    bf.units += [dfn, att]
+    bf.units += [dfn, att] + [Unit(c, o, exhausted=False) for c in dfn_extra]
+    g.decree = decree
     events = []
     orig = g._trigger
     g._trigger = lambda u, ev, *a, **k: (events.append((u, ev)), orig(u, ev, *a, **k))[1]
@@ -79,3 +91,27 @@ def test_kampfsieg_wenn_allein_uebrig(cards, decks):
     g, att, dfn, events = _kampf(decks, cards["Vanguard Sergeant"], cards["Shipyard Skulker"])
     assert dfn not in g.battlefields[0].units
     assert (att, "win_combat") in events
+
+
+def test_shield_bei_verteilung_auf_mehrere_ziele(cards, decks):
+    # 8 Schaden auf 3er mit SHIELD 2 (Kampf-Might 5) und 4er: erst der 4er (4), Rest 4 reicht nicht für 5.
+    g, att, dfn, _ = _kampf(decks, cards["Mega-Mech"], cards["Shipyard Skulker"], dfn_kw={"SHIELD": 2},
+                            dfn_extra=(cards["Vanguard Sergeant"],))
+    bf = g.battlefields[0]
+    assert dfn in bf.units
+    assert not [u for u in bf.units if u.card.name == "Vanguard Sergeant"]
+
+
+def test_decree_toetet_trotz_shield(cards, decks):
+    # Imperial Decree: jeder Schaden ist tödlich, SHIELD ändert daran nichts.
+    g, att, dfn, _ = _kampf(decks, cards["Vanguard Sergeant"], cards["Shipyard Skulker"], dfn_kw={"SHIELD": 2},
+                            decree=True)
+    assert dfn not in g.battlefields[0].units
+
+
+def test_legenden_kampfbonus_zaehlt_beim_sterben(cards, decks):
+    # Master Yi: allein verteidigende Einheit hat +2 Might; 3er überlebt so 4 Schaden.
+    yi = next(d for d in decks if d.legend.name == "Master Yi - Wuju Bladesman")
+    g, att, dfn, _ = _kampf(decks, cards["Vanguard Sergeant"], cards["Shipyard Skulker"], dfn_deck=yi)
+    assert g.legends[dfn.owner].is_("master yi - wuju bladesman")
+    assert dfn in g.battlefields[0].units
