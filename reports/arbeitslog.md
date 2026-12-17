@@ -17,6 +17,33 @@ Vorlage:
 
 ---
 
+## 2026-12-17 · #56 / PR #57 · Simulator-Diagnose: Wie viele Karteneffekte wirken?
+
+- **Ziel:** In 20 simulierten Partien mit Top-Decks zählen, wie oft ein Karteneffekt laut Text
+  hätte auslösen müssen und wie oft die Engine ihn ausführt; prüfen, ob das den Befund
+  "Sim zählt nur Might" erklärt. Nur Analyse, `engine.py` unverändert.
+- **Versucht:** `scripts/sim_diagnose.py`: LookaheadBot, die 5 meistgespielten Legenden
+  (Vex, Nasus, Kai'Sa, Irelia, Lillia) mit ihrem bestplatzierten Turnierdeck, jedes Paar zweimal
+  mit getauschten Plätzen (Seed 1). Zählwerk per Monkeypatch nur in der echten Partie, nicht in
+  den Vorausrechnungen des Bots. "Erwartet" kommt aus einer eigenen Text-Erkennung der Auslöser
+  (unabhängig vom Parser), "ausgelöst" heißt: Engine hat einen Effekt mit Handler ausgeführt.
+- **Nicht funktioniert:** Erste Text-Erkennung verwechselte "When I move from" mit "When I move"
+  (Lillia - Fae Fawn fälschlich 0/10), korrigiert vor der Ergebnisdatei. "Ausgelöst" sagt nicht,
+  ob der Effekt richtig wirkt; das misst das Gold-Set (#50, dort 12/40 bekannte und 3/20
+  Radiance-Karten korrekt). Statische Sätze (25 % der Effekt-Sätze in den Decks) und Fähigkeiten
+  sind nicht gemessen.
+- **Messwerte:** `results/sim_diagnose_2856cc5.{json,md}`. 376 Gelegenheiten, 359 ausgeführt (95 %);
+  Zauber 307 von 349 Effekt-Sätzen (88 %). Einzige deutliche Lücke: Tod-Auslöser 8 von 25
+  (Scuttle Crab: DEATHKNELL-Satz wird still verworfen, 0 von 17). Häufigste ausgeführte Effekte:
+  Ziehen 174, Schaden 42, Might + 38, Might − 36. Keine Engine-Messung (nichts in `riftbound/`).
+- **Offene Fragen:** Der Befund erklärt "Sim zählt nur Might" **nicht** über fehlende Auslöser:
+  Fast alle Effekte werden ausgeführt. Wahrscheinlicher sind falsch oder zu schwach ausgeführte
+  Effekte (Gold-Set: ein Viertel korrekt), fehlende statische Effekte und die Bewertung des Bots.
+  Nächster Schritt dazu: die Gold-Fehler nach Effektart auswerten; 20 Partien mit 5 Decks sind
+  eine kleine Stichprobe (Radiance-Spezialmechaniken kaum dabei).
+
+---
+
 ## 2026-12-17 · #51 / PR #52 · Karten-Bewertung ohne Simulation
 
 - **Ziel:** Neue Karten ohne Engine einschätzen: Effizienz-Kurve aus älteren Sets, Bewertungsmodell

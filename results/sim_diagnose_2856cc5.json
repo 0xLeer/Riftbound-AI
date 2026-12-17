@@ -1,0 +1,672 @@
+{
+ "commit": "2856cc5452978e0a93b4a4989e52c46b50e871c6",
+ "datum": "2026-12-17",
+ "satzarten_in_decks": {
+  "sofort": {
+   "saetze_kopien": 170,
+   "anteil": 0.528
+  },
+  "statisch": {
+   "saetze_kopien": 80,
+   "anteil": 0.2484
+  },
+  "ausloeser": {
+   "saetze_kopien": 72,
+   "anteil": 0.2236
+  }
+ },
+ "nie_gespielt_je_deck": {
+  "Vex (Brazil Showdown (São Paulo, Brazil) #5)": [
+   "Defy",
+   "Emperor's Divide"
+  ],
+  "Nasus (Convergence V #3)": [
+   "Defy",
+   "Twilight Shroud"
+  ],
+  "Kai'Sa (Showdown Series #2)": [
+   "Ferrous Forerunner",
+   "Perfect Execution"
+  ],
+  "Irelia (Budapest Showdown - Main event #2)": [
+   "Defiant Dance",
+   "Defy",
+   "Flash",
+   "Ride the Wind",
+   "Twilight Shroud"
+  ],
+  "Lillia (Gold Rush 2026 Saturday #1)": [
+   "Defy",
+   "Twilight Shroud"
+  ]
+ },
+ "effektarten_ausgefuehrt": {
+  "draw": 174,
+  "damage": 42,
+  "pump": 38,
+  "shrink": 36,
+  "displace": 32,
+  "tokens": 26,
+  "channel": 23,
+  "shrink_all": 21,
+  "pump_self": 16,
+  "bounce": 16,
+  "stun": 15,
+  "swap_places": 7,
+  "ready": 7,
+  "discard": 7,
+  "gold": 6,
+  "ready_runes": 5,
+  "empower_here": 4,
+  "swap_might": 4,
+  "extra_turn": 3,
+  "pump_if_alone": 3,
+  "blink": 2,
+  "exhaust_own": 2,
+  "damage_everyone": 2,
+  "score": 2,
+  "return_this": 2,
+  "heal_here": 2,
+  "bounce_both": 1
+ },
+ "partien": 20,
+ "bot": "lookahead",
+ "seed": 1,
+ "decks": [
+  "Vex (Brazil Showdown (São Paulo, Brazil) #5)",
+  "Nasus (Convergence V #3)",
+  "Kai'Sa (Showdown Series #2)",
+  "Irelia (Budapest Showdown - Main event #2)",
+  "Lillia (Gold Rush 2026 Saturday #1)"
+ ],
+ "siege_erster_sitz": 12,
+ "gelegenheiten": 376,
+ "ausgeloest": 359,
+ "quote": 0.9548,
+ "ausgeloest_ohne_textausloeser": 14,
+ "je_ereignis": {
+  "resolve": {
+   "gelegenheiten": 200,
+   "ausgeloest": 200,
+   "quote": 1.0
+  },
+  "play": {
+   "gelegenheiten": 105,
+   "ausgeloest": 105,
+   "quote": 1.0
+  },
+  "death": {
+   "gelegenheiten": 25,
+   "ausgeloest": 8,
+   "quote": 0.32
+  },
+  "spell_cast": {
+   "gelegenheiten": 16,
+   "ausgeloest": 16,
+   "quote": 1.0
+  },
+  "conquer": {
+   "gelegenheiten": 16,
+   "ausgeloest": 16,
+   "quote": 1.0
+  },
+  "move_from": {
+   "gelegenheiten": 12,
+   "ausgeloest": 12,
+   "quote": 1.0
+  },
+  "hold": {
+   "gelegenheiten": 2,
+   "ausgeloest": 2,
+   "quote": 1.0
+  }
+ },
+ "zauber_saetze": 349,
+ "zauber_saetze_ausgefuehrt": 307,
+ "zauber_satz_quote": 0.8797,
+ "gespielte_karten": 59,
+ "karten_mit_erwartetem_effekt": 44,
+ "karten_nie_ausgeloest": [],
+ "aktivierungen": {},
+ "je_karte": [
+  {
+   "karte": "Scuttle Crab",
+   "typ": "Einheit",
+   "ereignisse": [
+    "death",
+    "play"
+   ],
+   "gelegenheiten": 40,
+   "ausgeloest": 23,
+   "quote": 0.575,
+   "ohne_textausloeser": 0,
+   "gespielt": 23
+  },
+  {
+   "karte": "Back Off",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 15,
+   "ausgeloest": 15,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 15
+  },
+  {
+   "karte": "Battle Preparations",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 5,
+   "ausgeloest": 5,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 5
+  },
+  {
+   "karte": "Bedeviling Stranger",
+   "typ": "Einheit",
+   "ereignisse": [
+    "play"
+   ],
+   "gelegenheiten": 9,
+   "ausgeloest": 9,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 9
+  },
+  {
+   "karte": "Bellows Breath",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 13,
+   "ausgeloest": 13,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 13
+  },
+  {
+   "karte": "Bilgewater Tracker",
+   "typ": "Einheit",
+   "ereignisse": [
+    "play"
+   ],
+   "gelegenheiten": 7,
+   "ausgeloest": 7,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 7
+  },
+  {
+   "karte": "Blastcone Fae",
+   "typ": "Einheit",
+   "ereignisse": [
+    "play"
+   ],
+   "gelegenheiten": 3,
+   "ausgeloest": 3,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 3
+  },
+  {
+   "karte": "Charm",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 18,
+   "ausgeloest": 18,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 18
+  },
+  {
+   "karte": "Consult the Past",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 1,
+   "ausgeloest": 1,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 1
+  },
+  {
+   "karte": "Discipline",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 30,
+   "ausgeloest": 30,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 30
+  },
+  {
+   "karte": "En Garde",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 3,
+   "ausgeloest": 3,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 3
+  },
+  {
+   "karte": "Evelynn - Entrancing",
+   "typ": "Einheit",
+   "ereignisse": [
+    "play"
+   ],
+   "gelegenheiten": 12,
+   "ausgeloest": 12,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 12
+  },
+  {
+   "karte": "Falling Star",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 8,
+   "ausgeloest": 8,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 8
+  },
+  {
+   "karte": "Find Your Center",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 19,
+   "ausgeloest": 19,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 19
+  },
+  {
+   "karte": "Gust",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 4,
+   "ausgeloest": 4,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 4
+  },
+  {
+   "karte": "Hextech Ray",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 5,
+   "ausgeloest": 5,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 5
+  },
+  {
+   "karte": "Hunker Down",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 7,
+   "ausgeloest": 7,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 7
+  },
+  {
+   "karte": "Janna - Savior",
+   "typ": "Einheit",
+   "ereignisse": [
+    "play"
+   ],
+   "gelegenheiten": 2,
+   "ausgeloest": 2,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 2
+  },
+  {
+   "karte": "Kai'Sa - Survivor",
+   "typ": "Einheit",
+   "ereignisse": [
+    "conquer"
+   ],
+   "gelegenheiten": 8,
+   "ausgeloest": 8,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 8
+  },
+  {
+   "karte": "Lecturing Yordle",
+   "typ": "Einheit",
+   "ereignisse": [
+    "play"
+   ],
+   "gelegenheiten": 9,
+   "ausgeloest": 9,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 9
+  },
+  {
+   "karte": "Life from Stone",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 3,
+   "ausgeloest": 3,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 3
+  },
+  {
+   "karte": "Lillia - Fae Fawn",
+   "typ": "Einheit",
+   "ereignisse": [
+    "move_from"
+   ],
+   "gelegenheiten": 12,
+   "ausgeloest": 12,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 9
+  },
+  {
+   "karte": "Lonely Poro",
+   "typ": "Einheit",
+   "ereignisse": [
+    "death"
+   ],
+   "gelegenheiten": 7,
+   "ausgeloest": 7,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 8
+  },
+  {
+   "karte": "Nasus - Ascended",
+   "typ": "Einheit",
+   "ereignisse": [
+    "conquer"
+   ],
+   "gelegenheiten": 2,
+   "ausgeloest": 2,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 6
+  },
+  {
+   "karte": "Plundering Poro",
+   "typ": "Einheit",
+   "ereignisse": [
+    "conquer"
+   ],
+   "gelegenheiten": 6,
+   "ausgeloest": 6,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 9
+  },
+  {
+   "karte": "Ravenbloom Student",
+   "typ": "Einheit",
+   "ereignisse": [
+    "spell_cast"
+   ],
+   "gelegenheiten": 16,
+   "ausgeloest": 16,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 20
+  },
+  {
+   "karte": "Rebuke",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 3,
+   "ausgeloest": 3,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 3
+  },
+  {
+   "karte": "Sky Splitter",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 4,
+   "ausgeloest": 4,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 4
+  },
+  {
+   "karte": "Smoke Screen",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 7,
+   "ausgeloest": 7,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 7
+  },
+  {
+   "karte": "Smoke and Mirrors",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 5,
+   "ausgeloest": 5,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 5
+  },
+  {
+   "karte": "Sprite Burst",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 7,
+   "ausgeloest": 7,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 7
+  },
+  {
+   "karte": "Sprite Fountain",
+   "typ": "Ausrüstung",
+   "ereignisse": [],
+   "gelegenheiten": 0,
+   "ausgeloest": 0,
+   "quote": null,
+   "ohne_textausloeser": 7,
+   "gespielt": 7
+  },
+  {
+   "karte": "Star-Crossed",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 1,
+   "ausgeloest": 1,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 1
+  },
+  {
+   "karte": "Stupefy",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 26,
+   "ausgeloest": 26,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 26
+  },
+  {
+   "karte": "Switcheroo",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 4,
+   "ausgeloest": 4,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 4
+  },
+  {
+   "karte": "Tasty Faefolk",
+   "typ": "Einheit",
+   "ereignisse": [
+    "death"
+   ],
+   "gelegenheiten": 1,
+   "ausgeloest": 1,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 2
+  },
+  {
+   "karte": "Temporal Breach",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 2,
+   "ausgeloest": 2,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 2
+  },
+  {
+   "karte": "The Empyrean",
+   "typ": "Einheit",
+   "ereignisse": [
+    "play"
+   ],
+   "gelegenheiten": 8,
+   "ausgeloest": 8,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 8
+  },
+  {
+   "karte": "The Good Stuff",
+   "typ": "Ausrüstung",
+   "ereignisse": [
+    "hold"
+   ],
+   "gelegenheiten": 2,
+   "ausgeloest": 2,
+   "quote": 1.0,
+   "ohne_textausloeser": 7,
+   "gespielt": 7
+  },
+  {
+   "karte": "Thousand-Tailed Watcher",
+   "typ": "Einheit",
+   "ereignisse": [
+    "play"
+   ],
+   "gelegenheiten": 21,
+   "ausgeloest": 21,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 19
+  },
+  {
+   "karte": "Tideturner",
+   "typ": "Einheit",
+   "ereignisse": [
+    "play"
+   ],
+   "gelegenheiten": 7,
+   "ausgeloest": 7,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 7
+  },
+  {
+   "karte": "Time Warp",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 3,
+   "ausgeloest": 3,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 3
+  },
+  {
+   "karte": "Tornado Warrior",
+   "typ": "Einheit",
+   "ereignisse": [
+    "play"
+   ],
+   "gelegenheiten": 4,
+   "ausgeloest": 4,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 4
+  },
+  {
+   "karte": "Unchecked Power",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 2,
+   "ausgeloest": 2,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 2
+  },
+  {
+   "karte": "Void Seeker",
+   "typ": "Zauber",
+   "ereignisse": [
+    "resolve"
+   ],
+   "gelegenheiten": 5,
+   "ausgeloest": 5,
+   "quote": 1.0,
+   "ohne_textausloeser": 0,
+   "gespielt": 5
+  }
+ ]
+}
