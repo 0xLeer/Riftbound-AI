@@ -1,0 +1,1056 @@
+{
+ "set": "rad",
+ "parser_ref": "d55893b",
+ "code_head": "ae8f160",
+ "abdeckung_je_karte": {
+  "parser_ref": {
+   "unbekanntes_set": 0.443,
+   "saetze_unbekannt": [
+    101,
+    228
+   ],
+   "bekannte_sets": 0.4592,
+   "saetze_bekannt": [
+    552,
+    1202
+   ]
+  },
+  "parser_heute": {
+   "unbekanntes_set": 0.5575,
+   "saetze_unbekannt": [
+    126,
+    226
+   ],
+   "bekannte_sets": 0.6503,
+   "saetze_bekannt": [
+    770,
+    1184
+   ]
+  }
+ },
+ "nicht_erkannte_effekttypen": [
+  {
+   "typ": "Bewegen/Zurückholen",
+   "saetze": 16,
+   "beispiele": [
+    "Akali - Brash: The first time I move each turn, ADD 1R",
+    "Akali - Brash: The second time I move each turn, banish the top card of your Main Deck.",
+    "Angler Wyrm: They must move a unit they control to my battlefield"
+   ]
+  },
+  {
+   "typ": "Keyword vergeben",
+   "saetze": 15,
+   "beispiele": [
+    "Banner of Conquest: Friendly units here have ASSAULT",
+    "Clanging Sentry: Your Mechs have DISARM",
+    "Consult the Heavens: Give a unit SHIELD 2 this turn"
+   ]
+  },
+  {
+   "typ": "Zielwahl (Satzteil)",
+   "saetze": 12,
+   "beispiele": [
+    "Bedeviling Stranger: choose a battlefield.",
+    "Demon Shade: Choose a friendly unit",
+    "Demon Shade: choose one Move it to an open battlefield.Give it GANKING this turn if there are no open battlefields"
+   ]
+  },
+  {
+   "typ": "Schaden",
+   "saetze": 10,
+   "beispiele": [
+    "Armored Tusker: deal damage equal to my SHIELD to a unit at a battlefield",
+    "Avalanche: Deal 3 to all units in bases",
+    "Burn Away: BURN 2"
+   ]
+  },
+  {
+   "typ": "Might ändern/Buff",
+   "saetze": 10,
+   "beispiele": [
+    "Brawl: Give a unit ASSAULT this turn equal to its Might",
+    "Demacian Standard: When one or more friendly units attack here, give one of them +2 Might this turn",
+    "Ephemeral Ward: Your units have +2 Might"
+   ]
+  },
+  {
+   "typ": "Karte aus anderer Zone spielen",
+   "saetze": 9,
+   "beispiele": [
+    "Akali - Brash: Until your next Ending Phase, you may play that card",
+    "Chronobreak: for each, its owner plays that unit back to the same location or to their base, ignoring its cost",
+    "Clocktower Guardian: play it, ignoring its Energy cost"
+   ]
+  },
+  {
+   "typ": "Kosten/Rabatt",
+   "saetze": 9,
+   "beispiele": [
+    "Bloodscent Swarm: I cost 2 less for each battlefield you've conquered this turn",
+    "Dune Devourer: kill a friendly unit as an additional cost to play me.",
+    "Dune Devourer: I cost 2 less"
+   ]
+  },
+  {
+   "typ": "Töten/Zerstören",
+   "saetze": 6,
+   "beispiele": [
+    "An Offer You Can't Refuse: Kill a gear.",
+    "Ephemeral Ward: When you play a unit, kill this",
+    "Hexplosive Minefield: Kill any number of friendly Bomb tokens."
+   ]
+  },
+  {
+   "typ": "Bereit/Erschöpfen/Betäuben",
+   "saetze": 6,
+   "beispiele": [
+    "Angler Wyrm: exhaust: Choose an opponent.",
+    "Blade of the Exile: R or exhaust a friendly unit",
+    "Firebrand Raider: ready all enemy units"
+   ]
+  },
+  {
+   "typ": "Punkte/Schlachtfeld",
+   "saetze": 6,
+   "beispiele": [
+    "Bushwhack Trap: While you or an ally control this battlefield, that player may hide an additional card here",
+    "Evelynn - In Control: score 1 point",
+    "Explosimian: play three Bomb gear tokens to a single battlefield"
+   ]
+  },
+  {
+   "typ": "Karten ziehen/aufdecken",
+   "saetze": 6,
+   "beispiele": [
+    "Drakehound Packmaster: reveal the top card of each opponent's Main Deck.",
+    "Mechanical Bandit: draw it.",
+    "Raving Witness: reveal the top card of your Main Deck."
+   ]
+  },
+  {
+   "typ": "Runen/Ressourcen",
+   "saetze": 6,
+   "beispiele": [
+    "Forbidden Technique: When you play a card with Energy cost 7 or more, you may play this from your trash for 1RR.",
+    "Meticulous Restorationist: When you play a card with Energy cost 7 or more, you may play me from your trash for R",
+    "Remember the Fallen: Play up to 3 units and/or gear from your trash, each with Energy cost no more than 3 and Power cost no more than R, ignoring their costs"
+   ]
+  },
+  {
+   "typ": "Token erzeugen",
+   "saetze": 5,
+   "beispiele": [
+    "Amateur Demolitionist: play a Bomb gear token to a battlefield",
+    "An Offer You Can't Refuse: Its controller plays a Gold gear token exhausted",
+    "Satchel Charge: play a Bomb gear token to a battlefield"
+   ]
+  },
+  {
+   "typ": "Show Off (neue Mechanik)",
+   "saetze": 4,
+   "beispiele": [
+    "Battle Preparations: [Show Off] a gear",
+    "Gutter Guardian: [Show Off] a card with HIDDEN",
+    "Primordial Roar: [Show Off] a unit"
+   ]
+  },
+  {
+   "typ": "Ablage/Recyceln",
+   "saetze": 4,
+   "beispiele": [
+    "Coalesced Energy: At the end of your turn, recycle all your runes",
+    "Elnuk Herd: recycle me if I was played from face down",
+    "Raving Witness: Otherwise, recycle it"
+   ]
+  },
+  {
+   "typ": "Sonstiges",
+   "saetze": 3,
+   "beispiele": [
+    "Cataclysm: Opponents can't play spells this turn",
+    "Mechanical Bandit: At the start of your Beginning Phase, each player reveals the top card of their Main Deck.",
+    "Riven - Deserter: Use this ability only once each turn"
+   ]
+  }
+ ],
+ "stichprobe_seed": 2026,
+ "stichprobe": [
+  {
+   "name": "Detonation Amplifier",
+   "typ": "Gear",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, you may kill another friendly unit or gear to draw 1.\nFriendly DEATHKNELL effects here trigger an additional time.",
+   "skript_ref": {
+    "auslöser": {
+     "play": [
+      [
+       "draw",
+       {
+        "n": 1
+       }
+      ]
+     ]
+    },
+    "statisch": {
+     "deploy": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "Friendly DEATHKNELL effects here trigger an additional time"
+    ]
+   },
+   "skript_heute": {
+    "auslöser": {
+     "play": [
+      [
+       "draw",
+       {
+        "n": 1
+       }
+      ]
+     ]
+    },
+    "statisch": {
+     "deploy": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "Friendly DEATHKNELL effects here trigger an additional time"
+    ]
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "Zieht 1 ohne die Kosten „töte eigene Einheit/Ausrüstung“; die DEATHKNELL-Verdopplung wird nicht erkannt",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "DEATHKNELL-Verdopplung nicht erkannt; zieht 1, ohne vorher die eigene Einheit oder Ausrüstung zu töten",
+    "fehlerart": "nicht erkannt"
+   }
+  },
+  {
+   "name": "Nazuman Ntofo",
+   "typ": "Gear",
+   "text": "Equip 1 (1: Attach this to a unit you control.)\nSHIELD 2 (+2 Might while I'm a defender.)",
+   "skript_ref": {
+    "auslöser": {},
+    "statisch": {
+     "shield": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "Equip 1"
+    ]
+   },
+   "skript_heute": {
+    "auslöser": {},
+    "statisch": {
+     "shield": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "„Equip 1“ nicht erkannt, ohne static \"equip\" wird die Ausrüstung nie angelegt; SHIELD bleibt wirkungslos",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "Equip ohne Schlüssel \"equip\", Ausrüstung wird nie angelegt; static \"shield\" fragt die Engine nie ab",
+    "fehlerart": "nicht erkannt"
+   }
+  },
+  {
+   "name": "The Empyrean",
+   "typ": "Unit",
+   "text": "[Show Off] a card. (As you play me, you may reveal a card from hand or pick another friendly one.)\nWhen you play me, if you showed off a card, PREDICT equal to its Power cost, then draw 2. (Look at that many cards from your Main Deck. Recycle any of them and put the rest back in any order.)",
+   "skript_ref": {
+    "auslöser": {
+     "play": [
+      [
+       "draw",
+       {
+        "n": 2
+       }
+      ]
+     ]
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "[Show Off] a card"
+    ]
+   },
+   "skript_heute": {
+    "auslöser": {
+     "play": [
+      [
+       "draw",
+       {
+        "n": 2
+       }
+      ]
+     ]
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "[Show Off] a card"
+    ]
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "Zieht 2 ohne Show-Off-Bedingung; Show Off und PREDICT fehlen",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "Show Off und PREDICT fehlen; zieht 2 ohne die Bedingung \"if you showed off\"",
+    "fehlerart": "nicht erkannt"
+   }
+  },
+  {
+   "name": "Titanic Shrine",
+   "typ": "Gear",
+   "text": "When you play a unit with Might greater than each other unit on the board, exhaust me to draw 1.",
+   "skript_ref": {
+    "auslöser": {},
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "skript_heute": {
+    "auslöser": {},
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "Skript leer: Auslöser und Ziehen fehlen und werden auch nicht unter nicht_verstanden gemeldet",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "Leeres Skript ohne Eintrag unter \"nicht verstanden\": Auslöser \"draw 1\" fehlt still",
+    "fehlerart": "nicht erkannt"
+   }
+  },
+  {
+   "name": "Consult the Heavens",
+   "typ": "Unit",
+   "text": "REACTION (Play any time, even before spells and abilities resolve.)\nGive a unit SHIELD 2 this turn. (+2 Might while it's a defender.)\nPREDICT\n. (Look at the top card of your Main Deck. You may recycle it.)",
+   "skript_ref": {
+    "auslöser": {},
+    "statisch": {
+     "shield": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "Give a unit SHIELD 2 this turn"
+    ]
+   },
+   "skript_heute": {
+    "auslöser": {},
+    "statisch": {
+     "shield": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "SHIELD 2 bis Rundenende nicht erkannt; static \"shield\" fragt die Engine nirgends ab; PREDICT fehlt",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "static \"shield\" gilt der Karte selbst und wird nie abgefragt; kein SHIELD 2 auf ein Ziel; PREDICT fehlt",
+    "fehlerart": "ohne Wirkung in der Engine"
+   }
+  },
+  {
+   "name": "Hunting Dog",
+   "typ": "Unit",
+   "text": "DEATHKNELL\n[>] Play a 1 Might Bird unit token with DEFLECT to your base. (When I die, get the effect. Opponents must pay R to choose a DEFLECT unit with a spell or ability.)",
+   "skript_ref": {
+    "auslöser": {
+     "death": [
+      [
+       "tokens",
+       {
+        "count": 1,
+        "might": 1,
+        "ready": false,
+        "temporary": false,
+        "here": false
+       }
+      ]
+     ]
+    },
+    "statisch": {
+     "deflect": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "skript_heute": {
+    "auslöser": {
+     "death": [
+      [
+       "tokens",
+       {
+        "count": 1,
+        "might": 1,
+        "ready": false,
+        "temporary": false,
+        "here": false,
+        "tag": "Bird"
+       }
+      ]
+     ]
+    },
+    "statisch": {
+     "deflect": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "Token ohne DEFLECT, weil token_card keine Keywords kennt; static \"deflect\" fragt die Engine nirgends ab",
+    "fehlerart": "falsch ausgeführt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "Vogel-Token ohne DEFLECT; \"deflect\" steht fälschlich statisch auf dem Hund",
+    "fehlerart": "falsch ausgeführt"
+   }
+  },
+  {
+   "name": "Sanctum Conservator",
+   "typ": "Unit",
+   "text": "When you play a card with Energy cost 7 or more, ready me.",
+   "skript_ref": {
+    "auslöser": {},
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "skript_heute": {
+    "auslöser": {},
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "Skript leer, der Auslöser „Karte mit Energiekosten 7+ → mich bereit machen“ fehlt",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "Leeres Skript: Auslöser \"ready me\" bei Karten mit 7+ Energie fehlt still",
+    "fehlerart": "nicht erkannt"
+   }
+  },
+  {
+   "name": "Ziggs - Short-Fused",
+   "typ": "Champion Unit",
+   "text": "When you play me, play a Bomb gear token to a battlefield. (It has DEPLOY. When it dies, deal 2 to an enemy there and kill your other Bombs there.)\nAbilities of friendly gear deal 1 Bonus Damage.",
+   "skript_ref": {
+    "auslöser": {
+     "play": []
+    },
+    "statisch": {
+     "deploy": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "play a Bomb gear token to a battlefield",
+     "Abilities of friendly gear deal 1 Bonus Damage"
+    ]
+   },
+   "skript_heute": {
+    "auslöser": {
+     "play": []
+    },
+    "statisch": {
+     "deploy": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "play a Bomb gear token to a battlefield",
+     "Abilities of friendly gear deal 1 Bonus Damage"
+    ]
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "Bomben-Token und Bonusschaden fehlen; nur ein falsches static \"deploy\" auf der Einheit",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "Bomben-Token und Bonusschaden der Ausrüstung nicht erkannt",
+    "fehlerart": "nicht erkannt"
+   }
+  },
+  {
+   "name": "Suave Negotiator",
+   "typ": "Unit",
+   "text": "When you play me, choose an opponent. You and that player each draw 1.",
+   "skript_ref": {
+    "auslöser": {
+     "play": [
+      [
+       "draw",
+       {
+        "n": 1
+       }
+      ]
+     ]
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "choose an opponent."
+    ]
+   },
+   "skript_heute": {
+    "auslöser": {
+     "play": [
+      [
+       "draw",
+       {
+        "n": 1
+       }
+      ]
+     ]
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "Nur der eigene Spieler zieht 1, der Gegner zieht nicht",
+    "fehlerart": "falsch ausgeführt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "Nur der eigene Spieler zieht 1; der Satz wird trotzdem als verstanden geführt",
+    "fehlerart": "falsch ausgeführt"
+   }
+  },
+  {
+   "name": "Seraphine - Not Alone",
+   "typ": "Champion Unit",
+   "text": "When you play me or when I become exhausted, play a 1 Might Recruit unit token to your base.\nI have +1 Might for each other exhausted unit you control.",
+   "skript_ref": {
+    "auslöser": {
+     "play": [
+      [
+       "tokens",
+       {
+        "count": 1,
+        "might": 1,
+        "ready": false,
+        "temporary": false,
+        "here": false
+       }
+      ]
+     ]
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "I have +1 Might for each other exhausted unit you control"
+    ]
+   },
+   "skript_heute": {
+    "auslöser": {
+     "play": [
+      [
+       "tokens",
+       {
+        "count": 1,
+        "might": 1,
+        "ready": false,
+        "temporary": false,
+        "here": false,
+        "tag": "Recruit"
+       }
+      ]
+     ]
+    },
+    "statisch": {
+     "cond_might": [
+      [
+       "per_exhausted_other",
+       1
+      ]
+     ]
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "Auslöser „wenn ich erschöpft werde“ und +1 Might je erschöpfte Einheit fehlen",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "Auslöser \"when I become exhausted\" fehlt",
+    "fehlerart": "nicht erkannt"
+   }
+  },
+  {
+   "name": "Invigorating Bloom",
+   "typ": "Unit",
+   "text": "When you play this, give a friendly unit +3 Might this turn.\nExhaust a friendly MIGHTY unit, exhaust: Draw 1. (A unit is Mighty while it has 5+ Might.)",
+   "skript_ref": {
+    "auslöser": {
+     "play": [
+      [
+       "pump",
+       {
+        "n": 3
+       }
+      ]
+     ]
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "skript_heute": {
+    "auslöser": {
+     "play": [
+      [
+       "pump",
+       {
+        "n": 3
+       }
+      ]
+     ]
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "+3 Might stimmt, aber die Exhaust-Fähigkeit (Draw 1) fehlt ohne Eintrag unter nicht_verstanden",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "+3 Might korrekt; Fähigkeit \"Exhaust MIGHTY unit, exhaust: Draw 1\" fehlt still",
+    "fehlerart": "nicht erkannt"
+   }
+  },
+  {
+   "name": "Ahri - Confident",
+   "typ": "Champion Unit",
+   "text": "DISARM (When I attack, give an enemy unit here -1 Might this turn.)\nWhen you reduce the Might of an enemy unit here by 1 or more, give me +1 Might this turn.",
+   "skript_ref": {
+    "auslöser": {},
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "skript_heute": {
+    "auslöser": {},
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "Skript leer; DISARM kennt die Engine nicht, der Might-Auslöser fehlt",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "Leeres Skript; DISARM kommt in der Engine nicht vor, Auslöser bei Might-Senkung fehlt",
+    "fehlerart": "nicht erkannt"
+   }
+  },
+  {
+   "name": "Chronobreak",
+   "typ": "Signature Spell",
+   "text": "As an additional cost to play this, pay any amount of Power.\nBanish that many units you control, then for each, its owner plays that unit back to the same location or to their base, ignoring its cost. (You choose the order.)",
+   "skript_ref": {
+    "auslöser": {
+     "resolve": []
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "Banish that many units you control",
+     "for each, its owner plays that unit back to the same location or to their base, ignoring its cost"
+    ]
+   },
+   "skript_heute": {
+    "auslöser": {
+     "resolve": []
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "Banish that many units you control",
+     "for each, its owner plays that unit back to the same location or to their base, ignoring its cost"
+    ]
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "resolve ist leer, Verbannen und Neu-Spielen werden nicht erkannt",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "Banish und Neuausspielen nicht erkannt",
+    "fehlerart": "nicht erkannt"
+   }
+  },
+  {
+   "name": "Demacian Standard",
+   "typ": "Signature Gear",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen one or more friendly units attack here, give one of them +2 Might this turn.\nWhen you hold here, you may return this to its owner's hand.",
+   "skript_ref": {
+    "auslöser": {
+     "hold": []
+    },
+    "statisch": {
+     "deploy": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "When one or more friendly units attack here, give one of them +2 Might this turn",
+     "return this to its owner's hand"
+    ]
+   },
+   "skript_heute": {
+    "auslöser": {
+     "attack": [
+      [
+       "pump",
+       {
+        "n": 2
+       }
+      ]
+     ],
+     "hold": [
+      [
+       "return_this",
+       {}
+      ]
+     ]
+    },
+    "statisch": {
+     "deploy": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "Angriffs-Buff und Rückkehr auf die Hand fehlen; hold-Auslöser ist leer",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": true,
+    "grund": "Angriff: +2 auf eine angreifende Einheit, Halten: zurück auf die Hand (\"may\" immer genutzt)",
+    "fehlerart": "–"
+   }
+  },
+  {
+   "name": "Lulu - Whimsical",
+   "typ": "Champion Unit",
+   "text": "When I move, you may have another unit's base Might become 4 this turn.",
+   "skript_ref": {
+    "auslöser": {
+     "move": []
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "have another unit's base Might become 4 this turn"
+    ]
+   },
+   "skript_heute": {
+    "auslöser": {
+     "move": []
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "have another unit's base Might become 4 this turn"
+    ]
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "move-Auslöser ist leer, „Basis-Might wird 4“ nicht erkannt",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "\"base Might become 4\" nicht erkannt; Auslöser \"move\" leer",
+    "fehlerart": "nicht erkannt"
+   }
+  },
+  {
+   "name": "Concert Poster",
+   "typ": "Gear",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this or when you conquer here, you may pay 1 to play a 1 Might Recruit unit token to your base.",
+   "skript_ref": {
+    "auslöser": {
+     "play": [
+      [
+       "tokens",
+       {
+        "count": 1,
+        "might": 1,
+        "ready": false,
+        "temporary": false,
+        "here": false
+       }
+      ]
+     ]
+    },
+    "statisch": {
+     "deploy": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "skript_heute": {
+    "auslöser": {
+     "play": [
+      [
+       "tokens",
+       {
+        "count": 1,
+        "might": 1,
+        "ready": false,
+        "temporary": false,
+        "here": false,
+        "tag": "Recruit"
+       }
+      ]
+     ],
+     "conquer": [
+      [
+       "tokens",
+       {
+        "count": 1,
+        "might": 1,
+        "ready": false,
+        "temporary": false,
+        "here": false,
+        "tag": "Recruit"
+       }
+      ]
+     ]
+    },
+    "statisch": {
+     "deploy": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "Token ohne Bezahlung von 1, der Conquer-Auslöser fehlt",
+    "fehlerart": "falsch ausgeführt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "Token beim Ausspielen und Erobern kostenlos; Kosten \"pay 1\" fehlen",
+    "fehlerart": "falsch ausgeführt"
+   }
+  },
+  {
+   "name": "Siren's Song",
+   "typ": "Spell",
+   "text": "REACTION (Play any time, even before spells and abilities resolve.)\nMove an enemy unit that moved this turn.",
+   "skript_ref": {
+    "auslöser": {
+     "resolve": [
+      [
+       "displace",
+       {}
+      ]
+     ]
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "skript_heute": {
+    "auslöser": {
+     "resolve": [
+      [
+       "displace",
+       {}
+      ]
+     ]
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "displace schickt den stärksten Gegner in die Basis, die Bedingung „hat sich diese Runde bewegt“ fehlt",
+    "fehlerart": "falsch ausgeführt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "displace ohne Bedingung \"enemy unit that moved this turn\"",
+    "fehlerart": "falsch ausgeführt"
+   }
+  },
+  {
+   "name": "Amateur Demolitionist",
+   "typ": "Unit",
+   "text": "When you play me, play a Bomb gear token to a battlefield. (It has DEPLOY. When it dies, deal 2 to an enemy there and kill your other Bombs there.)",
+   "skript_ref": {
+    "auslöser": {
+     "play": []
+    },
+    "statisch": {
+     "deploy": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "play a Bomb gear token to a battlefield"
+    ]
+   },
+   "skript_heute": {
+    "auslöser": {
+     "play": []
+    },
+    "statisch": {
+     "deploy": true
+    },
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "play a Bomb gear token to a battlefield"
+    ]
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "Bomben-Token nicht erkannt; play ist leer, nur ein falsches static \"deploy\" auf der Einheit",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "Bomben-Token nicht erkannt; Auslöser \"play\" leer",
+    "fehlerart": "nicht erkannt"
+   }
+  },
+  {
+   "name": "Mysterious Chronomancer",
+   "typ": "Unit",
+   "text": "When you play me, PREDICT 2. (Look at the top 2 cards of your Main Deck. Recycle any of them and put the rest back in any order.)\nDISARM 2 (When I attack, give an enemy unit here -2 Might this turn.)",
+   "skript_ref": {
+    "auslöser": {
+     "play": []
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "skript_heute": {
+    "auslöser": {
+     "play": []
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": []
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "PREDICT 2 fehlt (play leer); DISARM 2 kennt die Engine nicht",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "PREDICT 2 fehlt, DISARM 2 nicht umgesetzt, beides ohne Eintrag unter \"nicht verstanden\"",
+    "fehlerart": "nicht erkannt"
+   }
+  },
+  {
+   "name": "High Note",
+   "typ": "Spell",
+   "text": "REACTION (Play any time, even before spells and abilities resolve.)\nGive a unit –Might this turn equal to the number of exhausted units you control.",
+   "skript_ref": {
+    "auslöser": {
+     "resolve": []
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "Give a unit –Might this turn equal to the number of exhausted units you control"
+    ]
+   },
+   "skript_heute": {
+    "auslöser": {
+     "resolve": []
+    },
+    "statisch": {},
+    "fähigkeiten": [],
+    "nicht_verstanden": [
+     "Give a unit –Might this turn equal to the number of exhausted units you control"
+    ]
+   },
+   "regel_pruefer_ref": {
+    "korrekt": false,
+    "grund": "resolve ist leer, „–Might je erschöpfte Einheit“ nicht erkannt",
+    "fehlerart": "nicht erkannt"
+   },
+   "regel_pruefer_heute": {
+    "korrekt": false,
+    "grund": "-Might nach Anzahl erschöpfter Einheiten nicht erkannt",
+    "fehlerart": "nicht erkannt"
+   }
+  }
+ ],
+ "stichprobe_ergebnis": {
+  "parser_ref_korrekt": 0,
+  "parser_heute_korrekt": 1,
+  "n": 20,
+  "fehlerarten_ref": {
+   "nicht erkannt": 16,
+   "falsch ausgeführt": 4
+  },
+  "voll_abgedeckt_laut_zaehlung_aber_falsch_ref": [
+   "Titanic Shrine",
+   "Hunting Dog",
+   "Sanctum Conservator",
+   "Invigorating Bloom",
+   "Ahri - Confident",
+   "Concert Poster",
+   "Siren's Song",
+   "Mysterious Chronomancer"
+  ],
+  "voll_abgedeckt_laut_zaehlung_aber_falsch_heute": [
+   "Nazuman Ntofo",
+   "Titanic Shrine",
+   "Consult the Heavens",
+   "Hunting Dog",
+   "Sanctum Conservator",
+   "Suave Negotiator",
+   "Seraphine - Not Alone",
+   "Invigorating Bloom",
+   "Ahri - Confident",
+   "Concert Poster",
+   "Siren's Song",
+   "Mysterious Chronomancer"
+  ]
+ }
+}
