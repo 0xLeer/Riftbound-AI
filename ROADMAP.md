@@ -51,8 +51,8 @@ Nebenwert ehrliche Parser-Abdeckung: Turnierlisten 66,3 %, je Karte 44,5 % (die 
 | CI-Prüfung: fehlende Karten und Parser-Abdeckung (`parser_coverage.py --check`, Ratsche `MIN_COVERAGE`) | erledigt | #13 |
 | Legacy (LGC) einlesen und Abdeckung pro Set prüfen, sobald die Karten in der Galerie stehen (ab 29.01.2027) | offen | #36 |
 | Parser: Abdeckung je Karte (alle Karten einmal) auf 80 % für neue Sets | abgelöst durch #50 (Gold-Kennzahl) | #43 |
-| Rückwärtstest: Parser vor Radiance gegen Radiance (Stichprobe 0 von 20 korrekt) | erledigt (PR offen) | #49 |
-| Ehrliche Kennzahl: Gold-Set mit 60 geprüften Karten, ehrliche Abdeckungszählung | erledigt (PR offen) | #50 |
+| Rückwärtstest: Parser vor Radiance gegen Radiance (Stichprobe 0 von 20 korrekt) | erledigt (PR #60 gemergt 17.12.) | #49 |
+| Ehrliche Kennzahl: Gold-Set mit 60 geprüften Karten, ehrliche Abdeckungszählung | erledigt (PR #61 gemergt 17.12.) | #50 |
 
 ## Stufe 3: Deck-Optimierer
 
@@ -85,6 +85,10 @@ Stands mit Rangkorrelation **≥ 0,6** voraus; ein Update dauert **≤ 30 Min.**
 | Set- und Bann-Kalender pflegen | offen | #20 |
 
 ## Nächster Schritt
+
+**Kurswechsel Kemal (17.12.2026): keine Parser-Runden mehr.** Grundlage ist jetzt die Lückenliste
+`reports/regel-luecken.md` (#63, Engine gegen die offiziellen Core Rules in `docs/regeln/`). Gemessen wird
+weiter an der Gold-Kennzahl (#50, Ausgangswert bekannte Sets 12/40, Radiance 3/20).
 
 Stufe 1 ist ohne Ziel abgeschlossen: Weder Legenden-Mechaniken noch stärkere Bots (#42) heben die
 Matchup-r über ~0,2 (Ziel +0,40). **Entscheidung Kemal (16.12.2026): Stufe 1 pausiert, Parser zuerst.**
