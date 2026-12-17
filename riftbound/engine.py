@@ -1399,6 +1399,8 @@ class Game:
         loc = -1
         if prm.get("here"):
             loc = bf if bf is not None else (self.location(me) if me is not None else -1)
+            if loc >= 0 and not battlefields.darf_einheit_spielen(self, loc):
+                return                            # Rockfall Path: dort können keine Einheiten gespielt werden
         count = prm["count"]
         if prm.get("per") == "equipment":
             count = len([g for g in self.all_gear(p) if is_gear(g.card)])
@@ -1892,7 +1894,8 @@ class Game:
         for c in ps.hand:
             sc = script_for(c)
             if is_unit_card(c):
-                if sc.static.get("ambush") and self.battlefields[i].units_of(p) and self.can_pay(p, c):
+                if sc.static.get("ambush") and self.battlefields[i].units_of(p) and self.can_pay(p, c) and \
+                        battlefields.darf_einheit_spielen(self, i):
                     opts.append(PlayCard(c, dest=i))
                 continue
             if sc.speed in ("action", "reaction") and self.can_pay(p, c) and is_spell(c) \
@@ -1900,7 +1903,8 @@ class Game:
                 opts.append(PlayCard(c))
         hc = self.battlefields[i].hidden.get(p)
         if hc is not None and self._payment_plan(p, 0, hc.power, hc.domains) is not None:
-            if is_unit_card(hc) or (is_gear(hc) and self.battlefields[i].units_of(p)) or \
+            if (is_unit_card(hc) and battlefields.darf_einheit_spielen(self, i)) or \
+                    (is_gear(hc) and self.battlefields[i].units_of(p)) or \
                     (is_spell(hc) and self._spell_has_use(p, hc, combat_bf=i)):
                 opts.append(PlayCard(hc, dest=i, from_hidden=True))
         return opts
@@ -1951,7 +1955,7 @@ class Game:
                     self._trigger(u, "conquer", loc=i)
                 self._gear_trigger(attacker, "conquer", i)
                 self.legends[attacker].on_conquer(i)
-            battlefields.on_conquer(self, attacker, i)
+                battlefields.on_conquer(self, attacker, i)
             return
         a_pow = sum(self.combat_power(u, True) for u in att)
         d_pow = sum(self.combat_power(u, False) for u in dfn)

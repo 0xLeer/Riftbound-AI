@@ -153,3 +153,61 @@ def test_amateur_recital_schickt_gegner_zur_basis(cards, decks):
     g.battlefields[1].units.append(feind)
     B.on_hold(g, p, 0)
     assert feind in g.players[o].base
+
+
+# ---------- über die Engine-Haken (Review) ----------
+
+def test_grove_ueber_zugbeginn(cards, decks):
+    g, p, o = _spiel(decks, cards, "Grove of the God-Willow")
+    g.end_turn()
+    g.start_turn()                                          # Gegner ist dran, kein Halten von p
+    g.end_turn()
+    q = g.active
+    g.battlefields[0].units.append(Unit(cards["Shipyard Skulker"], q, exhausted=False))
+    g.battlefields[0].controller = q
+    hand = len(g.players[q].hand)
+    g.start_turn()
+    assert len(g.players[q].hand) == hand + 2               # normaler Zug + Grove
+
+
+def test_minefield_nicht_ohne_eroberung(cards, decks):
+    g, p, o = _spiel(decks, cards, "Minefield")
+    g.battlefields[0].units.append(Unit(cards["Shipyard Skulker"], p, exhausted=False))
+    g.battlefields[0].controller = p                        # schon kontrolliert: keine Eroberung
+    lib = len(g.players[p].library)
+    g._combat(p, 0)
+    assert len(g.players[p].library) == lib
+
+
+def test_forbidding_waste_im_kampf(cards, decks):
+    # 4er verteidigt allein (2 Might) gegen 3er: Verteidiger stirbt, Angreifer überlebt (2 Schaden).
+    g, p, o = _spiel(decks, cards, "Forbidding Waste")
+    dfn = Unit(cards["Vanguard Sergeant"], o, exhausted=False)
+    att = Unit(cards["Shipyard Skulker"], p, exhausted=False)
+    g.battlefields[0].controller = o
+    g.battlefields[0].units += [dfn, att]
+    g._combat(p, 0)
+    assert dfn not in g.battlefields[0].units and att in g.battlefields[0].units
+
+
+def test_rockfall_path_sperrt_ambush_im_showdown(cards, decks):
+    g, p, o = _spiel(decks, cards, "Rockfall Path")
+    g.battlefields[0].units.append(Unit(cards["Shipyard Skulker"], p, exhausted=False))
+    amb = cards["Diana - No Longer Human"]
+    g.players[p].hand.append(amb)
+    g.can_pay = lambda *a, **k: True
+    assert not any(a.card is amb for a in g.showdown_options(p, 0))
+    g.battlefields[0].card = cards["Minefield"]
+    assert any(a.card is amb for a in g.showdown_options(p, 0))
+
+
+def test_abandoned_hall_ueber_zauber(cards, decks):
+    g, p, o = _spiel(decks, cards, "Abandoned Hall")
+    u = Unit(cards["Shipyard Skulker"], p, exhausted=False)
+    g.battlefields[0].units.append(u)
+    karte = cards["Disposal Order"]                         # Zauber "Draw 1"
+    g.players[p].hand.append(karte)
+    g._payment_plan = lambda *a, **k: []
+    g._pay = lambda *a, **k: None
+    assert g.play_card(p, PlayCard(karte))
+    assert g.might(u) == 4

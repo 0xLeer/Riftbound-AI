@@ -4,8 +4,8 @@ Schlachtfelder haben passive, ausgelöste und aktivierbare Fähigkeiten (170.8�
 kontrolliert sie; "you" meint den Kontrolleur, ohne Kontrolleur entfallen solche Anweisungen (190.6.a, d).
 Nennt eine Fähigkeit selbst den Spieler ("a player", "each player"), entscheidet dieser (190.6.c).
 
-Umgesetzt sind die häufigsten Schlachtfelder der Turnierlisten (Stand 17.12.2026: 11 Namen, 183 von 249 Listen = 73 %
-der Listen in data/meta_decks.json). Alle übrigen Schlachtfelder bleiben ohne Wirkung; die Liste steht
+Umgesetzt sind die häufigsten Schlachtfelder der Turnierlisten (Stand 17.12.2026: 11 Namen, 183 von 249
+Listen = 73 % in data/meta_decks.json). Alle übrigen Schlachtfelder bleiben ohne Wirkung; die Liste steht
 in reports/regel-luecken.md (L4). Wie Legenden (legends.py) sind sie von Hand nach dem Kartentext
 umgesetzt, nicht über den Parser.
 
@@ -65,6 +65,7 @@ def on_hold(g: "Game", p: int, i: int) -> None:
             u = max(feinde, key=lambda u: (g.might(u), u.value))
             g._remove_from_board(u)
             g.players[u.owner].base.append(u)
+            g._check_deaths()                     # Kontrolle des verlassenen Schlachtfelds bereinigen
 
 
 def on_conquer(g: "Game", p: int, i: int) -> None:
@@ -96,7 +97,7 @@ def kampf_bonus(g: "Game", u, attacking: bool) -> int:
     if loc < 0 or name(g, loc) != "Forbidding Waste":
         return 0
     allein = len(g.battlefields[loc].units_of(u.owner)) == 1
-    return -2 if allein else 0
+    return -min(2, g.might(u)) if allein else 0
 
 
 def darf_einheit_spielen(g: "Game", i: int) -> bool:
