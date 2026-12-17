@@ -46,6 +46,11 @@ Bekannte Abweichungen der Engine: `reports/regel-luecken.md`.
   `meta_rows.json`, `meta_field.json`, `winrate_matrix.json`) nie von Hand ändern oder löschen.
   Sie entstehen nur aus Browser-Exporten und `scripts/import_meta.py`. Ein Hook blockiert das.
 - Neue Engine-Regeln bekommen einen Test in `tests/`.
+- **Parser-Qualität misst das Gold-Set** (`gold/`, `scripts/gold_set.py`, #50): 60 Karten mit Verhaltenstest laut
+  Kartentext, von `regel-pruefer` geprüft. Hauptkennzahl ist der Anteil korrekt ausgeführter Gold-Karten,
+  getrennt nach bekannten Sets und dem zurückgehaltenen neuesten Set. Parser-Runden dürfen nicht gezielt für
+  die zurückgehaltenen Gold-Karten gebaut werden, und Gold-Tests werden nicht an die Engine angepasst.
+  Die Abdeckung aus `parser_coverage.py` ist nur Nebenwert.
 - **Merges macht nur Kemal.** Claude merged nie nach `main`: kein `git merge`/`git pull`
   auf `main`, kein `git push` auf `main`, kein `gh pr merge`, keine Merge- oder
   Auto-Merge-Aufrufe über die GitHub-API oder GitHub-Werkzeuge. Stattdessen den PR fertig
@@ -110,8 +115,11 @@ python scripts/matchups.py --games 40 --legends 24 --seed 1 --procs 4 --bot look
 python scripts/validate.py --games 40 --seed 1 --procs 4 --bot lookahead                # Sim vs. echte Legenden-Siegquoten (ca. 30 Min.)
 python scripts/crossval.py --games 40 --legends 24 --seed 1 2 --procs 4 --bot lookahead # kreuzvalidierte Matchup-Vorhersage (ca. 40 Min.)
 python scripts/tune_weights.py --games 400  # Bewertungsgewichte des LookaheadBots per Self-Play prüfen (ca. 20 Min.)
-python scripts/parser_coverage.py            # Parser-Abdeckung + nicht verstandene Texte -> results/parser_coverage.md
-python scripts/parser_coverage.py --check    # wie in der CI: 0 fehlende Karten, Abdeckung >= MIN_COVERAGE (nach Parser-Runden anheben)
+python scripts/gold_set.py -v               # Hauptkennzahl Stufe 2: Gold-Karten korrekt ausgeführt -> results/gold_<commit>.json
+python scripts/gold_set.py --check           # wie in der CI: keine Gold-Karte verloren (Ratsche MIN_GOLD, nach Verbesserungen anheben)
+python scripts/parser_coverage.py            # Nebenwert: ehrliche Parser-Abdeckung + nicht verstandene Texte -> results/parser_coverage.md
+python scripts/parser_coverage.py --check    # wie in der CI: 0 fehlende Karten, ehrliche Abdeckung >= MIN_STRENG / MIN_STRENG_ALL
+python scripts/rueckwaertstest.py            # Parser-Stand vor einem Set gegen dieses Set (#49)
 ```
 
 ## Messbasis
@@ -127,7 +135,8 @@ und entscheidet nichts.
 | `matchups.py`: Matchup-r / MAE / Feld-r | +0,22 / 22,2 / +0,41 | +0,21 / 21,7 / +0,43 |
 | `validate.py`: Spearman vs. echte Siegquoten | +0,39 | +0,44 |
 | `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation (gemessen auf `32e6466`) | +2,0 % / +0,7 % / +1,4 % | +0,9 % / +0,7 % / +0,4 % |
-| `parser_coverage.py`: Parser-Abdeckung Turnierlisten / je Karte | 90,9 % / 63,5 % | |
+| `gold_set.py` (Hauptkennzahl Stufe 2, #50): Gold-Karten korrekt, bekannte Sets / Radiance (zurückgehalten) | 12/40 (30 %) / 3/20 (15 %) | |
+| `parser_coverage.py` (Nebenwert, ehrliche Zählung): Turnierlisten / je Karte | 66,3 % / 44,5 % (alte Zählung 90,9 % / 63,5 %) | |
 
 Die Simulation hat keine Vorhersagekraft für Matchups: kreuzvalidiert kaum besser als pauschal 50 %.
 
