@@ -748,7 +748,7 @@ def script_for(card: Card) -> Script:
                 sc.saetze.append({"satz": sentence, "streng": bool(zusatz), "arten": [], "statisch": zusatz})
                 continue
             sc.sentences += 1
-            bedingung_weg = bool(re.match(r"^(?:you may )?if [^,]+, ", sentence_raw := sentence_orig, re.I)) \
+            bedingung_weg = bool(re.match(r"^(?:you may )?if [^,]+, ", sentence_orig, re.I)) \
                 and not if_paid
             effs, rest = _parse_sentence(sentence)
             if if_paid and ("opt_cost" in sc.static or "opt_kill" in sc.static):

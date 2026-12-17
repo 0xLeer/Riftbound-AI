@@ -126,6 +126,7 @@ def build(cards, decks, only_set: str | None = None, top: int = 40) -> tuple[lis
          "Hauptkennzahl der Stufe 2 ist das Gold-Set (`scripts/gold_set.py`, `results/gold_*.json`). ",
          "Diese Abdeckung zählt seit #50 ehrlich: Teiltreffer, weggelassene Bedingungen, Platzhalter, verworfene ",
          "Wirkungen und Effekte, die die Engine nicht kennt, zählen nicht; Keyword-Zeilen zählen mit. ",
+         "Ob die Engine einen Schlüssel kennt, wird nur im Quelltext gesucht; das ist eine Obergrenze. ",
          "Erzeugt von `scripts/parser_coverage.py`.", "",
          "## Turnierlisten", "",
          f"- {len(decks)} Listen, {len(copies)} verschiedene Karten",

@@ -38,7 +38,7 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 **Ziel-Messwert (seit #50):** Gold-Kennzahl `scripts/gold_set.py`: auf dem zurückgehaltenen neuesten Set
 **≥ 70 %** der Gold-Karten korrekt ausgeführt, auf den bekannten Sets **≥ 80 %**, und `import_meta.py` meldet
 **0 fehlende Karten**, ohne Handarbeit (Zielwerte als Vorschlag, von Kemal zu bestätigen).
-**Stand (Ausgangswert, main ae8f160):** bekannte Sets 12/40 (30 %), Radiance 3/20 (15 %).
+**Stand (Ausgangswert, Commit c7a9fca, Code wie main ae8f160 plus Zählung):** bekannte Sets 12/40 (30 %), Radiance 3/20 (15 %).
 Nebenwert ehrliche Parser-Abdeckung: Turnierlisten 66,3 %, je Karte 44,5 % (die alte Zählung mit 90,9 % / 63,5 %
 überschätzte, siehe Rückwärtstest #49).
 

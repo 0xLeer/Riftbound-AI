@@ -26,6 +26,8 @@ from gold.karten import GOLD  # noqa: E402
 
 # Untergrenze (Ratsche) für die CI: Anzahl bestandener Gold-Tests je Gruppe. Nach Verbesserungen anheben.
 MIN_GOLD = {"bekannt": 12, "zurueckgehalten": 3}
+# Diese Karten liefen beim Ausgangswert korrekt und dürfen nicht verloren gehen (nach Verbesserungen ergänzen).
+GOLD_KORREKT = ['Acceleration Gate', 'Ahri - Alluring', 'Crackshot Corsair', 'Find Your Center', 'Imperial Decree', 'Mel - Defiant Soul', 'Mournful Spirit', 'Pit Rookie', 'Rebuke', 'Seal of Strength', 'Shadow Fiend', 'Sprite Mother', 'Steadfast Outrider', 'The Good Stuff', 'Treasure Trove']
 
 
 def lauf(nur: str | None = None) -> list[dict]:
@@ -95,8 +97,12 @@ def main(argv=None) -> int:
             if z[gruppe]["korrekt"] < minimum:
                 print(f"FEHLER: {gruppe} {z[gruppe]['korrekt']} < Untergrenze {minimum}")
                 rc = 1
+        verloren = sorted(set(GOLD_KORREKT) - {r["name"] for r in ergebnisse if r["status"] == "korrekt"})
+        if verloren:
+            print(f"FEHLER: früher korrekte Gold-Karten scheitern jetzt: {verloren}")
+            rc = 1
         if rc == 0:
-            print(f"OK: Gold-Untergrenzen gehalten {MIN_GOLD}")
+            print(f"OK: Gold-Untergrenzen gehalten {MIN_GOLD}, keine korrekte Gold-Karte verloren")
         return rc
     out = Path(a.out) if a.out else ROOT / "results" / f"gold_{commit()}.json"
     out.write_text(json.dumps({"commit": commit(), "zusammenfassung": z, "karten": ergebnisse},

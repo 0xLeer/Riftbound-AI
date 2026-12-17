@@ -17,6 +17,26 @@ Vorlage:
 
 ---
 
+## 2026-12-17 · #50 · Ehrliche Parser-Kennzahl: Gold-Set (60 Karten)
+
+- **Ziel:** Die Abdeckungszahl durch eine Kennzahl ersetzen, die misst, ob Karten richtig gespielt werden (Kemals Auftrag nach #49).
+- **Versucht:** Gold-Set aus je 20 Karten Origins, Vendetta und Radiance (zurückgehalten), reproduzierbar nach
+  Effekttypen gestreut (`gold/auswahl.py`). Je Karte ein Verhaltenstest laut Kartentext (`gold/karten.py`, Spieltisch
+  ohne Legenden-Fähigkeiten in `gold/harness.py`). `regel-pruefer` prüfte alle 60 Tests: 55 sofort ok, 5 korrigiert
+  (Gegner-Zauber im fremden Zug nur mit REACTION, Equip als eigene Fähigkeit, eindeutig vorteilhafter Abwurf bei Zed,
+  Treasure Trove exakte Runenzahl) und nachgeprüft. `scripts/gold_set.py` mit CI-Ratsche (Anzahl je Gruppe und Namen
+  der korrekten Karten). Ehrliche Zählung in `parser_coverage.py`: Teiltreffer, weggelassene "if"-Bedingungen,
+  Platzhalter, verworfene Wirkungen und Effekte ohne Engine-Handler zählen nicht; Keyword-Zeilen zählen mit.
+  In `effects.py` nur Zählung ergänzt (`Script.saetze`); Parse-Ergebnisse für alle Karten nachweislich unverändert.
+- **Nicht funktioniert:** Der Push auf eigene Branches für die Nacht-PRs ist vom Auto-Modus gesperrt, bis Kemal ihn im
+  Thread freigibt; Commits liegen lokal und als Patches in den Projektdateien. Command: Attack ist in den Kartendaten
+  als Gear geführt, laut riftboundfaq.com ein Spell (Datenfehler, nicht korrigiert).
+- **Messwerte:** Gold-Kennzahl (Ausgangswert, `results/gold_c7a9fca.json`): bekannte Sets 12/40 (30 %),
+  Radiance 3/20 (15 %). Ehrliche Abdeckung Turnierlisten 66,3 % (alte Zählung 90,9 %), je Karte 44,5 % (63,5 %).
+  Keine Engine-Änderung, deshalb keine Lookahead-Messung. pytest 169 → 176.
+- **Offene Fragen:** Zielwerte für Stufe 2 (Vorschlag: Radiance ≥ 70 %, bekannte ≥ 80 %) bestätigen. Kartentyp von
+  Command: Attack in den Daten korrigieren (eigenes Issue)?
+
 ## 2026-12-17 · #49 · Rückwärtstest Stufe 2 (Parser auf unbekanntem Set)
 
 - **Ziel:** Prüfen, wie gut der Parser ein Set versteht, das er nie gesehen hat (Kemals Auftrag, vor weiteren Parser-Runden).
