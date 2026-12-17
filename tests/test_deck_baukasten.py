@@ -62,3 +62,23 @@ def test_ueberlappung_und_radiance_quote():
     set_of = {"A": "RAD", "B": "RAD", "C": "RAD", "Annie - Fiery": "OGN"}
     prec, rec, ns, nr = db.rad_scores(ch, deck, share, set_of, "RAD")
     assert (prec, rec, ns, nr) == (0.5, 0.5, 2, 2)
+
+
+def test_echtes_profil_mittelt_kopien_und_findet_signature():
+    decks = [{"sections": {"unit": [[3, "Pup"]], "spell": [[1, "Showstopper"]]}},
+             {"sections": {"unit": [[1, "Pup"]]}}]
+    names = {kb.key("Pup"): "Pup", kb.key("Showstopper"): "Showstopper - Annie"}
+    copies, share = db.real_profile(decks, names)
+    assert copies["Pup"] == pytest.approx(2.0) and share["Pup"] == pytest.approx(1.0)
+    assert copies["Showstopper - Annie"] == pytest.approx(0.5) and share["Showstopper - Annie"] == pytest.approx(0.5)
+
+
+def test_zufallsbau_reproduzierbar():
+    import random
+    p = db.legal_pool(pool(), LEG)
+
+    def bau():
+        rng = random.Random(1)
+        vals = {kb.full_name(c): rng.random() for c in p}
+        return db.build(p, LEG, lambda c: vals[kb.full_name(c)])[1]
+    assert bau() == bau()

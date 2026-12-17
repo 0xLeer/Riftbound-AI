@@ -31,7 +31,8 @@ Vorlage:
 - **Nicht funktioniert:** Der Baukasten schlägt die Baselines **nicht**. Mittel über 52 Legenden:
   Überlappung Effizienz 5 %, Might/Kosten 5 %, Zufall 6 %; Radiance-Trefferquote 11 % / 21 % / 11 %;
   Radiance-Abdeckung 7 % / 9 % / 6 %. Effizienz liegt nur bei 11 von 52 Legenden in der Überlappung
-  vor beiden Baselines. Gründe (vermutet): Der Effizienz-Überschuss sagt die Spielrate kaum voraus
+  vor beiden Baselines (Gleichstand zählt nicht als besser). Die Trefferquote hat kleine Nenner
+  (im Mittel 2 bzw. 3,7 vorgeschlagene Radiance-Karten), der Abstand 21 % zu 11 % ist also verrauscht. Gründe (vermutet): Der Effizienz-Überschuss sagt die Spielrate kaum voraus
   (#51: Spearman +0,18 auf Radiance), der Pool je Legende ist groß (~290 Karten), echte Decks bauen
   um Synergien und Legenden-Mechaniken, die die Kurve nicht sieht.
 - **Messwerte:** `results/deck_baukasten_2062773.{json,md}`. Keine Simulation, keine Engine-Messung.
