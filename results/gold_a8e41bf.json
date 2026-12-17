@@ -1,0 +1,399 @@
+{
+ "commit": "a8e41bf",
+ "zusammenfassung": {
+  "bekannt": {
+   "korrekt": 12,
+   "n": 40,
+   "anteil": 0.3
+  },
+  "zurueckgehalten": {
+   "korrekt": 3,
+   "n": 20,
+   "anteil": 0.15
+  },
+  "gesamt": {
+   "korrekt": 15,
+   "n": 60,
+   "anteil": 0.25
+  },
+  "je_set": {
+   "ogn": {
+    "korrekt": 9,
+    "n": 20,
+    "anteil": 0.45
+   },
+   "ven": {
+    "korrekt": 3,
+    "n": 20,
+    "anteil": 0.15
+   },
+   "rad": {
+    "korrekt": 3,
+    "n": 20,
+    "anteil": 0.15
+   }
+  }
+ },
+ "karten": [
+  {
+   "set": "ogn",
+   "name": "Pit Rookie",
+   "status": "korrekt",
+   "grund": ""
+  },
+  {
+   "set": "ogn",
+   "name": "Imperial Decree",
+   "status": "korrekt",
+   "grund": ""
+  },
+  {
+   "set": "ogn",
+   "name": "Rebuke",
+   "status": "korrekt",
+   "grund": ""
+  },
+  {
+   "set": "ogn",
+   "name": "Mushroom Pouch",
+   "status": "falsch",
+   "grund": "(1, 1)"
+  },
+  {
+   "set": "ogn",
+   "name": "Seal of Strength",
+   "status": "korrekt",
+   "grund": ""
+  },
+  {
+   "set": "ogn",
+   "name": "Treasure Trove",
+   "status": "korrekt",
+   "grund": ""
+  },
+  {
+   "set": "ogn",
+   "name": "Find Your Center",
+   "status": "korrekt",
+   "grund": ""
+  },
+  {
+   "set": "ogn",
+   "name": "Ekko - Recurrent",
+   "status": "falsch",
+   "grund": "alle Runen bereit"
+  },
+  {
+   "set": "ogn",
+   "name": "Siphon Power - Viktor",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "ogn",
+   "name": "Mystic Reversal",
+   "status": "falsch",
+   "grund": "Spieler 1 übernimmt den Zauber und zieht 2"
+  },
+  {
+   "set": "ogn",
+   "name": "Promising Future",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "ogn",
+   "name": "Reinforce",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "ogn",
+   "name": "Sprite Mother",
+   "status": "korrekt",
+   "grund": ""
+  },
+  {
+   "set": "ogn",
+   "name": "Ahri - Alluring",
+   "status": "korrekt",
+   "grund": ""
+  },
+  {
+   "set": "ogn",
+   "name": "Divine Judgment",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "ogn",
+   "name": "Lee Sin - Centered",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "ogn",
+   "name": "Crackshot Corsair",
+   "status": "korrekt",
+   "grund": ""
+  },
+  {
+   "set": "ogn",
+   "name": "Retreat",
+   "status": "falsch",
+   "grund": "Einheit geht auf die Hand"
+  },
+  {
+   "set": "ogn",
+   "name": "Qiyana - Victorious",
+   "status": "falsch",
+   "grund": "genau eine der beiden Wahlen"
+  },
+  {
+   "set": "ogn",
+   "name": "Gemcraft Seer",
+   "status": "falsch",
+   "grund": "unbrauchbare oberste Karte wird recycelt"
+  },
+  {
+   "set": "ven",
+   "name": "Hungry Wolf",
+   "status": "falsch",
+   "grund": "noch keine gegnerische Einheit gewählt"
+  },
+  {
+   "set": "ven",
+   "name": "Ambessa - The Wolf",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "ven",
+   "name": "Mel - Defiant Soul",
+   "status": "korrekt",
+   "grund": ""
+  },
+  {
+   "set": "ven",
+   "name": "Shadowblade Lurker",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "ven",
+   "name": "Shadow Fiend",
+   "status": "korrekt",
+   "grund": ""
+  },
+  {
+   "set": "ven",
+   "name": "Public Execution",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "ven",
+   "name": "Covert Informant",
+   "status": "falsch",
+   "grund": "ohne Empower kein Ziehen"
+  },
+  {
+   "set": "ven",
+   "name": "Death Mark",
+   "status": "falsch",
+   "grund": "Klon greift mit ASSAULT 4 an"
+  },
+  {
+   "set": "ven",
+   "name": "Noxian Demolitionist",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "ven",
+   "name": "Shen - Leader of the Kinkou Order",
+   "status": "falsch",
+   "grund": "zwei andere Einheiten: kein Zusatzpunkt"
+  },
+  {
+   "set": "ven",
+   "name": "Jagged Cutlass",
+   "status": "absturz",
+   "grund": "IndexError: list index out of range"
+  },
+  {
+   "set": "ven",
+   "name": "Wild Claw",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "ven",
+   "name": "Acceleration Gate",
+   "status": "korrekt",
+   "grund": ""
+  },
+  {
+   "set": "ven",
+   "name": "Nasus - Guardian of Knowledge",
+   "status": "falsch",
+   "grund": "nur einmal pro Zug"
+  },
+  {
+   "set": "ven",
+   "name": "Guttural Roar",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "ven",
+   "name": "Glowstone",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "ven",
+   "name": "Ocean Drake",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "ven",
+   "name": "Zed - From the Shadows",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "ven",
+   "name": "Disciple of Shen",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "ven",
+   "name": "Ki Barrier",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "rad",
+   "name": "Riven - Broken Blade",
+   "status": "falsch",
+   "grund": "ohne Buff ist nur 'BUFF me' möglich"
+  },
+  {
+   "set": "rad",
+   "name": "Cataclysm",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "rad",
+   "name": "Ziggs - Explosive",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "rad",
+   "name": "The Good Stuff",
+   "status": "korrekt",
+   "grund": ""
+  },
+  {
+   "set": "rad",
+   "name": "Party Crasher",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "rad",
+   "name": "Clocktower Guardian",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "rad",
+   "name": "K'Sante - Dauntless",
+   "status": "falsch",
+   "grund": "Verteidigung 4 + SHIELD 2 = 6 tötet den 6er"
+  },
+  {
+   "set": "rad",
+   "name": "Graves - Blasting Through",
+   "status": "falsch",
+   "grund": "Graves verteidigt und trifft beide"
+  },
+  {
+   "set": "rad",
+   "name": "Lingering Animus",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "rad",
+   "name": "Mournful Spirit",
+   "status": "korrekt",
+   "grund": ""
+  },
+  {
+   "set": "rad",
+   "name": "Command: Attack",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "rad",
+   "name": "Meticulous Restorationist",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "rad",
+   "name": "Sneaky Zeebles",
+   "status": "falsch",
+   "grund": "die erzeugte Power bezahlt den Zauber"
+  },
+  {
+   "set": "rad",
+   "name": "Battle Preparations",
+   "status": "falsch",
+   "grund": "ohne Ausrüstung kein Show Off, keine Runen"
+  },
+  {
+   "set": "rad",
+   "name": "Strigian Oracle",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "rad",
+   "name": "Steadfast Outrider",
+   "status": "korrekt",
+   "grund": ""
+  },
+  {
+   "set": "rad",
+   "name": "Gravity Field",
+   "status": "falsch",
+   "grund": "ohne 1R kein Zug zum Gravity Field"
+  },
+  {
+   "set": "rad",
+   "name": "Satchel Charge",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "rad",
+   "name": "Suave Negotiator",
+   "status": "falsch",
+   "grund": "AssertionError"
+  },
+  {
+   "set": "rad",
+   "name": "Ekko - Ingenious",
+   "status": "falsch",
+   "grund": "ohne eigene Einheit nicht spielbar"
+  }
+ ]
+}

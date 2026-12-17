@@ -63,6 +63,50 @@ def pat(rx: str):
     return deco
 
 
+# ---------- Schaden, allgemeine Grammatik (Parser-Runde Schaden, Nachtplan 17.12.2026) ----------
+# Ziel-Grammatik: "deal <Menge> to <Ziel>", Menge = Zahl oder "damage equal to <Quelle>'s <Wert>",
+# Ziel = (all|each) (other)? (enemy)? units <Ort> | Einzelziel. Ort: here, there, at a battlefield/battlefields,
+# in combat, in (a|your|their)? base(s). Diese Muster stehen vor den älteren Einzelmustern.
+_ORT = r"(?: (here|there|at (?:a |my |the same )?battlefields?|in combat|in (?:a |their |your )?bases?))?"
+_WERT = r"(might|shield|assault)"
+
+
+def _ort(o):
+    o = (o or "").lower()
+    if o in ("here", "there") or "my battlefield" in o or "same" in o:
+        return "here"
+    if "combat" in o:
+        return "combat"
+    if "base" in o:
+        return "base"
+    if o.startswith("at a battlefield"):
+        return "one_bf"                       # ein gewähltes Schlachtfeld
+    if "battlefield" in o:
+        return "bf"
+    return ""
+
+
+@pat(r"deal damage equal to (my|its|that unit's|their) " + _WERT + r" to (all|each) (?:other )?enemy units?" + _ORT)
+def _p(m):
+    src, where = ("me" if m[1].lower() == "my" else "friendly"), _ort(m[4]) or "here"
+    if src == "me" and m[2].lower() == "might" and where == "here":
+        return ("might_damage_all", {})      # bewährte Effektart beibehalten
+    return ("stat_damage", {"src": src, "stat": m[2].lower(), "all": True, "where": where})
+
+@pat(r"(?:deal|deals) damage equal to (my|its|that unit's) " + _WERT + r" to (?:an enemy unit|a unit|an enemy)" + _ORT)
+def _p(m):
+    src = "me" if m[1].lower() == "my" else "friendly"
+    if m[2].lower() == "might":              # bewährte Effektart beibehalten
+        return ("might_damage", {"src": src})
+    return ("stat_damage", {"src": src, "stat": m[2].lower(), "all": False, "where": _ort(m[3])})
+
+@pat(r"deal (\d+) to (?:all|each) (?:other )?enemy units?" + _ORT)
+def _p(m): return ("damage_all", {"n": int(m[1]), "where": _ort(m[2]) or "bf"})
+
+@pat(r"(?:(they|each player|you) )?burn (\d+)")
+def _p(m): return ("burn", {"n": int(m[2]), "who": {"they": "opp", "each player": "both"}.get((m[1] or "").lower(), "me")})
+
+
 @pat(r"its controller draws (\d+)")
 def _p(m): return ("opp_draw", {"n": int(m[1])})
 
@@ -690,7 +734,9 @@ def script_for(card: Card) -> Script:
             prev_kw = None
             continue        # alternative Empower-Kosten, keine Effektzeile
         prev_kw = clean
-        if re.fullmatch(r"[A-Z\- 0-9R]+", clean) or KEYWORD_COST_LINE.match(clean):
+        if re.fullmatch(r"BURN \d+", clean):
+            clean = clean.lower()            # "BURN 3": Effekt-Keyword, wird unten als Satz "burn 3" gelesen
+        elif re.fullmatch(r"[A-Z\- 0-9R]+", clean) or KEYWORD_COST_LINE.match(clean):
             if "DEATHKNELL" in clean:
                 pending_death = True
             for kw in re.findall(r"\b([A-Z][A-Z\-]{2,})\b", clean):

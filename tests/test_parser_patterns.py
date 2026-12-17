@@ -578,3 +578,41 @@ def test_stammes_effekte(decks):
     assert g.cost(0, drache)[0] == 4
     assert script_for(card("I enter ready if you control another Dragon.", "Unit", name="Dire-T")).static.get(
         "enter_ready") is None
+
+
+# ---------- Parser-Runde Schaden (allgemeine Grammatik) ----------
+
+@pytest.mark.parametrize("text,kind,prm", [
+    ("Deal 3 to all enemy units at a battlefield.", "damage_all", {"n": 3, "where": "one_bf"}),
+    ("When I attack, deal 2 to all enemy units here.", "damage_all", {"n": 2, "where": "here"}),
+    ("Deal 2 to all enemy units in combat.", "damage_all", {"n": 2, "where": "combat"}),
+    ("BURN 3", "burn", {"n": 3, "who": "me"}),
+    ("They burn 2.", "burn", {"n": 2, "who": "opp"}),
+    ("Deal damage equal to its SHIELD to an enemy unit.", "stat_damage",
+     {"src": "friendly", "stat": "shield", "all": False, "where": ""}),
+])
+def test_schaden_grammatik(text, kind, prm):
+    sc = script_for(card(text))
+    effs = [e for ev in sc.triggers.values() for e in ev]
+    assert (kind, prm) in effs, effs
+
+
+def test_schaden_engine(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    for lg in g.legends:
+        lg.active = False
+    a, b = Unit(card("", "Unit", name="A", might=3), 1), Unit(card("", "Unit", name="B", might=3), 1)
+    c = Unit(card("", "Unit", name="C", might=3), 1)
+    g.battlefields[0].units += [a, b]
+    g.battlefields[1].units.append(c)
+    g._resolve(0, [("damage_all", {"n": 3, "where": "one_bf"})], source=None, combat_bf=None)
+    assert a not in g.battlefields[0].units and b not in g.battlefields[0].units and c in g.battlefields[1].units
+    lib = len(g.players[1].library)
+    g._resolve(0, [("burn", {"n": 2, "who": "opp"})], source=None, combat_bf=None)
+    assert len(g.players[1].library) == lib - 2
+    import dataclasses
+    tusker = Unit(dataclasses.replace(card("SHIELD 3", "Unit", name="Tusker-T", might=4), keywords={"SHIELD": 3}), 0)
+    g.battlefields[1].units.append(tusker)
+    g._resolve(0, [("stat_damage", {"src": "me", "stat": "shield", "all": False, "where": "here"})],
+               source=tusker.card, combat_bf=None, me=tusker)
+    assert c not in g.battlefields[1].units
