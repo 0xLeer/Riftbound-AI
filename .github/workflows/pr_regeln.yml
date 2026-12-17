@@ -1,0 +1,24 @@
+name: PR-Regeln
+
+# Läuft auch, wenn nur die PR-Beschreibung geändert wird (edited), damit ein
+# nachgetragener Review-Abschnitt die Prüfung grün macht.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+jobs:
+  review:
+    # Rot, wenn der PR riftbound/ oder scripts/ ändert, aber die Beschreibung keinen
+    # Abschnitt "## Review" mit dem Ergebnis von code-reviewer hat (Regel in CLAUDE.md).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Abschnitt "## Review" vorhanden
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python scripts/check_pr_review.py --base "origin/${{ github.base_ref }}"
