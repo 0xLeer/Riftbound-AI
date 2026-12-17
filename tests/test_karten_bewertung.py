@@ -96,3 +96,44 @@ def test_echte_daten_laden_und_neuestes_set():
     assert len(cards) > 800
     assert all(0.0 <= target[kb.full_name(c)] <= 1.0 for c in cards)
     assert not any(kb.full_name(c) in kb.BANNED for c in cards)
+
+
+def test_ausruestung_mit_might_bonus_ist_keine_einheit():
+    c = card(type=[], might=1, text="[Quick-Draw] [Equip] :rb_energy_1: [Tank]")
+    assert kb.card_type(c) == "gear"
+
+
+def _galerie(tmp_path, cards):
+    import json
+    p = tmp_path / "cards.json"
+    p.write_text(json.dumps({"cards": cards}), encoding="utf-8")
+    return p
+
+
+def test_load_cards_showcase_token_bann_domaenen(tmp_path):
+    cards = [
+        card(name="Pup", set="SFD", rarity="common"),
+        card(name="Pup", set="OGN", rarity="showcase"),
+        card(name="Pup", set="RAD", rarity="common"),           # Nachdruck: frühester Nicht-Showcase zählt
+        card(name="Sprite", supertype=["token"]),
+        card(name="Called Shot", type=["spell"], might=None),   # gebannt
+        card(name="Farblos", domains=[]),                       # Export ohne Domänen
+        card(name="Leg", type=["legend"]),
+    ]
+    out = kb.load_cards(_galerie(tmp_path, cards))
+    assert [(c["name"], c["set"]) for c in out] == [("Pup", "SFD")]
+
+
+def test_kein_datenleck_aus_dem_neuesten_set():
+    # Kurve, Modell und λ-Wahl dürfen sich nicht ändern, wenn man die Spielraten des neuesten Sets verändert.
+    cards, target, _, newest = kb.prepare()
+    old, new = kb.split_sets(cards, newest)
+    old = old[::4]  # kleiner, damit der Test schnell bleibt
+    fake = dict(target)
+    for c in new:
+        fake[kb.full_name(c)] = 1.0 - fake[kb.full_name(c)]
+    curve1, m1 = kb.fit_model(old, target, 100.0)
+    curve2, m2 = kb.fit_model(old, fake, 100.0)
+    assert m1.w == m2.w
+    assert kb.predict(new, curve1, m1) == kb.predict(new, curve2, m2)
+    assert all(c["set"] != newest for c in old)

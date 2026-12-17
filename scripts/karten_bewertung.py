@@ -35,7 +35,10 @@ Karten werden ausgelassen.
 Aufruf:
   python scripts/karten_bewertung.py            # volle Auswertung -> results/karten_bewertung_<hash>.{json,md}
   python scripts/karten_bewertung.py --nur-cv   # nur Leave-one-set-out auf älteren Sets, neuestes Set bleibt verdeckt
-  python scripts/karten_bewertung.py --entwurf  # Ausgabe nur auf die Konsole, auch bei ungespeichertem Stand
+  python scripts/karten_bewertung.py --entwurf  # wie --nur-cv, auch bei ungespeichertem Stand (neuestes Set bleibt verdeckt)
+
+Das neueste Set wird nur im vollen Lauf ausgewertet, und der schreibt immer eine Ergebnisdatei
+mit Commit-Hash; ein zweiter Lauf auf demselben Stand bricht ab.
 """
 from __future__ import annotations
 
@@ -191,7 +194,7 @@ def cost(card: dict) -> float:
 
 
 def might_per_cost(card: dict) -> float:
-    """Baseline: Might / Kosten (Nicht-Einheiten haben 0)."""
+    """Baseline: Might / Kosten. Zauber haben 0; Ausrüstung zählt mit ihrem Might-Bonus."""
     return float(card.get("might") or 0) / max(cost(card), 1.0)
 
 
@@ -208,10 +211,12 @@ def card_type(card: dict) -> str | None:
         return types[0]
     if card.get("type") or card.get("energy") is None:
         return None
+    raw = card.get("text") or ""
+    if "[Equip]" in raw or "[Quick-Draw]" in raw:
+        return "gear"  # Ausrüstung mit Might-Bonus (z. B. Protector's Shield) zuerst
     if card.get("might") is not None:
         return "unit"
-    raw = card.get("text") or ""
-    if ":rb_exhaust:" in raw or "[Equip]" in raw:
+    if ":rb_exhaust:" in raw:
         return "gear"
     return "spell"
 
@@ -244,6 +249,10 @@ def load_cards(path: Path = CARDS_FILE) -> list[dict]:
         if c.get("rarity") == "showcase":
             continue  # nur als Showcase-Druck bekannt: Seltenheit unklar, sehr selten
         if full_name(c) in BANNED:
+            continue
+        if not c.get("domains"):
+            # Galerie-Export ohne Domänen (11 Radiance-Karten, Stand 14.12.2026): die Karte
+            # sähe farblos und für jedes Deck spielbar aus, Spielrate und n_domains wären falsch.
             continue
         out.append(c)
     return out
@@ -605,7 +614,7 @@ def markdown(res: dict) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--nur-cv", action="store_true", help="nur ältere Sets auswerten, neuestes Set verdeckt lassen")
-    ap.add_argument("--entwurf", action="store_true", help="nur Konsole, keine Ergebnisdatei")
+    ap.add_argument("--entwurf", action="store_true", help="wie --nur-cv, auch bei ungespeichertem Stand")
     a = ap.parse_args()
     if not (a.nur_cv or a.entwurf):
         if git("status", "--porcelain", "--", "scripts", "data"):
@@ -614,7 +623,7 @@ def main() -> None:
         out = RESULTS / f"karten_bewertung_{short}.json"
         if out.exists():
             sys.exit(f"{out.name} existiert schon: dieser Stand ist ausgewertet (kein Nachmessen).")
-    res = run(a.nur_cv)
+    res = run(a.nur_cv or a.entwurf)
     if a.nur_cv or a.entwurf:
         print(json.dumps(res, indent=1, ensure_ascii=False))
         return
