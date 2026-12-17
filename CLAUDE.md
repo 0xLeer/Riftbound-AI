@@ -19,12 +19,19 @@ Bekannte Abweichungen der Engine: `reports/regel-luecken.md`.
   (echte Turnierpartien), nie aus der Simulation.
 - Die Simulation ist ein Forschungswerkzeug ohne Vorhersagekraft für Matchups
   (kreuzvalidiert). Das offen sagen, wenn Simulationszahlen zitiert werden.
-- **Übernahmeregel für alle Änderungen an Engine, Parser und Bot** (`riftbound/`, Kemal 17.12.2026):
+- **Übernahmeregel für Änderungen an Engine, Parser und Bot** (`riftbound/`, Kemal 17.12.2026; Ausnahme: Regel-Fixes, siehe unten):
   Messung mit `scripts/messung.py` (LookaheadBot, 40 Partien, Seed 1 und 2) vorher und nachher.
   Keine Gesamtzahl darf auf einem Seed schlechter werden als: Korrelationen (Matchup-r, Feld-r,
   Spearman, Kreuzvalidierungs-Skill) −0,03, MAE +0,5 Pkt. Sonst wird die Änderung verworfen.
   **Die erste Messung zählt, kein Nachmessen** (kein anderer Seed, keine weitere Wiederholung).
   `python scripts/messung.py --basis results/messung_<ausgangshash>.json` prüft die Regel.
+- **Übernahmeregel für Regel-Fixes** (Kemal 17.12.2026, gilt im Voraus für alle Lücken aus
+  `reports/regel-luecken.md`): Ein Regel-Fix wird übernommen, wenn (1) er die Regelstelle aus
+  `docs/regeln/` zitiert (Regelnummer im PR-Text), (2) Tests in `tests/` die Regel festhalten und auf dem
+  alten Code fehlschlagen, (3) das Gold-Set (`scripts/gold_set.py`) nicht schlechter wird und (4)
+  `scripts/messung.py` auf Seed 1 und 2 gelaufen ist und die Werte im PR stehen. Die Messwerte werden
+  nur berichtet, für Regel-Fixes sind sie **kein Veto**. Für Bot-, Parser- und Heuristik-Änderungen gilt
+  weiter die Übernahmeregel oben.
 - **Verbesserung nur mit Messwert.** Als Verbesserung gilt eine Änderung nur, wenn die Zahl
   zusätzlich steigt (gleicher Seed, gleiche Partienzahl). Ablauf: Skill `sim-verbessern`.
   Mechaniken einzelner Legenden: Zusatzkriterium im Skill (Fehler der Legende sinkt klar, keine Gesamtzahl schlechter).
@@ -125,7 +132,7 @@ python scripts/rueckwaertstest.py            # Parser-Stand vor einem Set gegen 
 ## Messbasis
 
 Einzige Referenz für Vergleiche: **Commit `7a10aeb`** (Regel-Fix SHIELD/ASSAULT + Kampfsieg, #65 / PR #68;
-von Kemal am 17.12.2026 trotz Übernahmeregel übernommen, weil regelrichtig). Messdatei
+von Kemal am 17.12.2026 übernommen, weil regelrichtig; seitdem gilt die Übernahmeregel für Regel-Fixes). Messdatei
 `results/messung_7a10aeb.json`; Vorgänger `a34a18b` (= Werte von `cf79be0`) in `results/messung_a34a18b.json`. LookaheadBot, 40 Partien, 24 Legenden, reproduzierbar mit
 `python scripts/messung.py`. Wird eine Änderung übernommen, ersetzt ihr Messwert diese Tabelle
 (neuer Hash, Messdatei `results/messung_<hash>.json`). `--schnell` (GreedyBot) ist nur Vorprüfung

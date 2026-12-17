@@ -17,6 +17,20 @@ Vorlage:
 
 ---
 
+## 2026-12-17 · #65 / PR #PRNR · Eigene Übernahmeregel für Regel-Fixes
+
+- **Ziel:** Kemals Entscheidung festhalten: Regel-Fixes aus `reports/regel-luecken.md` werden nach Regeltreue
+  übernommen (Regelzitat, fehlschlagende Tests auf altem Code, Gold-Set nicht schlechter, Messung berichtet
+  ohne Veto). Alte Übernahmeregel bleibt für Bot, Parser und Heuristiken.
+- **Versucht:** Regel in `CLAUDE.md` und Skill `sim-verbessern` eingetragen, `ROADMAP.md` (Kopfzeile,
+  Nächster Schritt #70) aktualisiert. Den Code aus PR #68 (L2 + L7) neu zu übernehmen entfiel: PR #68 ist
+  seit 17.12. 20:39 schon auf `main` (Messbasis `7a10aeb`), ebenso ROADMAP-PR #66; beide lassen sich daher
+  nicht mehr als überholt schließen.
+- **Nicht funktioniert:** nichts.
+- **Messwerte:** keine neue Messung; für L2 + L7 gilt `results/messung_7a10aeb.json` (#68). Gold-Set auf
+  `main` unverändert 12/40 / 3/20.
+- **Offene Fragen:** keine.
+
 ## 2026-12-17 · #65 / PR #68 · Regel-Fix SHIELD/ASSAULT beim Sterben, Kampfsieg nur ohne Patt (verworfen)
 
 - **Ziel:** Lücken L2 und L7 aus `reports/regel-luecken.md` beheben: SHIELD/ASSAULT und Legenden-Kampfboni
