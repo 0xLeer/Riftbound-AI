@@ -10,19 +10,18 @@ Regel: Eine Verbesserung gilt nur, wenn die Messzahl steigt. Immer gleiche Param
 
 ## 1. Ausgangswert messen (auf unverändertem Code)
 
-Arbeitskopie muss sauber sein (`git status`). Dann für Seed 1 und Seed 2:
+Arbeitskopie muss sauber sein (`git status`), gemessen wird der Ausgangscommit (meist `main`):
 
 ```bash
 python scripts/messung.py              # LookaheadBot, 40 Partien, Seed 1+2 + crossval (gut 2,5 h)
-python scripts/messung.py --schnell    # Vorprüfung mit GreedyBot (ca. 2 Min.)
+python scripts/messung.py --schnell    # Vorprüfung mit GreedyBot (ca. 2 Min.), schreibt nichts
 ```
+Die volle Messung schreibt `results/messung_<hash>.json` (Werte + Commit-Hash). Gibt es die Datei
+für diesen Hash schon, ist der Ausgangswert bereits gemessen: sie verwenden, nicht neu messen.
 Seit #37 entscheidet die Messung mit dem LookaheadBot (40 Partien je Matchup bzw. je Deck).
 Die Vorprüfung mit `--schnell` zeigt nur, ob sich eine lange Messung lohnt. Lange Messungen
 im Hintergrund starten; passt es besser, lokal auf Kemals PC laufen lassen (CLAUDE.md).
-Notieren: Matchup-Korrelation r, mittlerer Fehler (MAE), Korrelation gegen das Feld
-(`matchups.py`) und Spearman gegen echte Siegquoten (`validate.py`). Mit der Messbasis
-in `CLAUDE.md` vergleichen; weicht sie ab, hat sich Code oder Datenstand geändert.
-`results/` danach mit `git checkout results/` zurücksetzen.
+Mit der Messbasis in `CLAUDE.md` vergleichen; weicht sie ab, hat sich Code oder Datenstand geändert.
 
 ## 2. Genau eine Änderung
 
@@ -33,15 +32,20 @@ in `CLAUDE.md` vergleichen; weicht sie ab, hat sich Code oder Datenstand geände
 
 ## 3. Neu messen
 
-Dieselben Befehle mit denselben Parametern. Zusätzlich einen zweiten Seed (`--seed 2`)
-für vorher und nachher, damit Zufall nicht als Fortschritt zählt.
+Änderung committen, dann `python scripts/messung.py --basis results/messung_<ausgangshash>.json`.
+Gleiche Parameter (Bot, Partien, Seeds 1 und 2). **Die erste Messung zählt:** kein Nachmessen,
+kein Seed-Wechsel, auch wenn das Ergebnis knapp ist (das Skript verweigert eine zweite Messung
+desselben Hashes).
 
 ## 4. Entscheiden
 
-- **Übernehmen** nur, wenn r bzw. Spearman steigt und der MAE nicht schlechter wird,
-  auf beiden Seeds. Ein Anstieg unter ~0,05 bei der Matchup-r liegt im Seed-Rauschen
-  und zählt nicht. Sonst die Änderung verwerfen (`git checkout riftbound/`) und das
-  Ergebnis trotzdem dokumentieren: Auch "hilft nicht" ist ein Befund.
+- **Übernahmeregel** (Pflicht für jede Änderung an `riftbound/`, auch Parser-Runden): Auf keinem
+  Seed wird eine Gesamtzahl schlechter als Korrelationen (Matchup-r, Feld-r, Spearman,
+  Kreuzvalidierungs-Skill) −0,03 bzw. MAE +0,5 Pkt. `--basis` prüft das und endet sonst mit Fehler.
+  Verletzt: Änderung verwerfen und das Ergebnis trotzdem dokumentieren.
+- **Als Verbesserung** zählt eine Bot-/Engine-Änderung nur, wenn r bzw. Spearman zusätzlich
+  steigt, auf beiden Seeds. Ein Anstieg unter ~0,05 bei der Matchup-r liegt im Seed-Rauschen.
+  Auch "hilft nicht" ist ein Befund.
 - **Zusatzkriterium für Mechaniken einzelner Legenden** (Kemal, 16.12.2026): Eine Legende ist
   nur 1/24 des Felds und kann die Matchup-r allein kaum um 0,05 heben. Eine solche Änderung wird
   übernommen, wenn (a) der Fehler dieser Legende gegen das Feld (Simulation − echt, aus
@@ -52,11 +56,14 @@ für vorher und nachher, damit Zufall nicht als Fortschritt zählt.
 
 ## 5. Dokumentieren
 
-- Tabelle vorher/nachher (Seed 1 und 2) im PR-Text und im Verlaufsabschnitt von
+- Messdateien `results/messung_<hash>.json` (Ausgang und neu) committen.
+- Tabelle vorher/nachher (Seed 1 und 2) im PR-Text mit dem Hash des Ausgangswerts und im Verlaufsabschnitt von
   `PROJEKT_RIFTBOUND_AI.md`; bei Übernahme die "Messbasis" in `CLAUDE.md` mit
   neuem Commit-Stand aktualisieren.
 - `results/matchup_validation.md` mit dem neuen Stand committen.
 - Weiterhin klar sagen: Die Simulation ist Forschungswerkzeug, solange die
   kreuzvalidierte Matchup-Vorhersage nicht besser als 50 % ist.
 - Eintrag in `reports/arbeitslog.md` im selben PR (auch bei verworfener Änderung).
+- Subagent `code-reviewer` laufen lassen, Ergebnis als Abschnitt `## Review` in den PR-Text.
+- Parser: höchstens 2 Runden pro PR; Änderungen an der Abdeckungszählung in einen eigenen PR.
 - Im PR `Closes #<nr>` angeben; nach dem Merge `ROADMAP.md` aktualisieren.

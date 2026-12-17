@@ -33,6 +33,67 @@ Vorlage:
   Zielwahl 12, Schaden 10, Might/Buff 10. Bericht: `results/rueckwaertstest_stufe2.md`.
 - **Offene Fragen:** Zählung so ändern, dass verworfene Sätze und nie abgefragte statische Schlüssel als Lücke zählen
   (eigener PR)? Feste Prüfmenge geprüfter Karten als Maßstab für Parser-Runden statt der Abdeckung?
+## 2026-12-17 · #51 / PR #52 · Karten-Bewertung ohne Simulation
+
+- **Ziel:** Neue Karten ohne Engine einschätzen: Effizienz-Kurve aus älteren Sets, Bewertungsmodell
+  auf Turnierdecks, Test auf dem neuesten Set (Radiance) gegen die Baseline Might/Kosten.
+- **Versucht:** `scripts/karten_bewertung.py` (nur Python-Standardbibliothek, kein `riftbound/`).
+  Merkmale per Regex aus dem Galerie-Text (33 Schlüsselwörter, 18 Effekte wie Ziehen, Schaden,
+  Töten, Rückhand, Token, Konter). Effizienz-Kurve: Ridge-Regression Kosten (Energie + Power) auf
+  Effekte, je Kartentyp; Überschuss = erwartete − echte Kosten. Zielgröße: Spielrate = Anteil der
+  249 Turnierdecks mit passenden Domänen (Signature nur eigener Champion), die die Karte führen;
+  mindestens 5 mögliche Decks, Bannliste ausgelassen. Modell: Ridge auf Überschuss, Kosten,
+  Might/Kosten, Seltenheit und allen Merkmalen; λ per Leave-one-set-out über OGN/SFD/UNL/VEN.
+  Kriterium "klar geschlagen" vorab festgelegt (Bootstrap-95-%-KI der Spearman-Differenz > 0 für
+  alle Karten und für Einheiten), Radiance erst nach Festlegung einmal ausgewertet.
+- **Nicht funktioniert:** Die Baseline wird **nicht klar geschlagen**. Auf Radiance: alle Karten
+  Modell +0,07 vs. Baseline +0,14 (KI der Differenz −0,35 bis +0,20); nur Einheiten +0,28 vs. +0,14
+  (KI −0,17 bis +0,44). Auf den älteren Sets (Leave-one-set-out) lag das Modell überall vorn
+  (+0,12 bis +0,32 vs. −0,16 bis −0,05), auf Radiance hält das nicht. Gründe (vermutet):
+  Signature-Karten und Domänenzahl dominieren das Modell (Last Caress Platz 1, 0 von 7 Decks);
+  die meistgespielten Radiance-Karten (Bedeviling Stranger, The Empyrean, Trifarian Captain,
+  The Good Stuff) haben Effekte, die die Regex-Merkmale nicht erfassen. Die Spell-Kurve ist schwach
+  (r = +0,56 zu echten Kosten; Einheiten +0,92, Ausrüstung +0,82), einige Preise sind unplausibel
+  (Reaction billiger, Ziehen bei Zaubern fast gratis), weil Merkmale kollinear sind. Datenlage:
+  Turnierlisten gibt es nur aus dem Radiance-Meta, also "ältere Karten im aktuellen Meta", nicht
+  Decks aus früheren Meta-Phasen.
+  Datenfehler (Review, nach der Auswertung): 11 Radiance-Karten haben im Galerie-Export keine
+  Domänen, galten als für alle Decks spielbar und landeten beim Modell ganz unten. Das begünstigte
+  das Modell: ohne sie +0,00 gegen +0,13 (Baseline). Code lässt solche Karten jetzt aus; Radiance
+  wird damit nicht neu ausgewertet (erste Auswertung zählt). Ebenfalls nicht erfasst: das
+  `effect`-Feld von Ausrüstung (verliehene Schlüsselwörter).
+- **Messwerte:** Ergebnisdatei `results/karten_bewertung_5a78ce5.{json,md}` (Commit `5a78ce5`).
+  Effizienz-Überschuss allein: Radiance +0,18 (alle) / +0,22 (Einheiten), besser als das volle
+  Modell auf allen Karten, aber ebenfalls ohne gesicherten Abstand. Keine Engine-Messung nötig
+  (kein `riftbound/` geändert). `pytest -q` 180 → 194 passed.
+- **Offene Fragen:** Lohnt eine zweite Runde mit Merkmalen aus dem Parser (`effects.py`) statt
+  Regex und mit Spielraten aus früheren Meta-Phasen (Browser-Export älterer riftdecks-Turniere,
+  lokal bei Kemal)? Die erste Auswertung zählt; eine neue Fassung muss auf dem nächsten Set
+  (Legacy, ab 29.01.2027) getestet werden, nicht noch einmal auf Radiance.
+
+---
+
+## 2026-12-17 · PR #48 · Übernahmeregel, Messdateien, Review-Pflicht
+
+- **Ziel:** Engine-/Parser-Änderungen strenger und nachvollziehbar übernehmen (Vorgaben Kemal).
+- **Versucht:** `CLAUDE.md`: Übernahmeregel (Lookahead, Seed 1+2, Korrelationen max. −0,03,
+  MAE max. +0,5, erste Messung zählt), Messdateien, Review-Pflicht, max. 2 Parser-Runden je PR,
+  Stand-Tabelle durch eine Messbasis mit Hash `cf79be0` ersetzt. `scripts/messung.py` schreibt
+  `results/messung_<hash>.json`, verweigert Nachmessen und ungespeicherten Code, prüft mit
+  `--basis` die Übernahmeregel. CI-Workflow `PR-Regeln` mit `scripts/check_pr_review.py`.
+  Skill `sim-verbessern` und Subagent `code-reviewer` angepasst. Teil A aus
+  `PROJEKT_RIFTBOUND_AI.md` entfernt.
+- **Nicht funktioniert:** Erste Fassung von `messung.py` lud `--basis` erst nach der 2,5-h-Messung;
+  bei falscher Basis wäre die Prüfung wegen der Nachmess-Sperre verloren gewesen (Fund von
+  code-reviewer). Behoben: Basis wird vorher geprüft, `--vergleiche` vergleicht zwei Dateien. Für `cf79be0` gibt es noch keine Messdatei: Der nächste
+  Engine-PR misst den Ausgangswert auf `main` neu und committet ihn.
+- **Messwerte:** keine Engine-Änderung. Probelauf `messung.py --schnell --ohne-crossval`
+  liefert dieselben Greedy-Werte wie bisher dokumentiert (Seed 1: +0,22 / 22,0 / +0,34 / +0,37; Seed 2: +0,20 / 21,6 / +0,34 / +0,38).
+- **Offene Fragen:** Die Toleranz −0,03 gilt hier auch für Feld-r, Spearman und den
+  Crossval-Skill (Lesart von "keine Gesamtzahl"). `## Review` ist Pflicht nur für PRs, die
+  `riftbound/` oder `scripts/` ändern (wie beim Arbeitslog).
+
+---
 
 ## 2026-12-17 · PR #47 · Arbeitslog als feste Regel
 

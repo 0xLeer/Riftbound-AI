@@ -17,10 +17,14 @@ Prüfe:
    (Reproduzierbarkeit der Messungen).
 2. **Tests:** Hat jede neue Regel/Mechanik/Bugfix einen Test in `tests/`? Laufen alle Tests
    (`python -m pytest -q`)? Nenne konkret, welcher Test fehlt.
-3. **Messregel:** Ändert der PR Engine oder Bot, muss er Vorher/Nachher-Werte von
-   `scripts/matchups.py` und `scripts/validate.py` mit gleichen Parametern und zwei Seeds
-   enthalten. Behauptete Verbesserung ohne Messwert oder innerhalb des Seed-Rauschens
-   (~0,05) = Befund.
+3. **Messregel:** Ändert der PR `riftbound/` (Engine, Parser, Bot), muss er die Messdateien
+   `results/messung_<hash>.json` committen und eine Vorher/Nachher-Tabelle (LookaheadBot,
+   40 Partien, Seed 1 und 2) mit dem Hash des Ausgangswerts enthalten. Übernahmeregel: keine
+   Korrelation (Matchup-r, Feld-r, Spearman, Crossval-Skill) mehr als 0,03 und kein MAE mehr als
+   0,5 Pkt. schlechter, auf keinem Seed. Erste Messung zählt; Hinweise auf Nachmessen = Befund.
+   Behauptete Verbesserung ohne Messwert oder innerhalb des Seed-Rauschens (~0,05) = Befund.
+   Mehr als 2 Parser-Runden im PR oder Parser-Muster zusammen mit einer Änderung der
+   Abdeckungszählung (`scripts/parser_coverage.py`) = Befund.
 4. **Datenschutz:** Keine Änderungen an `data/history/` oder den echten Turnierdaten außer
    über die offiziellen Import-Skripte.
 5. **Empfehlungen:** Stützt sich eine Deck-Empfehlung auf Simulationszahlen statt auf
@@ -29,3 +33,4 @@ Prüfe:
 Ausgabe: Liste der Befunde, sortiert nach Schwere (Fehler, fehlender Test, Hinweis),
 jeweils `datei.py:zeile`, Problem in einem Satz, konkreter Vorschlag. Keine Stilkritik ohne
 Wirkung. Wenn nichts zu beanstanden ist, sag das klar.
+Dein Ergebnis kommt als Abschnitt `## Review` in den PR-Text (die CI prüft, dass er da ist).

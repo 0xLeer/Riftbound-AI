@@ -1,0 +1,588 @@
+{
+ "commit": "5a78ce5fc3bbc5df10f27637705b94da23cc1865",
+ "datum": "2026-12-17",
+ "neuestes_set": "RAD",
+ "karten_alt": 756,
+ "karten_neu": 139,
+ "decks": 249,
+ "lambda": 1000.0,
+ "lambda_cv_spearman": {
+  "1.0": 0.2218,
+  "10.0": 0.2205,
+  "100.0": 0.2205,
+  "300.0": 0.2199,
+  "1000.0": 0.2246,
+  "3000.0": 0.2233,
+  "10000.0": 0.2186
+ },
+ "leave_one_set_out": {
+  "OGN": {
+   "n": 247,
+   "gespielt": 125,
+   "modell": 0.1798,
+   "baseline_might_kosten": -0.1203,
+   "effizienz_ueberschuss": 0.1979,
+   "seltenheit": -0.132,
+   "einheiten": {
+    "n": 143,
+    "gespielt": 68,
+    "modell": 0.1337,
+    "baseline_might_kosten": 0.0372,
+    "effizienz_ueberschuss": 0.1013,
+    "seltenheit": -0.038
+   }
+  },
+  "SFD": {
+   "n": 181,
+   "gespielt": 92,
+   "modell": 0.3159,
+   "baseline_might_kosten": -0.1642,
+   "effizienz_ueberschuss": 0.0694,
+   "seltenheit": 0.1522,
+   "einheiten": {
+    "n": 105,
+    "gespielt": 44,
+    "modell": 0.3242,
+    "baseline_might_kosten": 0.1104,
+    "effizienz_ueberschuss": 0.2131,
+    "seltenheit": 0.1969
+   }
+  },
+  "UNL": {
+   "n": 187,
+   "gespielt": 96,
+   "modell": 0.1234,
+   "baseline_might_kosten": -0.0494,
+   "effizienz_ueberschuss": -0.0768,
+   "seltenheit": 0.2015,
+   "einheiten": {
+    "n": 118,
+    "gespielt": 58,
+    "modell": 0.106,
+    "baseline_might_kosten": -0.0513,
+    "effizienz_ueberschuss": 0.0089,
+    "seltenheit": 0.2273
+   }
+  },
+  "VEN": {
+   "n": 141,
+   "gespielt": 65,
+   "modell": 0.2793,
+   "baseline_might_kosten": -0.0775,
+   "effizienz_ueberschuss": 0.1597,
+   "seltenheit": 0.1281,
+   "einheiten": {
+    "n": 91,
+    "gespielt": 39,
+    "modell": 0.3526,
+    "baseline_might_kosten": -0.0001,
+    "effizienz_ueberschuss": 0.0803,
+    "seltenheit": 0.2575
+   }
+  }
+ },
+ "effizienz_kurve": {
+  "gear": {
+   "n": 97,
+   "achsenabschnitt": 2.819,
+   "r_kosten": 0.822,
+   "kosten_punkte_je_einheit": {
+    "might": 0.486,
+    "kw_deflect": -0.364,
+    "kw_hidden": -0.254,
+    "kw_legion": 0.179,
+    "kw_deathknell": -0.593,
+    "kw_reaction": -0.263,
+    "kw_action": -0.125,
+    "kw_temporary": -0.081,
+    "kw_vision": -0.741,
+    "kw_predict": -0.477,
+    "kw_level": 0.181,
+    "kw_equip": -1.099,
+    "kw_quickdraw": 0.465,
+    "kw_empower": 1.526,
+    "kw_repeat": 0.179,
+    "kw_stun": 3.544,
+    "kw_add": -0.695,
+    "kw_burn": 0.484,
+    "fx_draw": -0.857,
+    "fx_damage": -0.094,
+    "fx_kill": 1.523,
+    "fx_banish": 2.084,
+    "fx_recall": -1.798,
+    "fx_move": -0.7,
+    "fx_channel": 0.037,
+    "fx_token": 0.942,
+    "fx_ready": -0.49,
+    "fx_might_plus": 0.027,
+    "fx_might_minus": -1.081,
+    "fx_score": 7.58,
+    "fx_recycle": -0.292,
+    "fx_discard": 0.782,
+    "fx_each_enemy": 0.075
+   }
+  },
+  "spell": {
+   "n": 202,
+   "achsenabschnitt": 4.732,
+   "r_kosten": 0.56,
+   "kosten_punkte_je_einheit": {
+    "kw_assault": -0.141,
+    "kw_shield": -0.157,
+    "kw_deflect": 0.121,
+    "kw_tank": -0.471,
+    "kw_ganking": -1.338,
+    "kw_hidden": -0.681,
+    "kw_reaction": -2.515,
+    "kw_action": -1.105,
+    "kw_temporary": -0.728,
+    "kw_predict": 0.771,
+    "kw_level": -0.136,
+    "kw_mighty": -0.176,
+    "kw_flow": -1.869,
+    "kw_repeat": -1.346,
+    "kw_stun": -0.318,
+    "fx_draw": 0.181,
+    "fx_damage": 0.078,
+    "fx_kill": 0.734,
+    "fx_banish": 0.684,
+    "fx_bounce": -0.306,
+    "fx_recall": 2.772,
+    "fx_move": -1.188,
+    "fx_channel": -0.622,
+    "fx_token": -0.277,
+    "fx_counter": 0.967,
+    "fx_ready": 0.284,
+    "fx_might_plus": 0.088,
+    "fx_might_minus": 0.271,
+    "fx_recycle": 0.07,
+    "fx_discard": -0.011,
+    "fx_cost_reduce": 1.083,
+    "fx_each_enemy": 1.849,
+    "is_signature": 0.066
+   }
+  },
+  "unit": {
+   "n": 457,
+   "achsenabschnitt": 0.237,
+   "r_kosten": 0.916,
+   "kosten_punkte_je_einheit": {
+    "might": 1.071,
+    "kw_assault": 0.071,
+    "kw_shield": 0.505,
+    "kw_deflect": 0.038,
+    "kw_tank": -0.062,
+    "kw_ganking": -0.05,
+    "kw_accelerate": -0.162,
+    "kw_hidden": -0.052,
+    "kw_legion": -0.278,
+    "kw_deathknell": 0.348,
+    "kw_ambush": -0.098,
+    "kw_reaction": 0.164,
+    "kw_action": -0.297,
+    "kw_temporary": 0.087,
+    "kw_vision": -0.118,
+    "kw_predict": -0.202,
+    "kw_level": -0.025,
+    "kw_weaponmaster": -0.077,
+    "kw_mighty": 0.065,
+    "kw_backline": -0.601,
+    "kw_hunt": -0.037,
+    "kw_quickdraw": 0.087,
+    "kw_empower": -0.963,
+    "kw_flow": -0.694,
+    "kw_repeat": 0.054,
+    "kw_stun": -0.435,
+    "kw_buff": 0.328,
+    "kw_add": 0.362,
+    "kw_burn": 0.187,
+    "fx_draw": 0.042,
+    "fx_damage": 0.178,
+    "fx_kill": 0.804,
+    "fx_banish": 0.327,
+    "fx_bounce": -1.518,
+    "fx_recall": 0.196,
+    "fx_move": 0.199,
+    "fx_channel": 0.045,
+    "fx_token": 0.145,
+    "fx_ready": -0.283,
+    "fx_might_plus": 0.185,
+    "fx_might_minus": 0.039,
+    "fx_score": 0.125,
+    "fx_recycle": 0.135,
+    "fx_discard": -0.017,
+    "fx_cost_reduce": 0.693,
+    "fx_each_enemy": 0.177,
+    "is_champion": 0.282,
+    "is_signature": 0.281
+   }
+  }
+ },
+ "modell_gewichte_standardisiert": {
+  "surplus": 0.0031,
+  "cost": -0.0064,
+  "might_per_cost": -0.0032,
+  "rarity": 0.0057,
+  "might": -0.0046,
+  "kw_assault": -0.0012,
+  "kw_shield": -0.0015,
+  "kw_deflect": 0.0018,
+  "kw_tank": -0.0022,
+  "kw_ganking": -0.0003,
+  "kw_accelerate": 0.0024,
+  "kw_hidden": 0.0053,
+  "kw_legion": 0.0013,
+  "kw_deathknell": 0.0068,
+  "kw_deploy": 0.0,
+  "kw_ambush": 0.0057,
+  "kw_reaction": 0.0047,
+  "kw_action": -0.0004,
+  "kw_temporary": 0.001,
+  "kw_vision": -0.0013,
+  "kw_predict": -0.0015,
+  "kw_level": -0.0011,
+  "kw_weaponmaster": -0.0022,
+  "kw_equip": 0.0029,
+  "kw_mighty": 0.0009,
+  "kw_backline": 0.0036,
+  "kw_hunt": -0.0007,
+  "kw_quickdraw": 0.0023,
+  "kw_empower": -0.0016,
+  "kw_flow": 0.0039,
+  "kw_repeat": -0.0032,
+  "kw_showoff": 0.0,
+  "kw_unique": 0.0,
+  "kw_stun": 0.003,
+  "kw_buff": -0.002,
+  "kw_add": -0.0027,
+  "kw_disarm": 0.0,
+  "kw_burn": -0.001,
+  "fx_draw": 0.0007,
+  "fx_damage": -0.0019,
+  "fx_kill": -0.003,
+  "fx_banish": 0.0025,
+  "fx_bounce": -0.0026,
+  "fx_recall": -0.0051,
+  "fx_move": 0.0088,
+  "fx_channel": -0.0025,
+  "fx_token": 0.001,
+  "fx_counter": 0.0027,
+  "fx_ready": 0.0015,
+  "fx_might_plus": 0.0025,
+  "fx_might_minus": 0.002,
+  "fx_score": -0.0018,
+  "fx_recycle": -0.002,
+  "fx_discard": -0.0017,
+  "fx_cost_reduce": -0.0002,
+  "fx_each_enemy": -0.0038,
+  "is_unit": -0.005,
+  "is_spell": 0.0094,
+  "is_gear": -0.0051,
+  "is_champion": 0.0013,
+  "is_signature": 0.0254,
+  "n_domains": 0.0254,
+  "power": 0.0031,
+  "words": 0.0005
+ },
+ "test_neuestes_set": {
+  "alle": {
+   "n": 139,
+   "gespielt": 72,
+   "modell": 0.0749,
+   "baseline_might_kosten": 0.1377,
+   "effizienz_ueberschuss": 0.1819,
+   "seltenheit": 0.0553,
+   "diff_ci95": [
+    -0.3532,
+    0.1987
+   ]
+  },
+  "einheiten": {
+   "n": 86,
+   "gespielt": 49,
+   "modell": 0.2786,
+   "baseline_might_kosten": 0.1438,
+   "effizienz_ueberschuss": 0.2205,
+   "seltenheit": 0.1029,
+   "diff_ci95": [
+    -0.1715,
+    0.4397
+   ]
+  },
+  "baseline_klar_geschlagen": false
+ },
+ "top_vorhersage": [
+  {
+   "karte": "Last Caress",
+   "vorhersage": 0.455,
+   "spielrate": 0.0,
+   "decks": [
+    0,
+    7
+   ]
+  },
+  {
+   "karte": "Blade of the Exile",
+   "vorhersage": 0.423,
+   "spielrate": 1.0,
+   "decks": [
+    5,
+    5
+   ]
+  },
+  {
+   "karte": "Demon Shade",
+   "vorhersage": 0.149,
+   "spielrate": 0.0,
+   "decks": [
+    0,
+    97
+   ]
+  },
+  {
+   "karte": "Siren's Song",
+   "vorhersage": 0.141,
+   "spielrate": 0.031,
+   "decks": [
+    3,
+    97
+   ]
+  },
+  {
+   "karte": "The Waters' Wage",
+   "vorhersage": 0.132,
+   "spielrate": 0.0,
+   "decks": [
+    0,
+    97
+   ]
+  },
+  {
+   "karte": "Cataclysm",
+   "vorhersage": 0.131,
+   "spielrate": 0.0,
+   "decks": [
+    0,
+    76
+   ]
+  },
+  {
+   "karte": "Hunker Down",
+   "vorhersage": 0.129,
+   "spielrate": 0.147,
+   "decks": [
+    16,
+    109
+   ]
+  },
+  {
+   "karte": "Battle Preparations",
+   "vorhersage": 0.128,
+   "spielrate": 0.339,
+   "decks": [
+    37,
+    109
+   ]
+  },
+  {
+   "karte": "Satchel Charge",
+   "vorhersage": 0.125,
+   "spielrate": 0.0,
+   "decks": [
+    0,
+    97
+   ]
+  },
+  {
+   "karte": "Ki Burst",
+   "vorhersage": 0.123,
+   "spielrate": 0.018,
+   "decks": [
+    2,
+    109
+   ]
+  },
+  {
+   "karte": "Forbidden Technique",
+   "vorhersage": 0.113,
+   "spielrate": 0.016,
+   "decks": [
+    1,
+    61
+   ]
+  },
+  {
+   "karte": "Evelynn - Consuming",
+   "vorhersage": 0.11,
+   "spielrate": 0.026,
+   "decks": [
+    2,
+    76
+   ]
+  },
+  {
+   "karte": "High Note",
+   "vorhersage": 0.103,
+   "spielrate": 0.0,
+   "decks": [
+    0,
+    82
+   ]
+  },
+  {
+   "karte": "Life from Stone",
+   "vorhersage": 0.103,
+   "spielrate": 0.183,
+   "decks": [
+    20,
+    109
+   ]
+  },
+  {
+   "karte": "Hold 'Em",
+   "vorhersage": 0.101,
+   "spielrate": 0.132,
+   "decks": [
+    10,
+    76
+   ]
+  }
+ ],
+ "top_echt": [
+  {
+   "karte": "Blade of the Exile",
+   "vorhersage_rang": 2,
+   "spielrate": 1.0,
+   "decks": [
+    5,
+    5
+   ]
+  },
+  {
+   "karte": "Bedeviling Stranger",
+   "vorhersage_rang": 75,
+   "spielrate": 0.567,
+   "decks": [
+    55,
+    97
+   ]
+  },
+  {
+   "karte": "The Empyrean",
+   "vorhersage_rang": 114,
+   "spielrate": 0.512,
+   "decks": [
+    42,
+    82
+   ]
+  },
+  {
+   "karte": "Trifarian Captain",
+   "vorhersage_rang": 83,
+   "spielrate": 0.507,
+   "decks": [
+    37,
+    73
+   ]
+  },
+  {
+   "karte": "The Good Stuff",
+   "vorhersage_rang": 115,
+   "spielrate": 0.402,
+   "decks": [
+    39,
+    97
+   ]
+  },
+  {
+   "karte": "Reckless Innovator",
+   "vorhersage_rang": 42,
+   "spielrate": 0.392,
+   "decks": [
+    38,
+    97
+   ]
+  },
+  {
+   "karte": "Battle Preparations",
+   "vorhersage_rang": 8,
+   "spielrate": 0.339,
+   "decks": [
+    37,
+    109
+   ]
+  },
+  {
+   "karte": "Mordekaiser - Dominating",
+   "vorhersage_rang": 122,
+   "spielrate": 0.315,
+   "decks": [
+    23,
+    73
+   ]
+  },
+  {
+   "karte": "Portable Portal",
+   "vorhersage_rang": 38,
+   "spielrate": 0.303,
+   "decks": [
+    23,
+    76
+   ]
+  },
+  {
+   "karte": "Pillaged Armory",
+   "vorhersage_rang": 102,
+   "spielrate": 0.237,
+   "decks": [
+    18,
+    76
+   ]
+  },
+  {
+   "karte": "Elnuk Herd",
+   "vorhersage_rang": 63,
+   "spielrate": 0.184,
+   "decks": [
+    14,
+    76
+   ]
+  },
+  {
+   "karte": "Life from Stone",
+   "vorhersage_rang": 14,
+   "spielrate": 0.183,
+   "decks": [
+    20,
+    109
+   ]
+  },
+  {
+   "karte": "Shimmering Swimmer",
+   "vorhersage_rang": 103,
+   "spielrate": 0.18,
+   "decks": [
+    11,
+    61
+   ]
+  },
+  {
+   "karte": "Concert Poster",
+   "vorhersage_rang": 43,
+   "spielrate": 0.151,
+   "decks": [
+    11,
+    73
+   ]
+  },
+  {
+   "karte": "Hunker Down",
+   "vorhersage_rang": 7,
+   "spielrate": 0.147,
+   "decks": [
+    16,
+    109
+   ]
+  }
+ ]
+}
