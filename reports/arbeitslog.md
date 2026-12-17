@@ -17,6 +17,25 @@ Vorlage:
 
 ---
 
+## 2026-12-17 · #63 / PR #64 · Engine gegen offizielle Core Rules prüfen
+
+- **Ziel:** Offizielle Core Rules als verbindliche Quelle ins Repo, dann die ganze `engine.py` dagegen
+  prüfen und eine Lückenliste anlegen (Kurswechsel Kemal: keine Parser-Runden mehr). Nur Analyse.
+- **Versucht:** Aktuelles Core-Rules-PDF aus dem Rules Hub (Stand 2026-10-09, 142 Seiten) unverändert
+  plus Textfassung nach `docs/regeln/`, Verweis in `CLAUDE.md`, `regel-pruefer` liest jetzt die lokale
+  Fassung. Zwei `regel-pruefer`-Durchgänge über die ganze `engine.py` (Ablauf/Chain/Scoring und
+  Kampf/Einheiten/Keywords), Kernbefunde von Hand im Code und Regeltext nachgesehen.
+  Ergebnis: `reports/regel-luecken.md`, 26 Einträge. Alle fünf Kandidaten bestätigt (Chain/Priorität,
+  Zielwahl, Schadensverteilung, `Battlefield.card`, win_combat bei Patt `engine.py:1906`). Neu und
+  vermutlich gewichtig: SHIELD/ASSAULT zählen beim Sterben nicht mit, Entfernung trifft nie Einheiten
+  in der Basis, angelegte Ausrüstung geht beim Tod in den Abfall, Spielfenster am Zugende für den
+  nicht aktiven Spieler.
+- **Nicht funktioniert:** Der PDF-Host war im Cloud-Netzwerk gesperrt; nach Kemals Freigabe
+  (`cmsassets.rgpub.io`, `playriftbound.com`) ging der Download.
+- **Messwerte:** keine (reine Doku, kein Engine-Code).
+- **Offene Fragen:** Auswirkungen sind Vermutungen; jede Behebung braucht eigene Messung nach der
+  Übernahmeregel. Ob `card.power` nach Domänen aufgeteilt vorliegt (L26), ist ungeprüft.
+
 ## 2026-12-17 · #58 / PR #59 · Deck-Baukasten ohne Simulation
 
 - **Ziel:** Notfallplan für Legacy (Januar): Karten mit der Effizienz-Kurve (#51) bewerten und je
