@@ -1751,12 +1751,14 @@ class Game:
         ps.trash.extend(g.card for g in u.gear if g.card is not gold_card())
         self._trigger(u, "death", loc=loc)
 
-    def _lethal(self, u: Unit) -> bool:
-        """Tödlicher Schaden: verhinderter Schaden zählt nicht, Imperial Decree tötet bei jedem Schaden."""
+    def _lethal(self, u: Unit, attacking: bool | None = None) -> bool:
+        """Tödlicher Schaden: verhinderter Schaden zählt nicht, Imperial Decree tötet bei jedem Schaden.
+        Im Kampf (attacking gesetzt) zählt die Kampf-Might inkl. ASSAULT/SHIELD (807.1.c, 814.1.c)."""
         dmg = u.damage - u.prevent
         if dmg <= 0:
             return False
-        return getattr(self, "decree", False) or self._deathtouch(1 - u.owner) or dmg >= self.might(u)
+        might = self.might(u) if attacking is None else self.combat_might(u, attacking)
+        return getattr(self, "decree", False) or self._deathtouch(1 - u.owner) or dmg >= might
 
     def _deathtouch(self, p: int) -> bool:
         """Elder Dragon: jeder Schaden von p tötet gegnerische Einheiten (Schaden an Einheiten kommt
@@ -1855,21 +1857,31 @@ class Game:
                 opts.append(PlayCard(hc, dest=i, from_hidden=True))
         return opts
 
-    def _assign(self, total: int, targets: list[Unit]) -> None:
+    def _assign(self, total: int, targets: list[Unit], attacking: bool | None = None) -> None:
+        """Kampfschaden verteilen; attacking = Rolle der Ziele (tödlich ab Kampf-Might, 467.2.c.2).
+        Ohne Rolle (Effekte außerhalb des Kampfs) zählt die normale Might."""
+        def zaeh(u: Unit) -> int:
+            return self.might(u) if attacking is None else self.combat_might(u, attacking)
         order = sorted(targets, key=lambda u: (u.has("damage_last"), not u.kw("TANK"), u.has("backline"),
-                                               self.might(u) - u.damage))
+                                               zaeh(u) - u.damage))
         for u in order:
             if total <= 0:
                 break
             lethal = 1 if getattr(self, "decree", False) or self._deathtouch(1 - u.owner) \
-                else max(1, self.might(u) - u.damage + u.prevent)
+                else max(1, zaeh(u) - u.damage + u.prevent)
             dealt = min(total, lethal)
             u.damage += dealt
             total -= dealt
 
     def combat_power(self, u: Unit, attacking: bool) -> int:
+        """Ausgeteilter Kampfschaden: gestunnte Einheiten teilen keinen aus (424.1.b)."""
         if u.stunned or u.has("no_combat"):
             return 0
+        return self.combat_might(u, attacking)
+
+    def combat_might(self, u: Unit, attacking: bool) -> int:
+        """Might als Angreifer bzw. Verteidiger: ASSAULT (807.1.c) und SHIELD (814.1.c) sowie
+        Legenden-Kampfboni erhöhen die Might, zählen also auch dafür, ob die Einheit stirbt."""
         m = self.might(u)
         loc = self.location(u)
         alone = loc >= 0 and len(self.battlefields[loc].units_of(u.owner)) == 1
@@ -1893,17 +1905,19 @@ class Game:
             return
         a_pow = sum(self.combat_power(u, True) for u in att)
         d_pow = sum(self.combat_power(u, False) for u in dfn)
-        self._assign(a_pow, dfn)
-        self._assign(d_pow, att)
-        dead = [u for u in bf.units if self._lethal(u)]
+        self._assign(a_pow, dfn, attacking=False)
+        self._assign(d_pow, att, attacking=True)
+        dead = [u for u in att if self._lethal(u, True)] + [u for u in dfn if self._lethal(u, False)]
         self.log(f"Kampf BF{i}: {a_pow} vs {d_pow}, tot: {dead}")
         for u in dead:
             self._kill(u)
         for u in bf.units:
             u.damage = 0
         att_left, dfn_left = bf.units_of(attacker), bf.units_of(defender)
+        sieg = bool(att_left) != bool(dfn_left)   # gewonnen nur, wer allein übrig ist (468.3.a/d)
         for u in att_left + dfn_left:
-            self._trigger(u, "win_combat", loc=i)
+            if sieg:
+                self._trigger(u, "win_combat", loc=i)
             self._trigger(u, "combat_end", loc=i)
         if att_left and not dfn_left:
             self.legends[attacker].on_win_combat(i)
