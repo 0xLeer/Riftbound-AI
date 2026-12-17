@@ -17,6 +17,22 @@ Vorlage:
 
 ---
 
+## 2026-12-17 · #49 · Rückwärtstest Stufe 2 (Parser auf unbekanntem Set)
+
+- **Ziel:** Prüfen, wie gut der Parser ein Set versteht, das er nie gesehen hat (Kemals Auftrag, vor weiteren Parser-Runden).
+- **Versucht:** Radiance herausgenommen, `effects.py` auf `d55893b` (vor Parser-Runde 1) zurückgesetzt, nur im lokalen
+  Branch `rueckwaertstest-stufe2` (`bbd45d8`). Neues Skript `scripts/rueckwaertstest.py` lädt den alten Parser aus Git,
+  misst die Abdeckung je Karte, ordnet nicht erkannte Sätze Effekttypen zu und zieht 20 Karten (Seed 2026), die
+  `regel-pruefer` gegen die Kartentexte prüfte. Keine Änderung an `engine.py`.
+- **Nicht funktioniert:** Einen Stand ganz ohne Radiance gibt es im Repo nicht (Übergabe-Commit stammt aus der Radiance-Zeit);
+  `d55893b` ist die beste Näherung. Die Abdeckungszahl erwies sich als unzuverlässig: Sätze werden still verworfen,
+  Teiltreffer zählen als verstanden.
+- **Messwerte:** Abdeckung je Karte Radiance 44,3 % gegen bekannte Sets 45,9 % (alter Parser); heute 55,8 % gegen 65,0 %.
+  Stichprobe: 0 von 20 korrekt ausgeführt (alter Parser), 1 von 20 (heute). 8 bzw. 12 der 20 gelten laut Zählung als voll
+  verstanden und sind trotzdem falsch. Häufigste nicht erkannte Typen: Bewegen/Zurückholen 16, Keyword vergeben 15,
+  Zielwahl 12, Schaden 10, Might/Buff 10. Bericht: `results/rueckwaertstest_stufe2.md`.
+- **Offene Fragen:** Zählung so ändern, dass verworfene Sätze und nie abgefragte statische Schlüssel als Lücke zählen
+  (eigener PR)? Feste Prüfmenge geprüfter Karten als Maßstab für Parser-Runden statt der Abdeckung?
 ## 2026-12-17 · #63 / PR #64 · Engine gegen offizielle Core Rules prüfen
 
 - **Ziel:** Offizielle Core Rules als verbindliche Quelle ins Repo, dann die ganze `engine.py` dagegen
