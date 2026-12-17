@@ -42,28 +42,68 @@ def test_handler_zaehlt_nur_vorhandene():
 def test_recorder_zaehlt_nur_erwartete_gelegenheiten():
     rec = sd.Recorder()
     c = card("When you play me, draw 1.", kind="Unit")
-    rec.note(c, "play", [("draw", {"n": 1})])
-    rec.note(c, "attack", [])                      # Text erwartet nichts beim Angriff
-    rec.note(c, "move", [("draw", {"n": 1})])      # ausgeführt ohne Textauslöser
+    rec.note(c, "play", True)
+    rec.note(c, "attack", False)                   # Text erwartet nichts beim Angriff
+    rec.note(c, "move", True)                      # ausgeführt ohne Textauslöser
     assert rec.opp[("X", "play")] == 1 and rec.fired[("X", "play")] == 1
     assert ("X", "attack") not in rec.opp
     assert rec.extra[("X", "move")] == 1
 
 
-def test_vorausrechnung_des_bots_zaehlt_nicht():
-    sd.install()
+def _game_and_unit():
+    from riftbound.engine import Unit
     decks = sd.top_decks(2)
     g = Game(decks[0], decks[1], seed=1)
+    c = card("When you play me, draw 1.", kind="Unit", name="Testling")
+    return g, Unit(c, 0)
+
+
+def test_echte_partie_zaehlt_klon_nicht():
+    sd.install()
     sd.REC = sd.Recorder()
     try:
+        g, u = _game_and_unit()
         sd.REC.game = g
         clone = g.clone()
-        u = next(iter(clone.players[0].hand), None)
         assert clone is not g
-        # Ein Ereignis in der Kopie darf nicht gezählt werden
-        from riftbound.engine import Unit
-        if u is not None:
-            clone._trigger(Unit(u, 0), "play", loc=-1)
-        assert sum(sd.REC.events.values()) == 0
+        clone._trigger(u, "play", loc=-1)
+        assert sum(sd.REC.events.values()) == 0          # Vorausrechnung zählt nicht
+        g._trigger(u, "play", loc=-1)
+        assert sd.REC.opp[("Testling", "play")] == 1      # echte Partie zählt
+        assert sd.REC.fired[("Testling", "play")] == 1    # draw-Handler wirklich aufgerufen
+        assert sd.REC.fx["draw"] == 1
     finally:
         sd.REC = None
+        sd.uninstall()
+
+
+def test_uninstall_stellt_originale_her():
+    orig = Game._trigger
+    sd.install()
+    assert Game._trigger is not orig
+    sd.uninstall()
+    assert Game._trigger is orig
+
+
+def test_gekonterter_zauber_zaehlt_nicht():
+    sd.install()
+    sd.REC = sd.Recorder()
+    real = sd._ORIG["play_card"]
+
+    def fake_play(self, p, a, combat_bf=None):   # Engine meldet Erfolg, der Zauber wurde aber gekontert
+        self.stats["countered"] = self.stats.get("countered", 0) + 1
+        return True
+    try:
+        g, _ = _game_and_unit()
+        sd.REC.game = g
+        sd._ORIG["play_card"] = fake_play
+
+        class A:
+            card = card("Deal 3 to a unit.", name="Blitz")
+        assert Game.play_card(g, 0, A()) is True
+        assert sd.REC.countered["Blitz"] == 1
+        assert ("Blitz", "resolve") not in sd.REC.opp
+    finally:
+        sd._ORIG["play_card"] = real
+        sd.REC = None
+        sd.uninstall()

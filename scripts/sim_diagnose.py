@@ -10,9 +10,13 @@ dabei per Monkeypatch nur in der echten Partie (nicht in den Vorausrechnungen de
     Bewegen, Tod, Zauber gewirkt, ...); erwartet wird ein Effekt, wenn der Kartentext einen
     Auslöser für dieses Ereignis hat (eigene Text-Erkennung, unabhängig vom Parser).
   * Zauber und Ausrüstung beim Ausspielen: erwartet, wenn der Text Effekt-Sätze ohne Auslöser hat.
-- Ausgelöst: Die Engine hat für die Karte bei diesem Ereignis mindestens einen Effekt mit
-  vorhandenem Handler (`Game._fx_<art>`) ausgeführt. Ob der Effekt das Richtige tut, prüft das
-  Skript nicht (dafür gibt es das Gold-Set, #50): "ausgelöst" ist also eine Obergrenze.
+- Ausgelöst: Während die Engine die Effekte der Karte abarbeitet, wurde mindestens ein
+  Effekt-Handler (`Game._fx_<art>`) wirklich aufgerufen. Ob der Effekt das Richtige tut (oder
+  mangels Ziel nichts), prüft das Skript nicht (dafür gibt es das Gold-Set, #50): "ausgelöst"
+  ist also eine Obergrenze. Gekonterte Zauber zählen weder als Gelegenheit noch als ausgelöst.
+- Auslöser, die die Engine gar nicht als Ereignis meldet ("When I become exhausted", "When an
+  opponent plays a unit", ...), können nicht als Gelegenheit erscheinen; sie werden getrennt
+  als "nicht messbar" gezählt.
 - Satz-Anteil: bei Zaubern ausgeführte Effekte je Effekt-Satz des Kartentexts (höchstens 1).
 
 Nicht gemessen: statische Effekte (Auren, "Friendly units have ..."), aktivierte Fähigkeiten
@@ -125,84 +129,130 @@ class Recorder:
         self.spell_sent = defaultdict(lambda: [0, 0])   # karte -> [Effekt-Sätze, ausgeführte Effekte] je Wirkung
         self.activations = Counter()
         self.plays = Counter()
+        self.countered = Counter()      # gekonterte Zauber: weder Gelegenheit noch ausgelöst
         self.kind = {}
-        self.fx = Counter()             # ausgeführte Effektarten
+        self.fx = Counter()             # tatsächlich aufgerufene Effekt-Handler je Art
+        self.exec = Counter()           # tatsächlich aufgerufene Handler je Quellkarte
+        self.stack: list[str] = []      # Quellkarten der laufenden _resolve-Aufrufe
 
-    def note(self, card, event, effs):
-        if self is None or card is None:
+    def note(self, card, event, fired: bool):
+        if card is None:
             return
-        expected = event in text_events(card.text) if event not in ("resolve",) else resolve_sentences(card) > 0
-        fired = has_handler(effs) > 0
-        for k, _ in effs:
-            if getattr(Game, f"_fx_{k}", None) is not None:
-                self.fx[k] += 1
+        expected = event in text_events(card.text) if event != "resolve" else resolve_sentences(card) > 0
         key = (card.name, event)
         self.events[event] += 1
         if expected:
             self.opp[key] += 1
-            self.fired[key] += fired
+            self.fired[key] += bool(fired)
         elif fired:
             self.extra[key] += 1
 
 
 REC: Recorder | None = None
+_ORIG: dict = {}
 
 
-_INSTALLED = False
+def _live(game) -> bool:
+    return REC is not None and game is REC.game
 
 
 def install() -> None:
-    """Zählwerk in Game einhängen (einmalig; ohne aktiven Recorder ändert es nichts)."""
-    global _INSTALLED
-    if _INSTALLED:
+    """Zählwerk in Game einhängen (ohne aktiven Recorder reichen die Hüllen nur durch).
+
+    "Ausgelöst" heißt: Während die Engine die Effekte dieser Karte abarbeitet (`_resolve` mit
+    dieser Karte als Quelle), wird mindestens ein `_fx_`-Handler wirklich aufgerufen.
+    """
+    if _ORIG:
         return
-    _INSTALLED = True
-    orig_trigger, orig_gear, orig_play, orig_act = Game._trigger, Game._gear_trigger, Game.play_card, Game.activate
+    names = ["_trigger", "_gear_trigger", "play_card", "activate", "_resolve"] + \
+        [n for n in dir(Game) if n.startswith("_fx_")]
+    _ORIG.update({n: getattr(Game, n) for n in names})
+    o = _ORIG
+
+    def make_fx(name, fn):
+        def wrapped(self, *args, **kw):
+            if _live(self) and REC.stack:
+                REC.exec[REC.stack[-1]] += 1
+                REC.fx[name[4:]] += 1
+            return fn(self, *args, **kw)
+        return wrapped
+
+    for n in names:
+        if n.startswith("_fx_"):
+            setattr(Game, n, make_fx(n, o[n]))
+
+    def _resolve(self, p, effects, source, combat_bf, me=None):
+        if not _live(self):
+            return o["_resolve"](self, p, effects, source, combat_bf, me)
+        REC.stack.append(source.name if source is not None else "?")
+        try:
+            return o["_resolve"](self, p, effects, source, combat_bf, me)
+        finally:
+            REC.stack.pop()
 
     def _trigger(self, u, event, loc):
-        if REC is not None and self is REC.game:
-            REC.note(u.card, event, u.script.on(event))
-            for g in u.gear:
-                REC.note(g.card, event, g.script.on(event))
-        return orig_trigger(self, u, event, loc)
+        if not _live(self):
+            return o["_trigger"](self, u, event, loc)
+        before = REC.exec[u.card.name]
+        res = o["_trigger"](self, u, event, loc)
+        REC.note(u.card, event, REC.exec[u.card.name] > before)
+        for g in u.gear:   # angelegte Ausrüstung läuft unter der Einheit als Quelle: Parser-Sicht
+            REC.note(g.card, event, has_handler(g.script.on(event)) > 0)
+        return res
 
     def _gear_trigger(self, p, event, loc):
-        if REC is not None and self is REC.game:
-            for g in self.players[p].gear:
-                if g.loc == loc:
-                    REC.note(g.card, event, g.script.on(event))
-        return orig_gear(self, p, event, loc)
+        if not _live(self):
+            return o["_gear_trigger"](self, p, event, loc)
+        gears = [g for g in self.players[p].gear if g.loc == loc]
+        before = {g.card.name: REC.exec[g.card.name] for g in gears}
+        res = o["_gear_trigger"](self, p, event, loc)
+        for g in gears:
+            REC.note(g.card, event, REC.exec[g.card.name] > before[g.card.name])
+        return res
 
     def play_card(self, p, a, combat_bf=None):
-        live = REC is not None and self is REC.game
-        ok = orig_play(self, p, a, combat_bf)
-        if live and ok:
-            card = a.card
-            sc = script_for(card)
-            REC.plays[card.name] += 1
-            if is_spell(card):
-                REC.kind[card.name] = "Zauber"
-                effs = sc.on("resolve")
-                REC.note(card, "resolve", effs)
-                n = resolve_sentences(card)
-                if n:
-                    REC.spell_sent[card.name][0] += n
-                    REC.spell_sent[card.name][1] += min(n, has_handler(effs))
-            elif is_gear(card):
-                REC.kind[card.name] = "Ausrüstung"
-                REC.note(card, "resolve", sc.on("play") + sc.on("resolve"))
-            elif is_unit_card(card):
-                REC.kind[card.name] = "Einheit"
+        if not _live(self):
+            return o["play_card"](self, p, a, combat_bf)
+        card = a.card
+        before, countered = REC.exec[card.name], self.stats.get("countered", 0)
+        ok = o["play_card"](self, p, a, combat_bf)
+        if not ok:
+            return ok
+        done = REC.exec[card.name] - before
+        REC.plays[card.name] += 1
+        if is_spell(card):
+            REC.kind[card.name] = "Zauber"
+            if self.stats.get("countered", 0) > countered:
+                REC.countered[card.name] += 1
+                return ok
+            REC.note(card, "resolve", done > 0)
+            n = resolve_sentences(card)
+            if n:
+                REC.spell_sent[card.name][0] += n
+                REC.spell_sent[card.name][1] += min(n, done)
+        elif is_gear(card):
+            REC.kind[card.name] = "Ausrüstung"
+            REC.note(card, "resolve", done > 0)
+        elif is_unit_card(card):
+            REC.kind[card.name] = "Einheit"
         return ok
 
     def activate(self, p, a, combat_bf=None):
-        ok = orig_act(self, p, a, combat_bf)
-        if ok and REC is not None and self is REC.game:
+        ok = o["activate"](self, p, a, combat_bf)
+        if ok and _live(self):
             src = next((s for s, _ in self._ability_sources(p) if s.uid == a.source_uid), None)
             REC.activations[src.card.name if src else "?"] += 1
         return ok
 
-    Game._trigger, Game._gear_trigger, Game.play_card, Game.activate = _trigger, _gear_trigger, play_card, activate
+    Game._resolve, Game._trigger, Game._gear_trigger, Game.play_card, Game.activate = \
+        _resolve, _trigger, _gear_trigger, play_card, activate
+
+
+def uninstall() -> None:
+    """Originale wiederherstellen (für Tests)."""
+    for n, fn in _ORIG.items():
+        setattr(Game, n, fn)
+    _ORIG.clear()
 
 
 def top_decks(n: int = N_LEGENDS):
@@ -235,10 +285,10 @@ def run(seed: int = SEED) -> dict:
                 winners.append(w)
                 k += 1
     REC.game = None
-    return summarize(REC, decks, games, winners)
+    return summarize(REC, decks, games, winners, seed)
 
 
-def summarize(rec: Recorder, decks, games, winners) -> dict:
+def summarize(rec: Recorder, decks, games, winners, seed: int = SEED) -> dict:
     opp, fired = sum(rec.opp.values()), sum(rec.fired.values())
     by_event = {}
     for (card, ev), n in rec.opp.items():
@@ -260,23 +310,29 @@ def summarize(rec: Recorder, decks, games, winners) -> dict:
     sent_exec = sum(v[1] for v in rec.spell_sent.values())
     played_cards = set(rec.plays)
     with_effect_text = {c for c, _ in rec.opp}
-    never_fired = sorted(c for c in with_effect_text
-                         if sum(rec.fired[(cc, ev)] for (cc, ev) in rec.opp if cc == c) == 0)
+    never_fired = sorted(f"{c} ({ev}, 0/{n})" for (c, ev), n in rec.opp.items() if rec.fired[(c, ev)] == 0)
     kinds = Counter()
+    unmodelled: set[str] = set()
     never_played = {}
     for d in decks:
         cnt = Counter(c.name for c in d.main + [d.champion])
         byname = {c.name: c for c in d.main + [d.champion]}
         for name, n in cnt.items():
             for snt in text_sentences(byname[name].text):
-                kinds[sentence_kind(byname[name], snt)] += n
+                k = sentence_kind(byname[name], snt)
+                if k == "ausloeser" and not any(re.search(rx, snt.lower()) for _, rx in TEXT_TRIGGERS):
+                    k = "ausloeser_nicht_messbar"
+                    unmodelled.add(f"{name}: {snt}")
+                kinds[k] += n
         never_played[d.name] = sorted(n for n in cnt if rec.plays.get(n, 0) == 0)
     tot_k = sum(kinds.values())
     return {
         "satzarten_in_decks": {k: {"saetze_kopien": v, "anteil": round(v / tot_k, 4)} for k, v in kinds.most_common()},
         "nie_gespielt_je_deck": never_played,
+        "ausloeser_nicht_messbar": sorted(unmodelled),
+        "gekonterte_zauber": sum(rec.countered.values()),
         "effektarten_ausgefuehrt": dict(rec.fx.most_common()),
-        "partien": len(games), "bot": "lookahead", "seed": SEED,
+        "partien": len(games), "bot": "lookahead", "seed": seed,
         "decks": [d.name for d in decks],
         "siege_erster_sitz": sum(1 for w in winners if w == 0),
         "gelegenheiten": opp, "ausgeloest": fired, "quote": round(fired / opp, 4) if opp else None,
@@ -299,16 +355,18 @@ def markdown(res: dict) -> str:
          f"Commit `{res.get('commit', '?')[:7]}` · {res.get('datum', '')} · {res['partien']} Partien, LookaheadBot, "
          f"Seed {res['seed']} · Decks: {', '.join(res['decks'])}.", "",
          "Die Simulation ist ein Forschungswerkzeug ohne Vorhersagekraft für Matchups (kreuzvalidiert). "
-         "\"Ausgelöst\" heißt: Die Engine hat einen Effekt mit vorhandenem Handler ausgeführt. Ob er das "
-         "Richtige tut, misst das Gold-Set (#50); die Quote hier ist also eine **Obergrenze**.", "",
+         "\"Ausgelöst\" heißt: Beim Abarbeiten der Karte wurde mindestens ein Effekt-Handler der Engine "
+         "wirklich aufgerufen. Ob er das Richtige tut, misst das Gold-Set (#50); die Quote ist also eine "
+         "**Obergrenze**. Auslöser, die die Engine nicht als Ereignis kennt, fehlen im Nenner (siehe unten).", "",
          "## Gesamt", "",
          f"- Gelegenheiten, bei denen der Kartentext einen Effekt verlangt: **{res['gelegenheiten']}**",
          f"- davon hat die Engine etwas ausgeführt: **{res['ausgeloest']} ({p(res['quote'])})**",
          f"- Zauber: {res['zauber_saetze_ausgefuehrt']} von {res['zauber_saetze']} Effekt-Sätzen ausgeführt "
          f"({p(res['zauber_satz_quote'])})",
          f"- ausgeführt, obwohl die Text-Erkennung keinen Auslöser sieht: {res['ausgeloest_ohne_textausloeser']}",
-         f"- {len(res['karten_nie_ausgeloest'])} von {res['karten_mit_erwartetem_effekt']} Karten mit erwartetem "
-         "Effekt haben in keiner Gelegenheit etwas ausgelöst", "",
+         f"- gekonterte Zauber (nicht gezählt): {res['gekonterte_zauber']}",
+         f"- Karte/Ereignis-Paare ohne eine einzige Auslösung: {len(res['karten_nie_ausgeloest'])} "
+         f"({', '.join(res['karten_nie_ausgeloest']) or 'keine'})", "",
          "## Je Ereignis", "", "| Ereignis | Gelegenheiten | ausgelöst | Quote |", "|---|---|---|---|"]
     for ev, v in res["je_ereignis"].items():
         L.append(f"| {ev} | {v['gelegenheiten']} | {v['ausgeloest']} | {p(v['quote'])} |")
@@ -321,9 +379,12 @@ def markdown(res: dict) -> str:
           "Effekt-Sätze der 5 Decks nach Art (gewichtet nach Kopien). Gemessen werden nur Auslöser und "
           "sofortige Effekte; statische Sätze (Auren, Bedingungen, Kostenänderungen) und Fähigkeiten nicht.", "",
           "| Satzart | Sätze × Kopien | Anteil |", "|---|---|---|"]
-    names = {"ausloeser": "Auslöser", "sofort": "sofort beim Ausspielen", "statisch": "statisch", "faehigkeit": "Fähigkeit"}
+    names = {"ausloeser": "Auslöser (gemessen)", "ausloeser_nicht_messbar": "Auslöser ohne Engine-Ereignis (nicht messbar)",
+             "sofort": "sofort beim Ausspielen", "statisch": "statisch", "faehigkeit": "Fähigkeit"}
     for k, v in res["satzarten_in_decks"].items():
         L.append(f"| {names.get(k, k)} | {v['saetze_kopien']} | {p(v['anteil'])} |")
+    if res["ausloeser_nicht_messbar"]:
+        L += ["", "Nicht messbare Auslöser: " + " · ".join(res["ausloeser_nicht_messbar"])]
     L += ["", "Karten der Decks, die in 20 Partien nie gespielt wurden: " + "; ".join(
         f"{d}: {len(v)}" for d, v in res["nie_gespielt_je_deck"].items()), "",
           "Ausgeführte Effektarten: " + ", ".join(f"{k} {v}" for k, v in list(res["effektarten_ausgefuehrt"].items())[:15])]
