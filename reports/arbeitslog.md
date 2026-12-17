@@ -119,6 +119,37 @@ Vorlage:
 
 ---
 
+## 2026-12-17 · #56 / PR #57 · Simulator-Diagnose: Wie viele Karteneffekte wirken?
+
+- **Ziel:** In 20 simulierten Partien mit Top-Decks zählen, wie oft ein Karteneffekt laut Text
+  hätte auslösen müssen und wie oft die Engine ihn ausführt; prüfen, ob das den Befund
+  "Sim zählt nur Might" erklärt. Nur Analyse, `engine.py` unverändert.
+- **Versucht:** `scripts/sim_diagnose.py`: LookaheadBot, die 5 meistgespielten Legenden
+  (Vex, Nasus, Kai'Sa, Irelia, Lillia) mit ihrem bestplatzierten Turnierdeck, jedes Paar zweimal
+  mit getauschten Plätzen (Seed 1). Zählwerk per Monkeypatch nur in der echten Partie, nicht in
+  den Vorausrechnungen des Bots. "Erwartet" kommt aus einer eigenen Text-Erkennung der Auslöser
+  (unabhängig vom Parser); "ausgelöst" heißt: beim Abarbeiten der Karte wurde mindestens ein
+  Effekt-Handler der Engine wirklich aufgerufen.
+- **Nicht funktioniert:** Erste Fassung (`2856cc5`, verworfen; Funde von code-reviewer) zählte
+  gekonterte Zauber als ausgelöst (32 Konter), wertete nur aus, ob der Parser einen Effekt
+  liefert (nicht, ob er aufgerufen wird), und verwechselte "When I move from" mit "When I move".
+  Grenzen der jetzigen Fassung: "ausgelöst" sagt nicht, ob der Effekt richtig wirkt (Gold-Set
+  #50: 12/40 bekannte und 3/20 Radiance-Karten korrekt). Statische Sätze (25 % der Effekt-Sätze
+  der Decks), Fähigkeiten und Auslöser ohne Engine-Ereignis (4 %, z. B. "When I become
+  exhausted"; teils über Sonderregeln abgebildet) sind nicht im Nenner.
+- **Messwerte:** `results/sim_diagnose_95a774d.{json,md}`. 344 Gelegenheiten, 326 ausgelöst (95 %);
+  Zauber 258 von 291 Effekt-Sätzen (89 %). Einzige deutliche Lücke: Tod-Auslöser 8 von 25
+  (Scuttle Crab: DEATHKNELL-Satz wird still verworfen, 0 von 17). Häufigste aufgerufene Effekte:
+  Ziehen 157, Schaden 36, Might − 32, Token 32, Might + 29. Keine Engine-Messung (nichts in `riftbound/`).
+  Die Simulation hat weiterhin keine Vorhersagekraft für Matchups (kreuzvalidiert).
+- **Offene Fragen:** "Sim zählt nur Might" lässt sich **nicht** mit Effekten erklären, die gar
+  nicht auslösen: Fast alle gemessenen Auslöser werden aufgerufen. Wahrscheinlicher: Effekte
+  wirken falsch oder zu schwach (Gold-Set: ein Viertel korrekt), statische Effekte fehlen, und
+  der Bot bewertet Stellungen vor allem nach Might. Nächster Schritt dazu: Gold-Fehler nach
+  Effektart auswerten. 20 Partien mit 5 Decks sind eine kleine Stichprobe.
+
+---
+
 ## 2026-12-17 · #54 / PR #55 · Effekt-Inventur aller Sets
 
 - **Ziel:** Alle Kartentexte Effekttypen zuordnen; Häufigkeit, Anteil im neuesten Set,
