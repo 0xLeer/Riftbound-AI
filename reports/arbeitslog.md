@@ -17,28 +17,31 @@ Vorlage:
 
 ---
 
-## 2026-12-17 · #54 / PR #? · Effekt-Inventur aller Sets
+## 2026-12-17 · #54 / PR #55 · Effekt-Inventur aller Sets
 
 - **Ziel:** Alle Kartentexte Effekttypen zuordnen; Häufigkeit, Anteil im neuesten Set,
   Gold-Abdeckung; daraus eine Reihenfolge für künftige Parser-Runden. Nur Analyse.
 - **Versucht:** `scripts/effekt_inventur.py`: 963 spielbare Karten (ohne Promo, Runen,
   Schlachtfelder, Legenden), Sätze ohne Erinnerungstext und Keyword-Zeilen, 25 Effekttypen per
-  Stichwort (ein Satz kann mehrere haben). Lücke = Sätze, die der Parser selbst als nicht
-  verstanden meldet. Priorität (vorab festgelegt) = Mittel aus Anteil der Karten mit Lücke über
-  alle Sets und im neuesten Set. Gold-Liste (#50) aus dem Stufe-2-Thread
-  (`/mnt/project-files/nachtplan/gold_karten.json`, 60/60 Karten gefunden).
-- **Nicht funktioniert:** Die Lücke ist eine Untergrenze: Laut #49 erkennt die Parser-Zählung
-  viele falsch ausgeführte Sätze nicht. 160 Karten (16,6 %) haben mindestens einen Satz ohne
-  Typ ("Sonstiges", ohne Rang): Regelausnahmen wie "Opponents can't play spells this turn".
-- **Messwerte:** `results/effekt_inventur_90cbf08.{json,md}`. Reihenfolge: 1 Might/Buff
-  (75 Karten mit Lücke, davon 8 RAD), 2 Bewegen (47/10), 3 Karte aus anderer Zone spielen
-  (29/11), 4 Erschöpfen (40/9), 5 Ablage/Recyceln (42/8), 6 Schaden (40/6). Gold deckt Buff mit
-  17 Karten ab, Bewegen nur mit 6, "aus anderer Zone spielen" mit 4, Kopieren/Tauschen und Konter
-  gar nicht. Keine Engine-Messung (nichts in `riftbound/` geändert).
-- **Offene Fragen:** Aufgabe 3 des Nachtplans zielt auf Schaden (häufigster Typ in #49, dort
-  nach erstem Treffer gezählt). Mit Mehrfachzuordnung steht Schaden nur auf Rang 6; Buff und
-  Bewegen haben mehr Lücken. Für die nächste Runde nach Aufgabe 3 Buff/Bewegen erwägen;
-  Bewegen und "aus anderer Zone spielen" sind im Gold-Set dünn besetzt (6 bzw. 4 Karten).
+  Stichwort auf den Effektteil (Auslöser "When I move, ..." und Kosten "exhaust: ..." abgetrennt;
+  ein Satz kann mehrere Typen haben). Lücke = Sätze, die der Parser selbst als nicht verstanden
+  meldet. Priorität = Mittel aus Anteil der Karten mit Lücke über alle Sets und im neuesten Set.
+  Gold-Liste (#50) aus dem Stufe-2-Thread (`/mnt/project-files/nachtplan/gold_karten.json`,
+  60/60 Karten gefunden; liegt noch nicht im Repo).
+- **Nicht funktioniert:** Erste Fassung (`90cbf08`, verworfen) zählte jedes "Might" als Buff
+  und Auslöser/Kosten als Effekt (Fund von code-reviewer); Bewegen und Erschöpfen waren dadurch
+  überschätzt. Die Lücke bleibt eine Untergrenze (laut #49 erkennt die Zählung viele falsch
+  ausgeführte Sätze nicht). 183 Karten (19 %) haben einen Satz ohne Typ ("Sonstiges", ohne Rang),
+  meist Regelausnahmen einzelner Karten.
+- **Messwerte:** `results/effekt_inventur_cd29346.{json,md}`. Reihenfolge: 1 Might/Buff
+  (53 Karten mit Lücke, davon 7 RAD), 2 Karte aus anderer Zone spielen (26/10),
+  3 Ablage/Recyceln/Abwerfen (39/7), 4 Schaden (39/6), 5 Bewegen (35/6), 6 Zielwahl (38/5).
+  Gold-Abdeckung: Buff 10, Ablage 11, Schaden 5, Bewegen 5, aus anderer Zone spielen 4,
+  Kopieren/Tauschen und Konter 0. Keine Engine-Messung (nichts in `riftbound/` geändert).
+- **Offene Fragen:** Aufgabe 3 zielt auf Schaden (in #49 häufigster Typ, dort nach erstem
+  Treffer gezählt). Hier liegt Schaden auf Rang 4, knapp hinter Buff, "aus anderer Zone spielen"
+  und Ablage (Prioritäten 5,2 / 4,9 / 4,5 / 4,2 %, also eng beieinander). Schaden bleibt eine
+  vertretbare Wahl; danach Buff. "Aus anderer Zone spielen" ist im Gold-Set mit 4 Karten dünn.
 
 ---
 
