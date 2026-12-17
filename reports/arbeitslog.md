@@ -17,7 +17,7 @@ Vorlage:
 
 ---
 
-## 2026-12-17 · #63 / PR #PRNR · Engine gegen offizielle Core Rules prüfen
+## 2026-12-17 · #63 / PR #64 · Engine gegen offizielle Core Rules prüfen
 
 - **Ziel:** Offizielle Core Rules als verbindliche Quelle ins Repo, dann die ganze `engine.py` dagegen
   prüfen und eine Lückenliste anlegen (Kurswechsel Kemal: keine Parser-Runden mehr). Nur Analyse.
