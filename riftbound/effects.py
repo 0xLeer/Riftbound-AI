@@ -61,7 +61,9 @@ def _bf(m) -> dict:
     "at a battlefield", "at battlefields", "here", "there": nur Schlachtfelder bzw. der Ort der Quelle
     ({"bf_only": True}). "in a base", "at a base": nur die Basis ({"base_only": True})."""
     rest = m.string[m.end():].lower().lstrip()
-    if "at a battlefield" in m[0].lower() or rest.startswith(("at a battlefield", "at battlefields", "here", "there")):
+    hit = m[0].lower()
+    if "at a battlefield" in hit or re.search(r"\b(?:here|there)\b", hit) or \
+            rest.startswith(("at a battlefield", "at battlefields", "here", "there")):
         return {"bf_only": True}
     if rest.startswith(("in a base", "at a base")):
         return {"base_only": True}

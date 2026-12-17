@@ -154,3 +154,74 @@ def test_entfernung_wird_gegen_basis_angeboten(cards, decks):
     g.players[o].base.append(Unit(cards["Shipyard Skulker"], o, exhausted=False))
     assert g._spell_has_use(p, cards["Vengeance"], None)            # "Kill a unit."
     assert not g._spell_has_use(p, cards["Blast of Power"], None)   # "Kill a unit at a battlefield."
+
+
+# ---------- Ergänzungen aus dem Review ----------
+
+def test_deploy_ausruestung_bleibt_am_schlachtfeld(cards, decks):
+    # 459.1 gilt nur für Ausrüstung ohne DEPLOY; DEPLOY-Ausrüstung bleibt am Schlachtfeld.
+    g, p, o = _spiel(decks)
+    u = Unit(cards["Shipyard Skulker"], o, exhausted=False)
+    banner = GearInst(cards["Banner of Conquest"])
+    u.gear.append(banner)
+    g.battlefields[1].units.append(u)
+    g._kill(u)
+    assert banner in g.players[o].gear and banner.loc == 1
+
+
+def test_death_shield_rettet_und_uebrige_ausruestung_bleibt_angelegt(cards, decks):
+    g, p, o = _spiel(decks)
+    u, schwert = _mit_schwert(cards, o)
+    engel = GearInst(cards["Guardian Angel"])
+    u.gear.append(engel)
+    g.battlefields[0].units.append(u)
+    g._kill(u)
+    assert u in g.players[o].base and u.gear == [schwert]
+    assert cards["Guardian Angel"] in g.players[o].trash
+
+
+def test_return_self_laesst_ausruestung_zurueck(cards, decks):
+    g, p, o = _spiel(decks)
+    u, schwert = _mit_schwert(cards, p)
+    g.battlefields[0].units.append(u)
+    g._fx_return_self(p, {}, None, u)
+    assert cards["Shipyard Skulker"] in g.players[p].hand
+    assert schwert in g.players[p].gear and cards["B.F. Sword"] not in g.players[p].hand
+
+
+def test_deathknell_der_ausruestung_wirkt_beim_tod_der_einheit(cards, decks):
+    # Effekttext der Ausrüstung gilt für die ausgerüstete Einheit (136); die Ausrüstung selbst bleibt.
+    g, p, o = _spiel(decks)
+    u = Unit(cards["Shipyard Skulker"], o, exhausted=False)
+    schere = GearInst(cards["Sacred Shears"])
+    u.gear.append(schere)
+    g.players[o].base.append(u)
+    hand = len(g.players[o].hand)
+    g._kill(u)
+    assert len(g.players[o].hand) == hand + 1
+    assert schere in g.players[o].gear
+
+
+def test_loesen_loest_keine_verlassen_effekte_aus(cards, decks):
+    # 719.5: die Ausrüstung bleibt im Spiel, "When this leaves the board" darf nicht feuern.
+    g, p, o = _spiel(decks)
+    u = Unit(cards["Shipyard Skulker"], o, exhausted=False)
+    truhe = GearInst(cards["Treasure Trove"])
+    u.gear.append(truhe)
+    g.battlefields[0].units.append(u)
+    hand = len(g.players[o].hand)
+    g._fx_bounce(p, {}, None, None)
+    assert truhe in g.players[o].gear
+    assert len(g.players[o].hand) == hand + 1          # nur die Einheit, kein "draw 1" der Truhe
+
+
+def test_there_im_treffer_bindet_an_schlachtfeld(cards):
+    # "return an enemy unit there to its owner's hand"
+    assert script_for(cards["Bedeviling Stranger"]).on("play")[0][1].get("bf_only") is True
+
+
+def test_angebot_beachtet_might_grenze_in_der_basis(cards, decks):
+    g, p, o = _spiel(decks)
+    g.players[o].base.append(Unit(cards["Mega-Mech"], o, exhausted=False))      # 8 Might
+    assert not g._spell_has_use(p, cards["Lacerate"], None)                       # kill bis 3 Might
+    assert g._spell_has_use(p, cards["Vengeance"], None)
