@@ -19,6 +19,7 @@ def test_textausloeser():
     assert sd.text_events("When you play me or I attack, deal 1 to a unit.") == {"play", "attack"}
     assert sd.text_events("DEATHKNELL — Draw 1.") == {"death"}
     assert sd.text_events("The first time I move each turn, draw 1.") == {"move"}
+    assert sd.text_events("When I move from a location, draw 1.") == {"move_from"}
     assert sd.text_events("Draw 2.") == set()
 
 
