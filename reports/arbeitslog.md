@@ -17,7 +17,7 @@ Vorlage:
 
 ---
 
-## 2026-12-17 · #51 / PR #? · Karten-Bewertung ohne Simulation
+## 2026-12-17 · #51 / PR #52 · Karten-Bewertung ohne Simulation
 
 - **Ziel:** Neue Karten ohne Engine einschätzen: Effizienz-Kurve aus älteren Sets, Bewertungsmodell
   auf Turnierdecks, Test auf dem neuesten Set (Radiance) gegen die Baseline Might/Kosten.
@@ -41,10 +41,15 @@ Vorlage:
   (Reaction billiger, Ziehen bei Zaubern fast gratis), weil Merkmale kollinear sind. Datenlage:
   Turnierlisten gibt es nur aus dem Radiance-Meta, also "ältere Karten im aktuellen Meta", nicht
   Decks aus früheren Meta-Phasen.
+  Datenfehler (Review, nach der Auswertung): 11 Radiance-Karten haben im Galerie-Export keine
+  Domänen, galten als für alle Decks spielbar und landeten beim Modell ganz unten. Das begünstigte
+  das Modell: ohne sie +0,00 gegen +0,13 (Baseline). Code lässt solche Karten jetzt aus; Radiance
+  wird damit nicht neu ausgewertet (erste Auswertung zählt). Ebenfalls nicht erfasst: das
+  `effect`-Feld von Ausrüstung (verliehene Schlüsselwörter).
 - **Messwerte:** Ergebnisdatei `results/karten_bewertung_5a78ce5.{json,md}` (Commit `5a78ce5`).
   Effizienz-Überschuss allein: Radiance +0,18 (alle) / +0,22 (Einheiten), besser als das volle
   Modell auf allen Karten, aber ebenfalls ohne gesicherten Abstand. Keine Engine-Messung nötig
-  (kein `riftbound/` geändert). `pytest -q` 180 → 191 passed.
+  (kein `riftbound/` geändert). `pytest -q` 180 → 194 passed.
 - **Offene Fragen:** Lohnt eine zweite Runde mit Merkmalen aus dem Parser (`effects.py`) statt
   Regex und mit Spielraten aus früheren Meta-Phasen (Browser-Export älterer riftdecks-Turniere,
   lokal bei Kemal)? Die erste Auswertung zählt; eine neue Fassung muss auf dem nächsten Set
