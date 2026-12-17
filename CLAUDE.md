@@ -30,8 +30,9 @@ Bekannte Abweichungen der Engine: `reports/regel-luecken.md`.
   `docs/regeln/` zitiert (Regelnummer im PR-Text), (2) Tests in `tests/` die Regel festhalten und auf dem
   alten Code fehlschlagen, (3) das Gold-Set (`scripts/gold_set.py`) nicht schlechter wird und (4)
   `scripts/messung.py` auf Seed 1 und 2 gelaufen ist und die Werte im PR stehen. Die Messwerte werden
-  nur berichtet, für Regel-Fixes sind sie **kein Veto**. Für Bot-, Parser- und Heuristik-Änderungen gilt
-  weiter die Übernahmeregel oben.
+  nur berichtet, für Regel-Fixes sind sie **kein Veto**. "Gold-Set nicht schlechter" gilt für beide
+  Teilwerte (bekannte Sets und zurückgehaltenes Set). Regel-Fixes kommen in eigene PRs ohne Bot-, Parser-
+  oder Heuristik-Änderungen; für diese gilt weiter die Übernahmeregel oben.
 - **Verbesserung nur mit Messwert.** Als Verbesserung gilt eine Änderung nur, wenn die Zahl
   zusätzlich steigt (gleicher Seed, gleiche Partienzahl). Ablauf: Skill `sim-verbessern`.
   Mechaniken einzelner Legenden: Zusatzkriterium im Skill (Fehler der Legende sinkt klar, keine Gesamtzahl schlechter).

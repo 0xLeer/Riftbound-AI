@@ -1,6 +1,6 @@
 ---
 name: sim-verbessern
-description: Eine Änderung an Riftbound-Engine oder Bot messbar machen - Ausgangswert messen, genau eine Änderung, neu messen, nur bei besserem Wert übernehmen und dokumentieren.
+description: Eine Änderung an Riftbound-Engine oder Bot messbar machen - Ausgangswert messen, genau eine Änderung, neu messen, nur bei besserem Wert übernehmen (Regel-Fixes: eigene Übernahmeregel) und dokumentieren.
 ---
 
 # Simulation verbessern
@@ -35,14 +35,14 @@ Mit der Messbasis in `CLAUDE.md` vergleichen; weicht sie ab, hat sich Code oder 
 Änderung committen, dann `python scripts/messung.py --basis results/messung_<ausgangshash>.json`.
 Gleiche Parameter (Bot, Partien, Seeds 1 und 2). **Die erste Messung zählt:** kein Nachmessen,
 kein Seed-Wechsel, auch wenn das Ergebnis knapp ist (das Skript verweigert eine zweite Messung
-desselben Hashes).
+desselben Hashes). Bei Regel-Fixes wird ein Fehler von `--basis` nur berichtet, er ist kein Veto.
 
 ## 4. Entscheiden
 
 - **Regel-Fixes** (Lücken aus `reports/regel-luecken.md`, Kemal 17.12.2026): eigene Übernahmeregel.
   Übernommen wird, wenn (1) der PR die Regelstelle aus `docs/regeln/` zitiert, (2) Tests in `tests/` die
   Regel festhalten und auf dem alten Code fehlschlagen (vorher mit dem alten Stand prüfen),
-  (3) `scripts/gold_set.py` nicht schlechter wird und (4) `scripts/messung.py` auf Seed 1 und 2 gelaufen
+  (3) `scripts/gold_set.py` in beiden Teilwerten nicht schlechter wird und (4) `scripts/messung.py` auf Seed 1 und 2 gelaufen
   ist und die Werte im PR stehen. Die Messwerte werden nur berichtet, sie sind **kein Veto**.
   Schritte 1, 3 und 5 gelten trotzdem (Ausgangswert und neue Messung, Messdateien committen).
 - **Übernahmeregel** (Pflicht für Bot-, Parser- und Heuristik-Änderungen in `riftbound/`, auch Parser-Runden): Auf keinem

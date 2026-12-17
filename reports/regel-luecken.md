@@ -10,7 +10,8 @@ Nur Analyse, kein Engine-Code geändert.
 
 **Art:** *falsch* = Regel verletzt, *fehlt* = Regel nicht umgesetzt, *vereinfacht* = bewusst oder
 strukturell vereinfacht. **Auswirkung** ist eine Vermutung, nicht gemessen. Jede Behebung ist eine
-Engine-Änderung und läuft über die Übernahmeregel (`scripts/messung.py`, Skill `sim-verbessern`).
+Engine-Änderung und läuft über die Übernahmeregel für Regel-Fixes (`CLAUDE.md`, Skill `sim-verbessern`):
+Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet (kein Veto).
 
 ## Übersicht
 
