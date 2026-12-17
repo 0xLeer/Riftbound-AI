@@ -35,8 +35,12 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 
 ## Stufe 2: Neue Sets automatisch einlesen
 
-**Ziel-Messwert:** Bei einem neuen Set versteht der Parser **≥ 90 %** der Kartentexte in den
-Turnierlisten (Ausgangswert 67,7 %, erreicht 90,0 % am 16.12.2026, jetzt 90,9 %; je Karte 63,5 %), und `import_meta.py` meldet **0 fehlende Karten**, ohne Handarbeit.
+**Ziel-Messwert (seit #50):** Gold-Kennzahl `scripts/gold_set.py`: auf dem zurückgehaltenen neuesten Set
+**≥ 70 %** der Gold-Karten korrekt ausgeführt, auf den bekannten Sets **≥ 80 %**, und `import_meta.py` meldet
+**0 fehlende Karten**, ohne Handarbeit (Zielwerte als Vorschlag, von Kemal zu bestätigen).
+**Stand (Ausgangswert, main ae8f160):** bekannte Sets 12/40 (30 %), Radiance 3/20 (15 %).
+Nebenwert ehrliche Parser-Abdeckung: Turnierlisten 66,3 %, je Karte 44,5 % (die alte Zählung mit 90,9 % / 63,5 %
+überschätzte, siehe Rückwärtstest #49).
 
 | Aufgabe | Status | Issue |
 |---|---|---|
@@ -46,7 +50,9 @@ Turnierlisten (Ausgangswert 67,7 %, erreicht 90,0 % am 16.12.2026, jetzt 90,9 %;
 | Kartendaten-Update ohne Handarbeit (`fetch_data.py`, `sets.json` inkl. Radiance/Legacy) | erledigt | #12 |
 | CI-Prüfung: fehlende Karten und Parser-Abdeckung (`parser_coverage.py --check`, Ratsche `MIN_COVERAGE`) | erledigt | #13 |
 | Legacy (LGC) einlesen und Abdeckung pro Set prüfen, sobald die Karten in der Galerie stehen (ab 29.01.2027) | offen | #36 |
-| Parser: Abdeckung je Karte (alle Karten einmal) auf 80 % für neue Sets | in Arbeit (63,5 %) | #43 |
+| Parser: Abdeckung je Karte (alle Karten einmal) auf 80 % für neue Sets | abgelöst durch #50 (Gold-Kennzahl) | #43 |
+| Rückwärtstest: Parser vor Radiance gegen Radiance (Stichprobe 0 von 20 korrekt) | erledigt (PR offen) | #49 |
+| Ehrliche Kennzahl: Gold-Set mit 60 geprüften Karten, ehrliche Abdeckungszählung | erledigt (PR offen) | #50 |
 
 ## Stufe 3: Deck-Optimierer
 
