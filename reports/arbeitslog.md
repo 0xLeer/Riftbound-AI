@@ -17,7 +17,7 @@ Vorlage:
 
 ---
 
-## 2026-12-17 · #65 / PR #PRNR · Eigene Übernahmeregel für Regel-Fixes
+## 2026-12-17 · #65 / PR #73 · Eigene Übernahmeregel für Regel-Fixes
 
 - **Ziel:** Kemals Entscheidung festhalten: Regel-Fixes aus `reports/regel-luecken.md` werden nach Regeltreue
   übernommen (Regelzitat, fehlschlagende Tests auf altem Code, Gold-Set nicht schlechter, Messung berichtet
