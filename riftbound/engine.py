@@ -510,15 +510,8 @@ class Game:
         self._draw(p)
 
     def end_turn(self) -> None:
-        # Fenster am Ende des Zugs: der nicht aktive Spieler darf übrige Ressourcen
-        # für Reaktionen nutzen (z. B. Karten ziehen) – seine Runen werden ohnehin bald bereit.
-        o = 1 - self.active
-        bot = self.bots[o] if self.bots else None
-        if bot is not None and hasattr(bot, "end_of_turn") and self.winner is None:
-            for _ in range(3):
-                choice = bot.end_of_turn(self, o, self.end_of_turn_options(o))
-                if choice is None or not self.play_card(o, choice, combat_bf=None):
-                    break
+        # Kein Spielfenster für den nicht aktiven Spieler am Zugende (L9): Im Neutral Open spielt nur
+        # der aktive Spieler (316.5.b), außerhalb der Main Phase geht es ohne Chain direkt weiter (335).
         for p in (0, 1):
             for u in self.all_units(p):
                 u.damage = u.temp = u.temp_attack = 0
@@ -1878,16 +1871,6 @@ class Game:
             if self.winner is not None:
                 return
         self._combat(attacker, i)
-
-    def end_of_turn_options(self, p: int) -> list[PlayCard]:
-        opts = []
-        for c in self.players[p].hand:
-            sc = script_for(c)
-            if is_spell(c) and sc.speed == "reaction" and self.can_pay(p, c):
-                kinds = {k for k, _ in sc.on("resolve")}
-                if kinds & {"draw", "channel", "tokens", "loot", "ready_runes"}:
-                    opts.append(PlayCard(c))
-        return opts
 
     def showdown_options(self, p: int, i: int) -> list[PlayCard]:
         ps = self.players[p]
