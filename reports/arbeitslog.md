@@ -17,6 +17,31 @@ Vorlage:
 
 ---
 
+## 2026-12-17 · #58 / PR #59 · Deck-Baukasten ohne Simulation
+
+- **Ziel:** Notfallplan für Legacy (Januar): Karten mit der Effizienz-Kurve (#51) bewerten und je
+  Legende ein Deck vorschlagen; Rückwärtstest auf Radiance gegen echte Turnierdecks.
+- **Versucht:** `scripts/deck_baukasten.py`: Wert = Effizienz-Überschuss (Kurve ohne Radiance
+  gelernt). Deckregeln: 39 + Champion, max. 3 Kopien, nur Domänen der Legende, Signature nur
+  eigener Champion und max. 3, Bannliste. Kostenkurve vorab festgelegt (0–2: 12, 3: 9, 4: 8, 5: 5,
+  6+: 5, mind. 16 Einheiten), gieriger Bau mit je 3 Kopien. Rückwärtstest für 52 Legenden mit
+  mind. 3 Decks: Überlappung mit den mittleren Kopien der echten Decks, dazu Trefferquote und
+  Abdeckung der Radiance-Karten (echt = in mind. 25 % der Decks). Baselines mit gleichem Bau:
+  Might/Kosten und Zufall (20 Decks, Seed 1). Einmal ausgewertet, danach nichts nachgestellt.
+- **Nicht funktioniert:** Der Baukasten schlägt die Baselines **nicht**. Mittel über 52 Legenden:
+  Überlappung Effizienz 5 %, Might/Kosten 5 %, Zufall 6 %; Radiance-Trefferquote 11 % / 21 % / 11 %;
+  Radiance-Abdeckung 7 % / 9 % / 6 %. Effizienz liegt nur bei 11 von 52 Legenden in der Überlappung
+  vor beiden Baselines. Gründe (vermutet): Der Effizienz-Überschuss sagt die Spielrate kaum voraus
+  (#51: Spearman +0,18 auf Radiance), der Pool je Legende ist groß (~290 Karten), echte Decks bauen
+  um Synergien und Legenden-Mechaniken, die die Kurve nicht sieht.
+- **Messwerte:** `results/deck_baukasten_2062773.{json,md}`. Keine Simulation, keine Engine-Messung.
+- **Offene Fragen:** Als Notfallplan für Legacy taugt der Baukasten so nicht; besser wäre, ab dem
+  ersten Turnierwochenende die echten Listen per Meta-Radar zu nutzen. Ein Baukasten müsste von
+  der Konsens-Liste der Legende ausgehen und nur einzelne neue Karten tauschen (Stufe 3, #14),
+  statt ein Deck von null zu bauen.
+
+---
+
 ## 2026-12-17 · #51 / PR #52 · Karten-Bewertung ohne Simulation
 
 - **Ziel:** Neue Karten ohne Engine einschätzen: Effizienz-Kurve aus älteren Sets, Bewertungsmodell
