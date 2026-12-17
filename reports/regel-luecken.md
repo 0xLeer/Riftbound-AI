@@ -181,7 +181,7 @@ Abwerfen immer die billigste Karte 1098–1104, Tuck immer unten 1489, "you may"
 
 ## Stand der Behebung
 
-- **L2 + L7 (#65, PR #PRNR):** Fix samt 9 Tests gebaut (Branch `claude/regel-fix-65`, Commit `7a10aeb`),
+- **L2 + L7 (#65, PR #68):** Fix samt 9 Tests gebaut (Branch `claude/regel-fix-65`, Commit `7a10aeb`),
   gemessen gegen `a34a18b`: Übernahmeregel verletzt (Seed 2 MAE 21,7 → 22,5, Grenze +0,5), Matchup-r
   −0,03 / −0,02, Crossval-Skill Simulation +2,4 → +1,2 % / +1,3 → +1,2 %. Nach Regel **verworfen**;
   die Lücke bleibt in der Engine. Die regelrichtige Engine passt hier schlechter zu den echten Daten,

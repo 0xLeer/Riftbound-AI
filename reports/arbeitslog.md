@@ -17,7 +17,7 @@ Vorlage:
 
 ---
 
-## 2026-12-17 · #65 / PR #PRNR · Regel-Fix SHIELD/ASSAULT beim Sterben, Kampfsieg nur ohne Patt (verworfen)
+## 2026-12-17 · #65 / PR #68 · Regel-Fix SHIELD/ASSAULT beim Sterben, Kampfsieg nur ohne Patt (verworfen)
 
 - **Ziel:** Lücken L2 und L7 aus `reports/regel-luecken.md` beheben: SHIELD/ASSAULT und Legenden-Kampfboni
   zählen auch dafür, ob eine Einheit stirbt (807.1.c, 814.1.c, 467.2.c.2); "When I win a combat" nur,
