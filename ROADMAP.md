@@ -32,6 +32,8 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | Bot: LookaheadBot als Messbot (40 Partien): Feld-r +0,39 / +0,41 statt +0,31 / +0,29 | erledigt | #37 |
 | Fähigkeiten der restlichen Legenden: Evelynn verworfen, fehlende Legenden schon überschätzt | erledigt | #9 |
 | Bot: Showdowns/Konter vorausrechnen, Gewichte per Self-Play (alle verworfen, Matchup-r bleibt ~0,2) | erledigt | #42 |
+| Engine gegen offizielle Core Rules prüfen: Regeln in `docs/regeln/`, 26 Lücken in `reports/regel-luecken.md` | erledigt (PR #64) | #63 |
+| Regel-Fix L2 + L7: SHIELD/ASSAULT beim Sterben, Kampfsieg nur ohne Patt | offen | #65 |
 
 ## Stufe 2: Neue Sets automatisch einlesen
 
@@ -95,3 +97,8 @@ Matchup-r über ~0,2 (Ziel +0,40). **Entscheidung Kemal (16.12.2026): Stufe 1 pa
 Stufe 1 wird wieder aufgenommen, wenn Stufe 2 den Parser weiter ausgebaut hat: dann mit
 `scripts/messung.py` (inkl. Kreuzvalidierung) prüfen, ob die Matchup-r steigt. Ein MCTS-Bot bleibt die
 letzte Bot-Idee, ist aber teuer (Messung eher lokal über Nacht) und nach #42 wenig aussichtsreich.
+
+**Kurswechsel Kemal (17.12.2026): keine weiteren Parser-Runden, Engine an die offiziellen Regeln
+angleichen.** Die Prüfung (#63) fand 26 Abweichungen, darunter keine Chain, SHIELD/ASSAULT ohne Wirkung
+aufs Überleben, Entfernung ohne Basis-Ziele und Schlachtfelder ohne Wirkung. Nächster Schritt: #65
+(L2 + L7, klein und gut testbar), mit Messung nach der Übernahmeregel. Danach L6 + L3, L9, dann L4 und L1.
