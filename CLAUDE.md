@@ -7,6 +7,11 @@ Langfristig: eine Simulation, mit der man Decks vor echten Daten testen kann.
 
 Ausführlicher Projektstand: `PROJEKT_RIFTBOUND_AI.md`. Vor Code-Änderungen oder Empfehlungen lesen.
 
+**Verbindliche Regelquelle:** die offiziellen Core Rules in `docs/regeln/`
+(`riftbound-core-rules-2026-10-09.pdf`, durchsuchbar als `.txt`, Herkunft in `docs/regeln/README.md`).
+Engine-Regeln richten sich nach dieser Fassung, nicht nach Gedächtnis oder Sekundärquellen.
+Bekannte Abweichungen der Engine: `reports/regel-luecken.md`.
+
 ## Arbeitsregeln
 
 - Antworten auf Deutsch. Jeden Schritt kurz erklären: was er bewirkt und warum.
@@ -86,7 +91,8 @@ scripts/     meta_radar.py (Hauptwerkzeug), best_deck.py, consensus_list.py, imp
 data/        Karten, Turnierlisten, Platzierungen, Winrate-Matrix, history/ (archivierte Matrizen)
 results/     meta_radar.html/.md, empfehlung.md, matchup_validation.md, messung_<hash>.json, Berichte
 tests/       pytest (Engine-Regeln, Daten-Schutz, Merge-Sperre, CI-Prüfungen)
-reports/     arbeitslog.md (ein Eintrag je abgeschlossener Aufgabe)
+reports/     arbeitslog.md (ein Eintrag je abgeschlossener Aufgabe), regel-luecken.md (Engine vs. Core Rules)
+docs/regeln/ offizielle Core Rules (PDF + Text), verbindliche Regelquelle
 ROADMAP.md   Stufen, Aufgaben, Status, Ziel-Messwerte
 .claude/     Skills, Subagents, Hooks
 ```
