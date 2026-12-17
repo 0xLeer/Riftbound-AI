@@ -17,6 +17,27 @@ Vorlage:
 
 ---
 
+## 2026-12-17 · #65 / PR #68 · Regel-Fix SHIELD/ASSAULT beim Sterben, Kampfsieg nur ohne Patt (verworfen)
+
+- **Ziel:** Lücken L2 und L7 aus `reports/regel-luecken.md` beheben: SHIELD/ASSAULT und Legenden-Kampfboni
+  zählen auch dafür, ob eine Einheit stirbt (807.1.c, 814.1.c, 467.2.c.2); "When I win a combat" nur,
+  wenn eine Seite allein übrig ist (468.3.a/d).
+- **Versucht:** `combat_might()` in `engine.py`, genutzt von `combat_power`, `_assign` und `_lethal` im
+  Kampf; `win_combat` nur bei alleinigem Überleben. 9 Tests in `tests/test_regel_kampf.py` (5 schlagen
+  auf dem alten Code fehl). code-reviewer: Code korrekt, empfohlene Tests ergänzt. Erste Messdatei für
+  `main` (`a34a18b`) erstellt; Werte identisch mit der Messbasis `cf79be0`.
+- **Nicht funktioniert:** Übernahmeregel verletzt, Änderung verworfen. Die regelrichtige Kampflogik
+  verschlechtert den MAE auf Seed 2 um 0,8 Pkt. Vermutung: andere Lücken (keine Chain, Entfernung ohne
+  Basis-Ziele) gleichen die fehlende SHIELD-Wirkung bisher aus. Beide Messungen liefen parallel in der
+  Cloud (je ca. 6,5 h statt 2,5 h).
+- **Messwerte:** Ausgang `a34a18b` → Fix `7a10aeb` (LookaheadBot, 40 Partien):
+  Seed 1 Matchup-r +0,22 → +0,19, MAE 22,2 → 22,5, Feld-r +0,41 → +0,39, Spearman +0,39 → +0,38;
+  Seed 2 Matchup-r +0,21 → +0,19, MAE 21,7 → **22,5**, Feld-r +0,43 → +0,43, Spearman +0,44 → +0,44;
+  Crossval-Skill Simulation +2,4 % / +1,3 % → +1,2 % / +1,2 %, Stärke + Simulation +1,8 % / +0,7 % → +0,8 % / +0,7 %.
+- **Offene Fragen:** Die Übernahmeregel verwirft hier eine nachweislich regelrichtige Änderung. Ob
+  Regel-Fixes künftig gebündelt gemessen oder nach Regeltreue statt Messwert übernommen werden,
+  entscheidet Kemal.
+
 ## 2026-12-17 · #50 · Ehrliche Parser-Kennzahl: Gold-Set (60 Karten)
 
 - **Ziel:** Die Abdeckungszahl durch eine Kennzahl ersetzen, die misst, ob Karten richtig gespielt werden (Kemals Auftrag nach #49).
