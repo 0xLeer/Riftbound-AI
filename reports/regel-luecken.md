@@ -1,0 +1,209 @@
+# Regel-Lücken: engine.py gegen die Core Rules
+
+Stand: 2026-12-17 · Issue #63 · Regelfassung: `docs/regeln/riftbound-core-rules-2026-10-09.txt`
+(offizielle Core Rules, "Last Updated: 2026-10-09") · Code: `riftbound/engine.py` auf `13f4ffe`
+
+Geprüft vom Subagenten `regel-pruefer` in zwei Durchgängen (A: Aufbau, Runen, Zug, Chain/Showdown,
+Scoring; B: Kampf, Einheiten, Ausrüstung, Aktionen, Keywords), jeweils die ganze `engine.py`.
+Die Kernbefunde (L1–L4, L6, L7, L9) wurden zusätzlich von Hand im Code und im Regeltext nachgesehen.
+Nur Analyse, kein Engine-Code geändert.
+
+**Art:** *falsch* = Regel verletzt, *fehlt* = Regel nicht umgesetzt, *vereinfacht* = bewusst oder
+strukturell vereinfacht. **Auswirkung** ist eine Vermutung, nicht gemessen. Jede Behebung ist eine
+Engine-Änderung und läuft über die Übernahmeregel (`scripts/messung.py`, Skill `sim-verbessern`).
+
+## Übersicht
+
+| # | Regel | engine.py | Art | Auswirkung (vermutet) |
+|---|---|---|---|---|
+| L1 | 325–340 Chains, Priorität | 986–1030 (`_offer_counter`), 991, 1057–1062 | fehlt | **hoch**: reaktive Decks unterschätzt, Aggro relativ überschätzt |
+| L2 | 814.1.c Shield / 807.1.c Assault bei der Tödlichkeit | 1754–1759 (`_lethal`), 1858–1868 (`_assign`), 1870–1877 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
+| L3 | 191.3.a Zielwahl; Ziele auch in der Basis | 1075–1083 (`_enemy_targets`), 1176–1178, 806–825 | falsch | **hoch**: Einheiten in der Basis sind praktisch immun gegen Entfernung |
+| L4 | 170.8–170.10, 190.6 Schlachtfeld-Fähigkeiten | 166–172, 257, 291 (`Battlefield.card` nie gelesen) | fehlt | **hoch**: kein Schlachtfeldtext wirkt, alle Matchups verrauscht |
+| L5 | 806.1.c.2 / 813.1.c.2 Fähigkeiten mit ACTION/REACTION im Showdown | 739–754 (`ability_actions`), 1839–1856 | fehlt | mittel: Ausrüstungs- und Fähigkeitsdecks (Ornn) unterschätzt |
+| L6 | 719.5, 459.1 Ausrüstung bleibt beim Tod der Einheit | 1751 (`_kill`), 1198, 1486, 1496, 1513, 1619 | falsch | mittel–hoch: Ausrüstungsdecks verlieren je Tod eine Karte |
+| L7 | 468.3.a/d Kampf gewonnen nur bei alleinigem Überleben | 1904–1907 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
+| L8 | 467.2.c Schadensverteilung durch den Spieler | 1858–1868 (`_assign`) | vereinfacht | mittel: tötet immer möglichst viele, nie gezielt die wertvollste Einheit |
+| L9 | 316.5.b, 335 kein Spielfenster am Zugende | 499–508 (`end_turn`), 1829–1837 | falsch | mittel: REACTION-Ziehzauber bekommen Gratis-Kartenvorteil |
+| L10 | Verteidigungs-Auslöser ("when I defend") | 1805–1808; `effects.py:501` | fehlt | mittel: Verteidiger-Karten wirken nie |
+| L11 | 191.3.a / 191.5.c übrige Zielwahl per Faustregel | 1085–1089, 1110, 1171–1194, 1238, 1310, 1489 | vereinfacht | unklar: Kontrolle und Pump-Tricks eher geschwächt |
+| L12 | 144.3.b Bewegung mehrerer Einheiten von verschiedenen Orten | 716–729 | vereinfacht | gering–mittel: Ganking- und Breitdecks |
+| L13 | 811.1.b Hidden ignoriert die Grundkosten (auch Power) | 900–904, 707, 852 | falsch | gering–mittel: Hidden-Decks zahlen doppelt |
+| L14 | 809.1.c Deflect = Zusatzkosten | 1082–1083 | falsch | gering–mittel, Richtung unklar |
+| L15 | 468.1.a.1 Combat Cleanup heilt alle Einheiten | 1902–1903 | falsch | gering |
+| L16 | 468.3.a Sieg, wenn eine Seite im Showdown verschwindet | 1883–1893 | falsch | gering: Draven, Kha'Zix verlieren Auslöser |
+| L17 | 473.2.c Erobern höchstens einmal je Zug | 552–553, 1886–1892, 1912–1918 | falsch | gering |
+| L18 | 812.1.c Legion zählt nur Karten des laufenden Zugs | 469–471, 631–643, 1020–1023 | falsch | gering |
+| L19 | 811.1.b Hidden erst ab dem Folgezug, auch im Showdown | 1851–1855 | falsch | gering |
+| L20 | 190.4.b, 323.5 Kontrolle ändert sich nicht im Showdown | 1793–1798 (`_check_deaths`) | falsch | gering |
+| L21 | 432.3 Burn Out wiederholt sich bei leerem Deck und Abfall | 534–541 | falsch | sehr gering |
+| L22 | 194.2, 323.1 Sieg erst im Cleanup, mehr Punkte als der Gegner | 546–549 (`_gain_points`) | vereinfacht | im 1v1 praktisch keine |
+| L23 | Randfälle Keywords und Ausrüstung | 134–135, 482, 952, 1572, 1082, 1635, 1682, 1861–1868 | falsch | gering (Details unten) |
+| L24 | 712–715 Bonus Damage, 820 Repeat | nicht vorhanden | fehlt | unklar (Repeat z. B. Azir) |
+| L25 | 347.2.a Showdown endet erst nach allen Pässen | 39, 1812 (`MAX_SHOWDOWN_STEPS = 8`) | vereinfacht | gering (Schutzgrenze) |
+| L26 | 356.4.e Spieler wählt Reihenfolge der Rabatte | 622–657 (`cost`) | vereinfacht | gering |
+
+## Details
+
+### L1 · Keine Chain und keine Priorität (Kandidat bestätigt)
+- **Regel:** 327–340: Auf jeden Zauber und jede Fähigkeit können alle Spieler reihum mit Reactions
+  antworten, aufgelöst wird von oben.
+- **engine.py:** Zauber lösen sofort auf (991). Einzige Antwort ist `_offer_counter` (996–1030): nur der
+  Gegner, nur einmal, nur Konter-Karten, kein Zurückkontern. Ausgelöste Fähigkeiten laufen ohne
+  Antwortfenster (`_trigger`, 1057–1062). Nur indirekt im Docstring (15–18) erwähnt.
+- **Auswirkung:** Schutz-, Pump- und Rettungs-Reactions gegen Entfernung sind außerhalb von Showdowns
+  unmöglich. Passt zum bekannten Fehlerbild "reaktive Decks (Irelia, Lillia) unterschätzt".
+- **Test:** Gegner wirkt "Kill a unit"; mit einer REACTION "give a unit SHIELD/prevent" auf der Hand
+  muss vor der Auflösung eine Antwort möglich sein.
+
+### L2 · SHIELD/ASSAULT zählen beim Sterben nicht mit (neu)
+- **Regel:** 814.1.c: Shield ist kurz für "While I am a defender, I have +X [M]"; 807.1.c entsprechend
+  für Assault. Die Might steigt also auch für die Frage, ob die Einheit stirbt.
+- **engine.py:** Nur `combat_power` (1870–1877) rechnet ASSAULT/SHIELD dazu, also nur beim
+  ausgeteilten Schaden. `_lethal` (1754–1759) und `_assign` (1864–1865) nutzen `self.might(u)` ohne
+  beides. Ein 3er-Verteidiger mit SHIELD 2 stirbt an 3 statt an 5 Schaden. Gleiches gilt für
+  Legenden-Kampfboni (`legends.py:190–195`, z. B. Master Yi allein verteidigend).
+- **Auswirkung:** Alle Decks mit SHIELD/ASSAULT und Kampftricks "give SHIELD 3". Defensive Decks eher
+  unterschätzt.
+- **Test:** 3er-Verteidiger mit SHIELD 2 gegen 4er-Angreifer überlebt.
+
+### L3 · Entfernung trifft keine Einheiten in der Basis (Kandidat Zielwahl, verschärft)
+- **Regel:** 191.3.a: der Spieler wählt die Ziele. Texte wie "deal 3 to a unit" sind nicht auf
+  Schlachtfelder beschränkt.
+- **engine.py:** `_enemy_targets` (1075–1083) liefert ohne `combat_bf` nur Einheiten an
+  Schlachtfeldern; der Basis-Zweig (`at_bf_only=False`) wird nie aufgerufen. `_fx_damage_all`
+  (1176–1178) trifft nur Schlachtfelder. `_spell_has_use` / `_effects_have_use` (779–788, 816–825)
+  bieten Entfernung nur an, wenn Gegner an einem Schlachtfeld stehen. Der Parser legt "kill a unit"
+  und "kill a unit at a battlefield" zusammen (`effects.py:233`, ebenso `effects.py:104`).
+- **Auswirkung:** Kontroll- und Schadensdecks geschwächt, Decks, die Einheiten in der Basis halten,
+  gestärkt.
+- **Test:** Gegner hat nur eine 2er-Einheit in der Basis; "Deal 3 to a unit" ist legal und tötet sie.
+
+### L4 · Schlachtfelder haben keine Wirkung (Kandidat bestätigt)
+- **Regel:** 170.8–170.10, 190.6: Schlachtfelder haben passive, ausgelöste und aktivierbare Fähigkeiten.
+- **engine.py:** `Battlefield.card` (Feld bei 166–172) wird nur gesetzt (257) und beim Klonen
+  kopiert (291), nirgends gelesen.
+- **Auswirkung:** Punkt-, Zieh- und Might-Effekte der Schlachtfelder fehlen, ebenso die Wahl des
+  Schlachtfelds als Teil der Deckstrategie. Systematisches Rauschen in allen Matchups.
+- **Test:** Schlachtfeld mit "At the start of each player's first Beginning Phase, that player gains
+  1 point" (Beispiel in 190.6.b): beide Spieler haben nach ihrem ersten Zugbeginn 1 Punkt.
+
+### L5 · Aktivierte Fähigkeiten im Showdown nicht nutzbar
+- **Regel:** 806.1.c.2 / 813.1.c.2: Fähigkeiten mit ACTION/REACTION sind im Showdown nutzbar.
+- **engine.py:** `ability_actions` (739–754) kann `combat_bf`, wird aber nur aus `legal_actions` mit
+  `combat_bf=None` aufgerufen (711). `showdown_options` (1839–1856) bietet nur Zauber, AMBUSH und
+  verdeckte Karten.
+- **Test:** Ausrüstung mit "exhaust: ACTION — +2 might this turn" ist im Showdown aktivierbar.
+
+### L6 · Angelegte Ausrüstung landet im Abfall (neu)
+- **Regel:** 719.5: Verlässt die Einheit das Spielfeld, lösen sich angehängte Karten und bleiben, wo
+  sie sind; 459.1: die Ausrüstung wird im nächsten Cleanup zur Basis zurückgerufen.
+- **engine.py:** `_kill` 1751 und `_fx_bounce` 1198, `_fx_banish` 1486, `_fx_tuck` 1496,
+  `_fx_return_self` 1513 legen sie in den Abfall, `_fx_bounce_all` 1619 auf die Hand. Nur `_fx_blink`
+  (1722) behält sie in der Basis, dort aber zwangsweise erschöpft.
+- **Auswirkung:** Ausrüstungsdecks (Ornn, Azir, EQUIP-Listen) unterschätzt; passt zu "Ausrüstung
+  drückt die simulierte Siegquote" (PROJEKT Abschnitt 5). Gegenläufig wirkt die dokumentierte
+  Vereinfachung "EQUIP kostenlos" (962–972), und lose Ausrüstung lässt sich ohne Equip-Aktivierung
+  kaum neu anlegen.
+- **Test:** Einheit mit Ausrüstung stirbt im Kampf; Ausrüstung liegt danach in `players[p].gear`.
+
+### L7 · "Kampf gewonnen" bei beidseitigem Überleben (Kandidat bestätigt)
+- **Regel:** 468.3.a: gewonnen hat nur, wer als einziger Einheiten übrig hat; 468.3.d: sonst
+  "No Result".
+- **engine.py:** 1904–1907 ruft `_trigger(u, "win_combat")` für `att_left + dfn_left` auf, also auch
+  bei Patt (danach Rückruf der Angreifer, 1919–1922). Die Legenden-Hooks 1908–1911 sind richtig
+  bedingt.
+- **Auswirkung:** Karten mit "When I win a combat" (z. B. Draven Vanquisher, Gold-Token) werden
+  überschätzt.
+- **Test:** 2er gegen 5er, beide überleben: kein win_combat-Auslöser.
+
+### L8 · Schadensverteilung automatisch (Kandidat bestätigt, Vereinfachung)
+- **Regel:** 467.2.c: jeder Spieler verteilt; bei gleicher Priorität wählt er die Reihenfolge
+  (467.2.c.7).
+- **engine.py:** `_assign` (1858–1868) sortiert nach damage_last, TANK, Backline, Rest-Leben und tötet
+  immer die schwächsten zuerst. TANK-Pflicht (815.1.b), Backline (826.3), Tank vor Backline
+  (467.2.c.8) und Prevent sind korrekt. Übriger Schaden wird verworfen statt der letzten Einheit
+  zugewiesen (467.2.c.4), aktuell ohne Wirkung.
+- **Auswirkung:** Nie gezielt der Champion statt zweier Token; Token-Decks gewinnen Kämpfe eher zu oft.
+- **Test:** 5 Schaden gegen 5er-Champion und zwei 1er-Token: "Champion töten" muss wählbar sein.
+
+### L9 · Spielfenster am Zugende
+- **Regel:** 316.5.b: im Neutral Open spielt nur der aktive Spieler; 335: ohne Chain keine Priorität.
+- **engine.py:** `end_turn` (499–508) lässt den nicht aktiven Spieler bis zu 3 REACTION-Zauber spielen
+  (`end_of_turn_options`, 1829–1837). Der LookaheadBot erbt das (`bots.py:225`), das Fenster wirkt also
+  in der Messung. Im Code kommentiert, aber regelwidrig.
+- **Auswirkung:** Decks mit REACTION-Zieh-/Channel-Zaubern überschätzt.
+- **Test:** Nicht aktiver Spieler mit bereiten Runen und REACTION "Draw 1": nach `end_turn()` gleiche
+  Handgröße.
+
+### L10 · Verteidigungs-Auslöser fehlen
+- **engine.py / effects.py:** `effects.py:501` macht aus "when I attack or defend" nur `attack`; in
+  engine.py 1805–1808 lösen nur Angreifer aus. "When I defend" allein wird nicht erkannt. Zählt in der
+  Parser-Abdeckung als verstanden, wirkt aber nie.
+- **Test:** Einheit mit "When I attack or defend" löst als Verteidiger aus.
+
+### L11 · Übrige Zielwahl per Faustregel (Vereinfachung)
+`_fx_damage` 1171–1172 (tötbar mit höchstem Wert), `_fx_kill` 1183, `_fx_bounce` 1194, `_fx_pump` 1238
+(stärkste eigene Einheit, auch wenn das den Kampf nicht kippt), `_fx_stun` 1310, `_best_friendly`
+1085–1089, gegnerisches Abwerfen zufällig 1106–1112 (laut 423.1.a wählt der Abwerfende), eigenes
+Abwerfen immer die billigste Karte 1098–1104, Tuck immer unten 1489, "you may" immer ausgeführt
+(`effects.py:408`). Die Bots werden nie gefragt.
+
+### L12–L26 · Kleinere Lücken
+- **L12** (144.3.b): Ein `Move` hat genau eine Herkunft (716–729); Basis-Einheiten und Ganker von
+  einem anderen Schlachtfeld können nicht gemeinsam angreifen.
+- **L13** (811.1.b): Aus Hidden gespielt wird nur Energie auf 0 gesetzt (903), Power wird weiter
+  verlangt (auch 707, 852).
+- **L14** (809.1.c): DEFLECT-Einheiten werden ausgelassen, solange es andere Ziele gibt, sonst ohne
+  Zusatzkosten gewählt (1082–1083).
+- **L15** (468.1.a.1): Combat Cleanup heilt nur das Kampf-Schlachtfeld (1902–1903).
+- **L16** (468.3.a): Verschwindet eine Seite schon im Showdown (1883–1893), feuern weder win_combat
+  noch `on_win_combat`.
+- **L17** (473.2.c): `_score` bricht bei schon gewertetem Feld ab (552–553), Conquer-Trigger und
+  `on_conquer` feuern trotzdem (1886–1892, 1912–1918).
+- **L18** (812.1.c): `cards_played`, `played_to_bf`, `gear_played` werden nur für den aktiven Spieler
+  zurückgesetzt (469–471); Konter über `_offer_counter` zählen nicht (1020–1023).
+- **L19** (811.1.b): `showdown_options` (1851–1855) prüft `hidden_turn` nicht.
+- **L20** (190.4.b, 323.5): `_check_deaths` (1793–1798) nimmt die Kontrolle mitten im Showdown weg und
+  wirft die verdeckte Karte ab.
+- **L21** (432.3): Bei leerem Deck und Abfall nur ein Burn Out je Ziehversuch (534–541).
+- **L22** (194.2): `_gain_points` (546–549) setzt den Sieger sofort ohne Vergleich.
+- **L23** Randfälle: TEMPORARY an angelegter Ausrüstung stirbt trotzdem (482; 718.2/722.2); Keywords aus
+  Ausrüstung werden per `max` statt Summe kombiniert (134–135; 807.2/814.2); "can't be chosen by enemy
+  spells" wirkt auch gegen Fähigkeiten (1082, 1635, 1682; 757/758); Vex-Stun setzt zusätzlich
+  `cant_move` (952) und `_fx_move_friendly` schließt gestunnte Einheiten aus (1572), Regel 424 verbietet
+  das Bewegen nicht.
+- **L24**: Bonus Damage (712–715) und Repeat (820) fehlen; REPEAT ist nur ein Flag.
+- **L25**: Schutzgrenzen `MAX_SHOWDOWN_STEPS = 8`, `MAX_TURNS = 80`, 60 Aktionen je Zug.
+- **L26** (356.4.e): Rabatte in fester Reihenfolge (622–657). Offen (unklar): `_rune_plan` (595) lässt
+  jede Rune einer Kartendomäne für jedes Power-Symbol zählen; bei Zwei-Domänen-Kosten evtl. zu großzügig,
+  Datenlage ungeprüft.
+
+## Stand der Behebung
+
+- **L2 + L7 (#65, PR #68):** Fix samt 9 Tests gebaut (Branch `claude/regel-fix-65`, Commit `7a10aeb`),
+  gemessen gegen `a34a18b`: Übernahmeregel verletzt (Seed 2 MAE 21,7 → 22,5, Grenze +0,5), Matchup-r
+  −0,03 / −0,02, Crossval-Skill Simulation +2,4 → +1,2 % / +1,3 → +1,2 %. Nach Regel verworfen, aber
+  **von Kemal am 17.12.2026 bewusst gemergt** (Regeltreue vor Messwert); `7a10aeb` ist die neue Messbasis.
+  Die regelrichtige Engine passt hier schlechter zu den echten Daten, vermutlich weil andere Fehler
+  (z. B. L1, L3) die SHIELD-Lücke bisher ausgleichen.
+
+## Dokumentierte, bewusste Vereinfachungen (keine Lücken im Sinne dieser Liste)
+EQUIP ohne Kosten (962–972, PROJEKT #8, gemessen und verworfen); WEAPONMASTER kostenlos (1420–1423);
+Kopieren als TEMPORARY-Token (1410–1418, PROJEKT #7); Deathtouch ohne Quellenverfolgung (1762–1763);
+Predict/Vision, Flow, Show Off, XP/Level/Hunt nicht umgesetzt (Docstring 21–22, PROJEKT Abschnitt 5).
+
+## Korrekt umgesetzt (geprüft)
+Aufbau und Mulligan; Runen (Erschöpfen, Recyceln, Kanalisieren); Zugablauf (Awaken, Halten vor
+Kanalisieren und Ziehen, Heilen und Stun-Ende am Zugende, Zusatzzüge); Burn Out (Reihenfolge);
+Scoring und Final-Point-Regel; Showdown-Grundablauf (Fokus beim Angreifer, Ende nach zwei Pässen);
+gleichzeitiger Kampfschaden, Stun im Kampf, Rückruf ohne Move-Auslöser, Kontrollverlust ohne Einheiten;
+TANK, Backline, damage_last, Prevent; Kill/DEATHKNELL inkl. Todesersatz, Banish ohne DEATHKNELL;
+Token verlassen das Spiel; ACCELERATE, AMBUSH, GANKING, LEGION mit gekonterten Karten, Konter ohne
+Rückerstattung; Buff höchstens 1; TEMPORARY-Einheiten vor dem Werten.
+
+## Vorschlag Reihenfolge (nicht umgesetzt, je eigener PR mit Messung)
+1. L2 (SHIELD/ASSAULT tödlich) und L7 (win_combat): klein, eindeutig, gut testbar.
+2. L6 (Ausrüstung bleibt) und L3 (Ziele in der Basis): klar regelwidrig, betreffen viele Decks.
+3. L9 (Zugende-Fenster entfernen).
+4. L4 (Schlachtfeld-Fähigkeiten) und L1 (Chain): groß, eigener Entwurf nötig.

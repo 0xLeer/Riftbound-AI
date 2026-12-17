@@ -7,6 +7,11 @@ Langfristig: eine Simulation, mit der man Decks vor echten Daten testen kann.
 
 Ausführlicher Projektstand: `PROJEKT_RIFTBOUND_AI.md`. Vor Code-Änderungen oder Empfehlungen lesen.
 
+**Verbindliche Regelquelle:** die offiziellen Core Rules in `docs/regeln/`
+(`riftbound-core-rules-2026-10-09.pdf`, durchsuchbar als `.txt`, Herkunft in `docs/regeln/README.md`).
+Engine-Regeln richten sich nach dieser Fassung, nicht nach Gedächtnis oder Sekundärquellen.
+Bekannte Abweichungen der Engine: `reports/regel-luecken.md`.
+
 ## Arbeitsregeln
 
 - Antworten auf Deutsch. Jeden Schritt kurz erklären: was er bewirkt und warum.
@@ -41,6 +46,11 @@ Ausführlicher Projektstand: `PROJEKT_RIFTBOUND_AI.md`. Vor Code-Änderungen ode
   `meta_rows.json`, `meta_field.json`, `winrate_matrix.json`) nie von Hand ändern oder löschen.
   Sie entstehen nur aus Browser-Exporten und `scripts/import_meta.py`. Ein Hook blockiert das.
 - Neue Engine-Regeln bekommen einen Test in `tests/`.
+- **Parser-Qualität misst das Gold-Set** (`gold/`, `scripts/gold_set.py`, #50): 60 Karten mit Verhaltenstest laut
+  Kartentext, von `regel-pruefer` geprüft. Hauptkennzahl ist der Anteil korrekt ausgeführter Gold-Karten,
+  getrennt nach bekannten Sets und dem zurückgehaltenen neuesten Set. Parser-Runden dürfen nicht gezielt für
+  die zurückgehaltenen Gold-Karten gebaut werden, und Gold-Tests werden nicht an die Engine angepasst.
+  Die Abdeckung aus `parser_coverage.py` ist nur Nebenwert.
 - **Merges macht nur Kemal.** Claude merged nie nach `main`: kein `git merge`/`git pull`
   auf `main`, kein `git push` auf `main`, kein `gh pr merge`, keine Merge- oder
   Auto-Merge-Aufrufe über die GitHub-API oder GitHub-Werkzeuge. Stattdessen den PR fertig
@@ -81,7 +91,8 @@ scripts/     meta_radar.py (Hauptwerkzeug), best_deck.py, consensus_list.py, imp
 data/        Karten, Turnierlisten, Platzierungen, Winrate-Matrix, history/ (archivierte Matrizen)
 results/     meta_radar.html/.md, empfehlung.md, matchup_validation.md, messung_<hash>.json, Berichte
 tests/       pytest (Engine-Regeln, Daten-Schutz, Merge-Sperre, CI-Prüfungen)
-reports/     arbeitslog.md (ein Eintrag je abgeschlossener Aufgabe)
+reports/     arbeitslog.md (ein Eintrag je abgeschlossener Aufgabe), regel-luecken.md (Engine vs. Core Rules)
+docs/regeln/ offizielle Core Rules (PDF + Text), verbindliche Regelquelle
 ROADMAP.md   Stufen, Aufgaben, Status, Ziel-Messwerte
 .claude/     Skills, Subagents, Hooks
 ```
@@ -104,24 +115,29 @@ python scripts/matchups.py --games 40 --legends 24 --seed 1 --procs 4 --bot look
 python scripts/validate.py --games 40 --seed 1 --procs 4 --bot lookahead                # Sim vs. echte Legenden-Siegquoten (ca. 30 Min.)
 python scripts/crossval.py --games 40 --legends 24 --seed 1 2 --procs 4 --bot lookahead # kreuzvalidierte Matchup-Vorhersage (ca. 40 Min.)
 python scripts/tune_weights.py --games 400  # Bewertungsgewichte des LookaheadBots per Self-Play prüfen (ca. 20 Min.)
-python scripts/parser_coverage.py            # Parser-Abdeckung + nicht verstandene Texte -> results/parser_coverage.md
-python scripts/parser_coverage.py --check    # wie in der CI: 0 fehlende Karten, Abdeckung >= MIN_COVERAGE (nach Parser-Runden anheben)
+python scripts/gold_set.py -v               # Hauptkennzahl Stufe 2: Gold-Karten korrekt ausgeführt -> results/gold_<commit>.json
+python scripts/gold_set.py --check           # wie in der CI: keine Gold-Karte verloren (Ratsche MIN_GOLD, nach Verbesserungen anheben)
+python scripts/parser_coverage.py            # Nebenwert: ehrliche Parser-Abdeckung + nicht verstandene Texte -> results/parser_coverage.md
+python scripts/parser_coverage.py --check    # wie in der CI: 0 fehlende Karten, ehrliche Abdeckung >= MIN_STRENG / MIN_STRENG_ALL
+python scripts/rueckwaertstest.py            # Parser-Stand vor einem Set gegen dieses Set (#49)
 ```
 
 ## Messbasis
 
-Einzige Referenz für Vergleiche: **Commit `cf79be0`** (Parser-Runde 7 / #45; Engine-Code bis
-`ae8f160` unverändert). LookaheadBot, 40 Partien, 24 Legenden, reproduzierbar mit
+Einzige Referenz für Vergleiche: **Commit `7a10aeb`** (Regel-Fix SHIELD/ASSAULT + Kampfsieg, #65 / PR #68;
+von Kemal am 17.12.2026 trotz Übernahmeregel übernommen, weil regelrichtig). Messdatei
+`results/messung_7a10aeb.json`; Vorgänger `a34a18b` (= Werte von `cf79be0`) in `results/messung_a34a18b.json`. LookaheadBot, 40 Partien, 24 Legenden, reproduzierbar mit
 `python scripts/messung.py`. Wird eine Änderung übernommen, ersetzt ihr Messwert diese Tabelle
 (neuer Hash, Messdatei `results/messung_<hash>.json`). `--schnell` (GreedyBot) ist nur Vorprüfung
 und entscheidet nichts.
 
-| Messung (LookaheadBot, 40 Partien, Commit `cf79be0`) | Seed 1 | Seed 2 |
+| Messung (LookaheadBot, 40 Partien, Commit `7a10aeb`) | Seed 1 | Seed 2 |
 |---|---|---|
-| `matchups.py`: Matchup-r / MAE / Feld-r | +0,22 / 22,2 / +0,41 | +0,21 / 21,7 / +0,43 |
-| `validate.py`: Spearman vs. echte Siegquoten | +0,39 | +0,44 |
-| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation (gemessen auf `32e6466`) | +2,0 % / +0,7 % / +1,4 % | +0,9 % / +0,7 % / +0,4 % |
-| `parser_coverage.py`: Parser-Abdeckung Turnierlisten / je Karte | 90,9 % / 63,5 % | |
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,19 / 22,5 / +0,39 | +0,19 / 22,5 / +0,43 |
+| `validate.py`: Spearman vs. echte Siegquoten | +0,38 | +0,44 |
+| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +1,2 % / +0,7 % / +0,8 % | +1,2 % / +0,7 % / +0,7 % |
+| `gold_set.py` (Hauptkennzahl Stufe 2, #50): Gold-Karten korrekt, bekannte Sets / Radiance (zurückgehalten) | 12/40 (30 %) / 3/20 (15 %) | |
+| `parser_coverage.py` (Nebenwert, ehrliche Zählung): Turnierlisten / je Karte | 66,3 % / 44,5 % (alte Zählung 90,9 % / 63,5 %) | |
 
 Die Simulation hat keine Vorhersagekraft für Matchups: kreuzvalidiert kaum besser als pauschal 50 %.
 

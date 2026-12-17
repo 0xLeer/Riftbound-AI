@@ -34,6 +34,10 @@ class Script:
     sentences: int = 0
     understood: int = 0
     unparsed: list = field(default_factory=list)   # nicht verstandene Sätze (für den Abdeckungsbericht)
+    # Ehrliche Zählung (#50): je Satz {"satz", "streng", "arten", "statisch"}; "streng" ist False bei Teiltreffern,
+    # weggelassenen Bedingungen, verworfenen Wirkungen und reinen Platzhaltern. Ob die Engine die Effektarten und
+    # statischen Schlüssel auch ausführt, prüft scripts/parser_coverage.py.
+    saetze: list = field(default_factory=list)
 
     @property
     def coverage(self) -> float:
@@ -413,9 +417,14 @@ def parse_ability(line: str) -> dict | None:
 
 
 def parse_sentence(s: str) -> list:
+    return _parse_sentence(s)[0]
+
+
+def _parse_sentence(s: str) -> tuple[list, str]:
+    """Effekte eines Satzes und der Rest, den kein Muster erfasst hat (für die ehrliche Zählung)."""
     s = s.strip(" .;:—-")
     if not s:
-        return []
+        return [], ""
     found = []
     rest = s
     for rx, fn in PATTERNS:
@@ -423,7 +432,29 @@ def parse_sentence(s: str) -> list:
         if m:
             found.append(fn(m))
             rest = rest[:m.start()] + " " + rest[m.end():]
-    return found
+    return found, rest
+
+
+# Füllwörter, die nach einem Treffer übrig bleiben dürfen, ohne dass Wirkung verloren geht
+FUELLWOERTER = set("""a an the and or then to of it its it's this that these those them they their me my i i'm you your
+yours he she his her here there at in on for with from by as up one each this turn turn's is are be was do does
+any all who which when if so than equal unit units friendly enemy""".split())
+
+# Platzhalter-Muster (Effektart "noop"), die nur zu einem anderen, echten Effekt gehören
+NOOP_BEGLEITER = (r"^disempower it at end of turn$", r"recycle that spell after you play it")
+
+
+# Reste ohne eigene Wirkung: die Engine wählt Ziele ohnehin am Schlachtfeld und setzt Might nie unter 1
+HARMLOSE_RESTE = (r"\bat a battlefield\b", r"\bto a minimum of \d+ might\b")
+
+
+def _teiltreffer(rest: str) -> bool:
+    """True, wenn nach allen Mustertreffern noch inhaltliche Wörter übrig sind."""
+    rest = rest.lower()
+    for rx in HARMLOSE_RESTE:
+        rest = re.sub(rx, " ", rest)
+    woerter = re.findall(r"[a-z][a-z']*", rest)
+    return any(w not in FUELLWOERTER for w in woerter)
 
 
 # Statische Sätze: Satzmuster -> Schlüssel in Script.static, der die Wirkung trägt.
@@ -662,6 +693,9 @@ def script_for(card: Card) -> Script:
         if re.fullmatch(r"[A-Z\- 0-9R]+", clean) or KEYWORD_COST_LINE.match(clean):
             if "DEATHKNELL" in clean:
                 pending_death = True
+            for kw in re.findall(r"\b([A-Z][A-Z\-]{2,})\b", clean):
+                if kw not in ("DEATHKNELL", "EMPOWER", "EMPOWERED", "ACTION", "REACTION"):
+                    sc.saetze.append({"satz": kw, "streng": True, "arten": [], "statisch": [], "keyword": kw})
             continue
         if clean.startswith("DEATHKNELL"):
             pending_death = True
@@ -671,6 +705,11 @@ def script_for(card: Card) -> Script:
             sc.abilities.append(ab)
             sc.sentences += 1
             sc.understood += 1
+            arten = [k for k, _ in ab.get("effects", []) if k != "noop"]
+            if ab.get("add_power") or ab.get("add_energy"):
+                arten.append("__add_resource__")
+            sc.saetze.append({"satz": clean, "streng": bool(arten) or bool(ab.get("sacrifice")), "arten": arten,
+                              "statisch": [], "ability": ab})
             continue
         clean = re.sub(r"^(?:ACTION|REACTION|HIDDEN|LEGION)\s*", "", clean)
         events = None
@@ -697,14 +736,21 @@ def script_for(card: Card) -> Script:
         prelude = None      # "Choose a unit." – Zielwahl, deren Wirkung im nächsten Satz steht
         for sentence in re.split(r"(?<=[.!])\s+|\.$|, then ", clean):
             if_paid = bool(re.match(r"(?:you may )?if you paid the additional cost", sentence.strip(), re.I))
+            sentence_orig = sentence.strip()
             sentence = re.sub(r"^(?:you may |if [^,]+, )", "", sentence.strip(), flags=re.I)
             if re.fullmatch(r"\d+\.?", sentence) and "empower" in sc.static:
                 continue        # Empower-Kosten "12. This ability costs ..."
-            if not sentence or sentence.lower().startswith(("as you play", "as an additional cost",
-                                                              "choose a friendly unit and an enemy unit")):
+            if not sentence:
+                continue
+            if sentence.lower().startswith(("as you play", "as an additional cost",
+                                            "choose a friendly unit and an enemy unit")):
+                zusatz = [k for k in ("opt_cost", "opt_kill", "sac_discount") if k in sc.static]
+                sc.saetze.append({"satz": sentence, "streng": bool(zusatz), "arten": [], "statisch": zusatz})
                 continue
             sc.sentences += 1
-            effs = parse_sentence(sentence)
+            bedingung_weg = bool(re.match(r"^(?:you may )?if [^,]+, ", sentence_orig, re.I)) \
+                and not if_paid
+            effs, rest = _parse_sentence(sentence)
             if if_paid and ("opt_cost" in sc.static or "opt_kill" in sc.static):
                 effs = [(k, {**prm, "if_paid": True}) for k, prm in effs]
             low = sentence.lower().strip(" .")
@@ -719,17 +765,27 @@ def script_for(card: Card) -> Script:
                 sc.understood += 1
             else:
                 sc.unparsed.append(sentence)
+            # ehrliche Zählung
+            echte = [k for k, _ in effs if k != "noop"]
+            nur_platzhalter = bool(effs) and not echte and not any(re.search(rx, low) for rx in NOOP_BEGLEITER)
+            statisch = [key for rx, key in STATIC_SENTENCES if key in sc.static and re.search(rx, low)]
+            verworfen = bool(echte) and events == ["static"] and not static_hit
+            streng = ok and not nur_platzhalter and not verworfen and not bedingung_weg and \
+                (static_hit or counter_hit or not _teiltreffer(rest))
+            sc.saetze.append({"satz": sentence, "streng": streng, "arten": echte, "statisch": statisch})
             if prelude is not None:
                 if ok:
                     sc.understood += 1      # die Zielwahl gehört zum verstandenen Effekt
                 else:
                     sc.unparsed.insert(len(sc.unparsed) - 1, prelude)
+                sc.saetze.append({"satz": prelude, "streng": streng, "arten": [], "statisch": []})
                 prelude = None
             for ev in events:
                 if ev != "static":
                     sc.triggers.setdefault(ev, []).extend(e for e in effs if e[0] != "noop")
         if prelude is not None:
             sc.unparsed.append(prelude)
+            sc.saetze.append({"satz": prelude, "streng": False, "arten": [], "statisch": []})
     if "Spell" in card.card_type and sc.counter is not None:
         sc.triggers.setdefault("resolve", [])
     for ab in [a for a in sc.abilities if a.get("sacrifice")]:
@@ -739,6 +795,13 @@ def script_for(card: Card) -> Script:
             sc.abilities.remove(ab)
             sc.understood -= 1
             sc.unparsed.append(ab["line"])
+            for z in sc.saetze:
+                if z.get("ability") is ab:
+                    z["streng"] = False
+        else:
+            for z in sc.saetze:
+                if z.get("ability") is ab:
+                    z["arten"] = [k for k, _ in ab["effects"] if k != "noop"]
     return sc
 
 

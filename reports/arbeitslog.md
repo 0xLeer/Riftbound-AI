@@ -17,6 +17,108 @@ Vorlage:
 
 ---
 
+## 2026-12-17 · #65 / PR #68 · Regel-Fix SHIELD/ASSAULT beim Sterben, Kampfsieg nur ohne Patt (verworfen)
+
+- **Ziel:** Lücken L2 und L7 aus `reports/regel-luecken.md` beheben: SHIELD/ASSAULT und Legenden-Kampfboni
+  zählen auch dafür, ob eine Einheit stirbt (807.1.c, 814.1.c, 467.2.c.2); "When I win a combat" nur,
+  wenn eine Seite allein übrig ist (468.3.a/d).
+- **Versucht:** `combat_might()` in `engine.py`, genutzt von `combat_power`, `_assign` und `_lethal` im
+  Kampf; `win_combat` nur bei alleinigem Überleben. 9 Tests in `tests/test_regel_kampf.py` (5 schlagen
+  auf dem alten Code fehl). code-reviewer: Code korrekt, empfohlene Tests ergänzt. Erste Messdatei für
+  `main` (`a34a18b`) erstellt; Werte identisch mit der Messbasis `cf79be0`.
+- **Nicht funktioniert:** Übernahmeregel verletzt, Änderung verworfen. Die regelrichtige Kampflogik
+  verschlechtert den MAE auf Seed 2 um 0,8 Pkt. Vermutung: andere Lücken (keine Chain, Entfernung ohne
+  Basis-Ziele) gleichen die fehlende SHIELD-Wirkung bisher aus. Beide Messungen liefen parallel in der
+  Cloud (je ca. 6,5 h statt 2,5 h).
+- **Messwerte:** Ausgang `a34a18b` → Fix `7a10aeb` (LookaheadBot, 40 Partien):
+  Seed 1 Matchup-r +0,22 → +0,19, MAE 22,2 → 22,5, Feld-r +0,41 → +0,39, Spearman +0,39 → +0,38;
+  Seed 2 Matchup-r +0,21 → +0,19, MAE 21,7 → **22,5**, Feld-r +0,43 → +0,43, Spearman +0,44 → +0,44;
+  Crossval-Skill Simulation +2,4 % / +1,3 % → +1,2 % / +1,2 %, Stärke + Simulation +1,8 % / +0,7 % → +0,8 % / +0,7 %.
+- **Offene Fragen:** Die Übernahmeregel verwirft hier eine nachweislich regelrichtige Änderung. Ob
+  Regel-Fixes künftig gebündelt gemessen oder nach Regeltreue statt Messwert übernommen werden,
+  entscheidet Kemal.
+
+## 2026-12-17 · #50 · Ehrliche Parser-Kennzahl: Gold-Set (60 Karten)
+
+- **Ziel:** Die Abdeckungszahl durch eine Kennzahl ersetzen, die misst, ob Karten richtig gespielt werden (Kemals Auftrag nach #49).
+- **Versucht:** Gold-Set aus je 20 Karten Origins, Vendetta und Radiance (zurückgehalten), reproduzierbar nach
+  Effekttypen gestreut (`gold/auswahl.py`). Je Karte ein Verhaltenstest laut Kartentext (`gold/karten.py`, Spieltisch
+  ohne Legenden-Fähigkeiten in `gold/harness.py`). `regel-pruefer` prüfte alle 60 Tests: 55 sofort ok, 5 korrigiert
+  (Gegner-Zauber im fremden Zug nur mit REACTION, Equip als eigene Fähigkeit, eindeutig vorteilhafter Abwurf bei Zed,
+  Treasure Trove exakte Runenzahl) und nachgeprüft. `scripts/gold_set.py` mit CI-Ratsche (Anzahl je Gruppe und Namen
+  der korrekten Karten). Ehrliche Zählung in `parser_coverage.py`: Teiltreffer, weggelassene "if"-Bedingungen,
+  Platzhalter, verworfene Wirkungen und Effekte ohne Engine-Handler zählen nicht; Keyword-Zeilen zählen mit.
+  In `effects.py` nur Zählung ergänzt (`Script.saetze`); Parse-Ergebnisse für alle Karten nachweislich unverändert.
+- **Nicht funktioniert:** Der Push auf eigene Branches für die Nacht-PRs ist vom Auto-Modus gesperrt, bis Kemal ihn im
+  Thread freigibt; Commits liegen lokal und als Patches in den Projektdateien. Command: Attack ist in den Kartendaten
+  als Gear geführt, laut riftboundfaq.com ein Spell (Datenfehler, nicht korrigiert).
+- **Messwerte:** Gold-Kennzahl (Ausgangswert, `results/gold_c7a9fca.json`): bekannte Sets 12/40 (30 %),
+  Radiance 3/20 (15 %). Ehrliche Abdeckung Turnierlisten 66,3 % (alte Zählung 90,9 %), je Karte 44,5 % (63,5 %).
+  Keine Engine-Änderung, deshalb keine Lookahead-Messung. pytest 169 → 176.
+- **Offene Fragen:** Zielwerte für Stufe 2 (Vorschlag: Radiance ≥ 70 %, bekannte ≥ 80 %) bestätigen. Kartentyp von
+  Command: Attack in den Daten korrigieren (eigenes Issue)?
+
+## 2026-12-17 · #49 · Rückwärtstest Stufe 2 (Parser auf unbekanntem Set)
+
+- **Ziel:** Prüfen, wie gut der Parser ein Set versteht, das er nie gesehen hat (Kemals Auftrag, vor weiteren Parser-Runden).
+- **Versucht:** Radiance herausgenommen, `effects.py` auf `d55893b` (vor Parser-Runde 1) zurückgesetzt, nur im lokalen
+  Branch `rueckwaertstest-stufe2` (`bbd45d8`). Neues Skript `scripts/rueckwaertstest.py` lädt den alten Parser aus Git,
+  misst die Abdeckung je Karte, ordnet nicht erkannte Sätze Effekttypen zu und zieht 20 Karten (Seed 2026), die
+  `regel-pruefer` gegen die Kartentexte prüfte. Keine Änderung an `engine.py`.
+- **Nicht funktioniert:** Einen Stand ganz ohne Radiance gibt es im Repo nicht (Übergabe-Commit stammt aus der Radiance-Zeit);
+  `d55893b` ist die beste Näherung. Die Abdeckungszahl erwies sich als unzuverlässig: Sätze werden still verworfen,
+  Teiltreffer zählen als verstanden.
+- **Messwerte:** Abdeckung je Karte Radiance 44,3 % gegen bekannte Sets 45,9 % (alter Parser); heute 55,8 % gegen 65,0 %.
+  Stichprobe: 0 von 20 korrekt ausgeführt (alter Parser), 1 von 20 (heute). 8 bzw. 12 der 20 gelten laut Zählung als voll
+  verstanden und sind trotzdem falsch. Häufigste nicht erkannte Typen: Bewegen/Zurückholen 16, Keyword vergeben 15,
+  Zielwahl 12, Schaden 10, Might/Buff 10. Bericht: `results/rueckwaertstest_stufe2.md`.
+- **Offene Fragen:** Zählung so ändern, dass verworfene Sätze und nie abgefragte statische Schlüssel als Lücke zählen
+  (eigener PR)? Feste Prüfmenge geprüfter Karten als Maßstab für Parser-Runden statt der Abdeckung?
+## 2026-12-17 · #63 / PR #64 · Engine gegen offizielle Core Rules prüfen
+
+- **Ziel:** Offizielle Core Rules als verbindliche Quelle ins Repo, dann die ganze `engine.py` dagegen
+  prüfen und eine Lückenliste anlegen (Kurswechsel Kemal: keine Parser-Runden mehr). Nur Analyse.
+- **Versucht:** Aktuelles Core-Rules-PDF aus dem Rules Hub (Stand 2026-10-09, 142 Seiten) unverändert
+  plus Textfassung nach `docs/regeln/`, Verweis in `CLAUDE.md`, `regel-pruefer` liest jetzt die lokale
+  Fassung. Zwei `regel-pruefer`-Durchgänge über die ganze `engine.py` (Ablauf/Chain/Scoring und
+  Kampf/Einheiten/Keywords), Kernbefunde von Hand im Code und Regeltext nachgesehen.
+  Ergebnis: `reports/regel-luecken.md`, 26 Einträge. Alle fünf Kandidaten bestätigt (Chain/Priorität,
+  Zielwahl, Schadensverteilung, `Battlefield.card`, win_combat bei Patt `engine.py:1906`). Neu und
+  vermutlich gewichtig: SHIELD/ASSAULT zählen beim Sterben nicht mit, Entfernung trifft nie Einheiten
+  in der Basis, angelegte Ausrüstung geht beim Tod in den Abfall, Spielfenster am Zugende für den
+  nicht aktiven Spieler.
+- **Nicht funktioniert:** Der PDF-Host war im Cloud-Netzwerk gesperrt; nach Kemals Freigabe
+  (`cmsassets.rgpub.io`, `playriftbound.com`) ging der Download.
+- **Messwerte:** keine (reine Doku, kein Engine-Code).
+- **Offene Fragen:** Auswirkungen sind Vermutungen; jede Behebung braucht eigene Messung nach der
+  Übernahmeregel. Ob `card.power` nach Domänen aufgeteilt vorliegt (L26), ist ungeprüft.
+
+## 2026-12-17 · #58 / PR #59 · Deck-Baukasten ohne Simulation
+
+- **Ziel:** Notfallplan für Legacy (Januar): Karten mit der Effizienz-Kurve (#51) bewerten und je
+  Legende ein Deck vorschlagen; Rückwärtstest auf Radiance gegen echte Turnierdecks.
+- **Versucht:** `scripts/deck_baukasten.py`: Wert = Effizienz-Überschuss (Kurve ohne Radiance
+  gelernt). Deckregeln: 39 + Champion, max. 3 Kopien, nur Domänen der Legende, Signature nur
+  eigener Champion und max. 3, Bannliste. Kostenkurve vorab festgelegt (0–2: 12, 3: 9, 4: 8, 5: 5,
+  6+: 5, mind. 16 Einheiten), gieriger Bau mit je 3 Kopien. Rückwärtstest für 52 Legenden mit
+  mind. 3 Decks: Überlappung mit den mittleren Kopien der echten Decks, dazu Trefferquote und
+  Abdeckung der Radiance-Karten (echt = in mind. 25 % der Decks). Baselines mit gleichem Bau:
+  Might/Kosten und Zufall (20 Decks, Seed 1). Einmal ausgewertet, danach nichts nachgestellt.
+- **Nicht funktioniert:** Der Baukasten schlägt die Baselines **nicht**. Mittel über 52 Legenden:
+  Überlappung Effizienz 5 %, Might/Kosten 5 %, Zufall 6 %; Radiance-Trefferquote 11 % / 21 % / 11 %;
+  Radiance-Abdeckung 7 % / 9 % / 6 %. Effizienz liegt nur bei 11 von 52 Legenden in der Überlappung
+  vor beiden Baselines (Gleichstand zählt nicht als besser). Die Trefferquote hat kleine Nenner
+  (im Mittel 2 bzw. 3,7 vorgeschlagene Radiance-Karten), der Abstand 21 % zu 11 % ist also verrauscht. Gründe (vermutet): Der Effizienz-Überschuss sagt die Spielrate kaum voraus
+  (#51: Spearman +0,18 auf Radiance), der Pool je Legende ist groß (~290 Karten), echte Decks bauen
+  um Synergien und Legenden-Mechaniken, die die Kurve nicht sieht.
+- **Messwerte:** `results/deck_baukasten_2062773.{json,md}`. Keine Simulation, keine Engine-Messung.
+- **Offene Fragen:** Als Notfallplan für Legacy taugt der Baukasten so nicht; besser wäre, ab dem
+  ersten Turnierwochenende die echten Listen per Meta-Radar zu nutzen. Ein Baukasten müsste von
+  der Konsens-Liste der Legende ausgehen und nur einzelne neue Karten tauschen (Stufe 3, #14),
+  statt ein Deck von null zu bauen.
+
+---
+
 ## 2026-12-17 · #54 / PR #55 · Effekt-Inventur aller Sets
 
 - **Ziel:** Alle Kartentexte Effekttypen zuordnen; Häufigkeit, Anteil im neuesten Set,
