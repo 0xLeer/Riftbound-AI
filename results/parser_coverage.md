@@ -3,30 +3,31 @@
 Hauptkennzahl der Stufe 2 ist das Gold-Set (`scripts/gold_set.py`, `results/gold_*.json`). 
 Diese Abdeckung zählt seit #50 ehrlich: Teiltreffer, weggelassene Bedingungen, Platzhalter, verworfene 
 Wirkungen und Effekte, die die Engine nicht kennt, zählen nicht; Keyword-Zeilen zählen mit. 
+Ob die Engine einen Schlüssel kennt, wird nur im Quelltext gesucht; das ist eine Obergrenze. 
 Erzeugt von `scripts/parser_coverage.py`.
 
 ## Turnierlisten
 
 - 249 Listen, 479 verschiedene Karten
-- **ehrlich, gewichtet nach Kopien: 66.3%** (13446 von 20275 Sätzen)
-- ehrlich, jede Karte einmal: 53.4% (501 von 938 Sätzen)
-- alte Zählung zum Vergleich: gewichtet 90.9%, jede Karte einmal 74.4%
+- **ehrlich, gewichtet nach Kopien: 66.5%** (13491 von 20275 Sätzen)
+- ehrlich, jede Karte einmal: 54.4% (510 von 938 Sätzen)
+- alte Zählung zum Vergleich: gewichtet 91.1%, jede Karte einmal 75.6%
 
 ## Je Set (jede Karte einmal, ohne Runen, Schlachtfelder, Legenden)
 
 | Set | Karten | Sätze (ehrlich) | verstanden | Abdeckung ehrlich | alte Zählung |
 |---|---|---|---|---|---|
-| ogn | 271 | 433 | 214 | 49.4% | 65.7% |
+| ogn | 271 | 433 | 219 | 50.6% | 66.9% |
 | unl | 196 | 427 | 179 | 41.9% | 65.7% |
-| sfd | 196 | 362 | 181 | 50.0% | 64.5% |
-| ven | 148 | 272 | 106 | 39.0% | 64.7% |
-| rad | 141 | 293 | 109 | 37.2% | 55.8% |
+| sfd | 196 | 362 | 182 | 50.3% | 64.9% |
+| ven | 148 | 272 | 112 | 41.2% | 67.4% |
+| rad | 141 | 293 | 111 | 37.9% | 57.5% |
 | ogs | 20 | 25 | 18 | 72.0% | 72.7% |
 | opp | 5 | 7 | 5 | 71.4% | 66.7% |
 | spiritforged | 3 | 5 | 0 | 0.0% | 20.0% |
 | origins | 2 | 3 | 0 | 0.0% | 0.0% |
 | pr | 1 | 1 | 1 | 100.0% | 100.0% |
-| **alle** | 983 | 1828 | 813 | **44.5%** | 63.5% |
+| **alle** | 983 | 1828 | 827 | **45.2%** | 64.6% |
 
 Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die gewichtete.
 
@@ -35,8 +36,8 @@ Für ein neues Set ohne Turnierlisten zählt diese Abdeckung je Karte, nicht die
 | Kopien | Muster |
 |---|---|
 | 263 | draw n |
-| 237 | choose an opponent |
 | 232 | they reveal their hand |
+| 232 | choose an opponent |
 | 229 | gain n xp |
 | 176 | you can look at their facedown cards this turn |
 | 176 | look at the top n cards of your main deck |

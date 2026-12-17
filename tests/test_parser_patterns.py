@@ -578,3 +578,88 @@ def test_stammes_effekte(decks):
     assert g.cost(0, drache)[0] == 4
     assert script_for(card("I enter ready if you control another Dragon.", "Unit", name="Dire-T")).static.get(
         "enter_ready") is None
+
+
+# ---------- Parser-Runde Schaden (allgemeine Grammatik) ----------
+
+@pytest.mark.parametrize("text,kind,prm", [
+    ("Deal 3 to all enemy units at a battlefield.", "damage_all", {"n": 3, "where": "one_bf"}),
+    ("When I attack, deal 2 to all enemy units here.", "damage_all", {"n": 2, "where": "here"}),
+    ("Deal 2 to all enemy units in combat.", "damage_all", {"n": 2, "where": "combat"}),
+    ("BURN 3", "burn", {"n": 3, "who": "me"}),
+    ("They burn 2.", "burn", {"n": 2, "who": "opp"}),
+    ("Deal damage equal to its SHIELD to an enemy unit.", "stat_damage",
+     {"src": "friendly", "stat": "shield", "all": False, "where": ""}),
+])
+def test_schaden_grammatik(text, kind, prm):
+    sc = script_for(card(text))
+    effs = [e for ev in sc.triggers.values() for e in ev]
+    assert (kind, prm) in effs, effs
+
+
+def test_schaden_engine(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    for lg in g.legends:
+        lg.active = False
+    a, b = Unit(card("", "Unit", name="A", might=3), 1), Unit(card("", "Unit", name="B", might=3), 1)
+    c = Unit(card("", "Unit", name="C", might=3), 1)
+    g.battlefields[0].units += [a, b]
+    g.battlefields[1].units.append(c)
+    g._resolve(0, [("damage_all", {"n": 3, "where": "one_bf"})], source=None, combat_bf=None)
+    assert a not in g.battlefields[0].units and b not in g.battlefields[0].units and c in g.battlefields[1].units
+    lib = len(g.players[1].library)
+    g._resolve(0, [("burn", {"n": 2, "who": "opp"})], source=None, combat_bf=None)
+    assert len(g.players[1].library) == lib - 2
+    import dataclasses
+    tusker = Unit(dataclasses.replace(card("SHIELD 3", "Unit", name="Tusker-T", might=4), keywords={"SHIELD": 3}), 0)
+    g.battlefields[1].units.append(tusker)
+    g._resolve(0, [("stat_damage", {"src": "me", "stat": "shield", "all": False, "where": "here"})],
+               source=tusker.card, combat_bf=None, me=tusker)
+    assert c not in g.battlefields[1].units
+
+
+@pytest.mark.parametrize("text,kind,prm", [
+    ("Each player burns 1.", None, None),           # Plural nicht erfasst: darf nichts Falsches liefern
+    ("Each player burn 1.", "burn", {"n": 1, "who": "both"}),
+    ("Deal damage equal to my ASSAULT to a unit at a battlefield.", "stat_damage",
+     {"src": "me", "stat": "assault", "all": False, "where": "one_bf"}),
+    ("Deal damage equal to my Might to all enemy units here.", "might_damage_all", {}),
+    ("Deal damage equal to my Might to an enemy unit.", "might_damage", {"src": "me"}),
+])
+def test_schaden_grammatik_review(text, kind, prm):
+    sc = script_for(card(text))
+    effs = [e for ev in sc.triggers.values() for e in ev]
+    if kind is None:
+        assert not any(k == "burn" and p.get("who") != "both" and p.get("n") != 1 for k, p in effs)
+    else:
+        assert (kind, prm) in effs, effs
+
+
+def test_schaden_engine_review(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    for lg in g.legends:
+        lg.active = False
+    # stat_damage gilt als nutzbarer Zauber (Stormbringer wurde sonst nie gespielt)
+    storm = card("Choose a friendly unit in your base. Deal damage equal to its Might to all enemy units at a "
+                 "battlefield, then move your unit there.", name="Storm-T", energy=0)
+    g.players[0].base.append(Unit(card("", "Unit", name="Bär-T", might=5), 0))
+    feind = Unit(card("", "Unit", name="F-T", might=3), 1)
+    andere = Unit(card("", "Unit", name="G-T", might=3), 1)
+    g.battlefields[0].units.append(feind)
+    g.battlefields[1].units.append(andere)
+    assert g._spell_has_use(0, storm, None)
+    # Kampfschaden ohne Kampf verpufft und wird nicht als nützlich angeboten
+    barrage = card("Deal 2 to all enemy units in combat.", name="Barrage-T")
+    assert not g._spell_has_use(0, barrage, None)
+    assert g._spell_has_use(0, barrage, 0)
+    # "here": nur das Schlachtfeld der Quelle
+    anivia = Unit(card("", "Unit", name="Anivia-T", might=2), 0)
+    g.battlefields[0].units.append(anivia)
+    g._resolve(0, [("damage_all", {"n": 3, "where": "here"})], source=anivia.card, combat_bf=None, me=anivia)
+    assert feind not in g.battlefields[0].units and andere in g.battlefields[1].units
+    # BURN aus leerem Deck: Burn Out (Regel 432.1.b), Gegner +1 Punkt, Ablage wird neues Deck
+    ps = g.players[1]
+    ps.trash, ps.library = list(ps.library), []
+    punkte = g.players[0].points
+    g._resolve(0, [("burn", {"n": 2, "who": "opp"})], source=None, combat_bf=None)
+    assert g.players[0].points == punkte + 1 and len(ps.trash) == 2

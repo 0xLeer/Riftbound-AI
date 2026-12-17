@@ -245,9 +245,9 @@ Action = PlayCard | Move | Pass | UseLegend | Activate | Empower | Hide
 COMBAT_EFFECTS = {"prevent", "decree", "base_might", "temp_kw", "pump", "shrink", "shrink_all", "stun", "pump_all",
                   "save", "pump_shrink", "fight", "swap_might",
                   "bounce", "bounce_both", "kill", "damage", "displace", "pump_self",
-                  "might_damage", "might_damage_all", "banish", "tuck"}
+                  "might_damage", "might_damage_all", "stat_damage", "banish", "tuck"}
 REMOVAL = {"kill", "bounce", "damage", "displace", "fight", "bounce_both", "damage_all",
-           "might_damage", "might_damage_all", "banish", "tuck"}
+           "might_damage", "might_damage_all", "stat_damage", "banish", "tuck"}
 
 
 class Game:
@@ -531,15 +531,20 @@ class Game:
     def _draw(self, p: int, n: int = 1) -> None:
         ps = self.players[p]
         for _ in range(n):
-            if not ps.library:
-                ps.library = ps.trash
-                ps.trash = []
-                self.rng.shuffle(ps.library)
-                self._gain_points(1 - p, 1)
-                self.log("Burn Out")
-                if not ps.library:
-                    return
+            if not ps.library and not self._burn_out(p):
+                return
             ps.hand.append(ps.library.pop())
+
+    def _burn_out(self, p: int) -> bool:
+        """Burn Out (Regel 432): Ablage als neues Main Deck mischen, Gegner +1 Punkt.
+        Gilt beim Ziehen und beim Verschieben aus dem leeren Main Deck (z. B. BURN). False, wenn danach leer."""
+        ps = self.players[p]
+        ps.library = ps.trash
+        ps.trash = []
+        self.rng.shuffle(ps.library)
+        self._gain_points(1 - p, 1)
+        self.log("Burn Out")
+        return bool(ps.library)
 
     # ---------- Punkte ----------
 
@@ -779,11 +784,13 @@ class Game:
         enemies_bf = ([u for bf in self.battlefields for u in bf.units_of(1 - p)] if combat_bf is None
                       else self.battlefields[combat_bf].units_of(1 - p))
         for kind, _ in effs:
+            if kind == "damage_all" and isinstance(_, dict) and _.get("where") == "combat" and combat_bf is None:
+                continue
             if kind in ("draw", "channel", "tokens", "extra_turn", "gold", "ready_runes", "loot", "opp_discard", "opp_strip",
                         "score", "regrow", "reanimate", "cheat_unit", "recast"):
                 return True
             if kind in ("kill", "damage", "bounce", "displace", "fight", "bounce_both", "stun", "shrink",
-                        "damage_all", "shrink_all", "might_damage", "might_damage_all", "banish", "tuck",
+                        "damage_all", "shrink_all", "might_damage", "might_damage_all", "stat_damage", "banish", "tuck",
                         "kill_all", "damage_everyone", "blink", "kill_total", "damage_split") and enemies_bf:
                 return True
             if kind in ("kill_gear", "bounce_gear", "cull_gear") and self.all_gear(1 - p):
@@ -816,11 +823,14 @@ class Game:
         enemies = self.all_units(1 - p) if combat_bf is None else self.battlefields[combat_bf].units_of(1 - p)
         enemies_bf = [u for bf in self.battlefields for u in bf.units_of(1 - p)] if combat_bf is None else enemies
         for kind, _ in effs:
+            if kind == "damage_all" and isinstance(_, dict) and _.get("where") in ("combat", "here") \
+                    and combat_bf is None:
+                continue                       # Kampf-/Hier-Schaden außerhalb eines Kampfs verpufft
             if kind in ("draw", "channel", "tokens", "extra_turn", "gold", "ready_runes", "loot", "opp_discard", "opp_strip",
                         "score", "regrow", "reanimate", "cheat_unit", "recast"):
                 return True
             if kind in ("kill", "damage", "bounce", "displace", "fight", "bounce_both", "stun", "shrink",
-                        "damage_all", "shrink_all", "might_damage", "might_damage_all", "banish", "tuck",
+                        "damage_all", "shrink_all", "might_damage", "might_damage_all", "stat_damage", "banish", "tuck",
                         "kill_all", "damage_everyone", "blink", "kill_total", "damage_split") and enemies_bf:
                 return True
             if kind in ("kill_gear", "bounce_gear", "cull_gear") and self.all_gear(1 - p):
@@ -1174,8 +1184,57 @@ class Game:
             self._check_deaths()
 
     def _fx_damage_all(self, p, prm, bf, me):
-        for u in [u for b in self.battlefields for u in b.units_of(1 - p)]:
+        for u in self._enemies_where(p, prm.get("where", "bf"), bf, me):
             u.damage += prm["n"]
+
+    def _enemies_where(self, p, where, bf, me):
+        """Gegnerische Einheiten an einem Ort: bf (alle Schlachtfelder), here (Ort der Quelle bzw. des Kampfs),
+        combat (aktueller Kampf), base (Basis des Gegners)."""
+        if where == "base":
+            return list(self.players[1 - p].base)
+        if where == "one_bf":                 # "all enemy units at a battlefield": das lohnendste Schlachtfeld
+            if bf is not None:
+                return [u for u in self._units_at(bf) if u.owner != p]
+            best = max(self.battlefields, key=lambda b: sum(u.value for u in b.units_of(1 - p)))
+            return best.units_of(1 - p)
+        if where in ("here", "combat"):
+            loc = bf if bf is not None else (self.location(me) if me is not None else -1)
+            return [u for u in self._units_at(loc) if u.owner != p] if loc is not None and loc >= 0 else []
+        return [u for b in self.battlefields for u in b.units_of(1 - p)]
+
+    def _stat(self, u, stat: str) -> int:
+        return self.might(u) if stat == "might" else u.kw(stat.upper())
+
+    def _fx_stat_damage(self, p, prm, bf, me):
+        """'Deal damage equal to my/its Might|SHIELD|ASSAULT to <Ziel>' (allgemein, Runde Schaden)."""
+        if prm["src"] == "me":
+            src = me
+        else:
+            cands = self.battlefields[bf].units_of(p) if bf is not None else self.all_units(p)
+            src = max(cands, key=lambda u: self._stat(u, prm["stat"]), default=None)
+        if src is None:
+            return
+        n = self._stat(src, prm["stat"])
+        if n <= 0:
+            return
+        if prm.get("all"):
+            for u in self._enemies_where(p, prm.get("where") or "here", bf, src):
+                u.damage += n
+        else:
+            if prm.get("where") == "one_bf":   # "a unit at a battlefield": jedes Schlachtfeld
+                loc = None
+            else:
+                loc = bf if bf is not None else (self.location(src) if prm.get("where") == "here" else None)
+            self._fx_damage(p, {"n": n, "count": 1}, loc if loc is None or loc >= 0 else None, me)
+
+    def _fx_burn(self, p, prm, bf, me):
+        """BURN N: die obersten N Karten des Main Decks in die Ablage; leeres Deck -> Burn Out (Regel 432.1.b)."""
+        for q in {"me": (p,), "opp": (1 - p,), "both": (p, 1 - p)}[prm.get("who", "me")]:
+            ps = self.players[q]
+            for _ in range(prm["n"]):
+                if not ps.library and not self._burn_out(q):
+                    break
+                ps.trash.append(ps.library.pop())
 
     def _fx_kill(self, p, prm, bf, me):
         ts = [u for u in self._enemy_targets(p, bf) if self.might(u) <= prm.get("max_might", 99)]

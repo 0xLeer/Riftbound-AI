@@ -17,6 +17,28 @@ Vorlage:
 
 ---
 
+## 2026-12-17 · Refs #49 · Parser-Runde Schaden (Nachtplan Aufgabe 3)
+
+- **Ziel:** Eine allgemeine Parser-Runde für den Effekttyp Schaden (Kemals Wahl aus #49), gemessen an der Gold-Kennzahl
+  und der vollen Lookahead-Messung.
+- **Versucht:** Allgemeine Ziel-Grammatik in `effects.py` (Ort: here/in combat/in base/at a battlefield/alle
+  Schlachtfelder; Wert: Might/SHIELD/ASSAULT): "deal damage equal to … to all/an enemy unit(s) <Ort>" → `stat_damage`,
+  "deal N to all/each (other) enemy units <Ort>" → `damage_all` mit Ort, "(they|each player) burn N" und Keyword-Zeile
+  BURN N → `burn`. Engine: `_enemies_where`, `_fx_stat_damage`, `_fx_burn`. 17 Karten ändern ihr Skript (u. a.
+  Anivia/Forgefire/Renekton treffen jetzt nur noch "here" statt alle Schlachtfelder). Review-Fixes: `stat_damage` als
+  Removal und nutzbarer Zauber (Stormbringer wurde sonst nie gespielt), Burn Out auch beim BURN aus leerem Deck
+  (Regel 432.1.b, gemeinsame Hilfsfunktion mit `_draw`), Kampfschaden außerhalb eines Kampfs wird nicht angeboten,
+  Einzelziel "at a battlefield" auf jedem Schlachtfeld.
+- **Nicht funktioniert:** Gold-Kennzahl unverändert (keine der 60 Gold-Karten hängt allein an diesen Mustern).
+  Stormbringer: Quelle "in your base" und "then move your unit there" fehlen noch (zählt ehrlich als Teiltreffer).
+  Endless Riches / Forgotten Relic: nur der Burn-Teil verstanden. Blade Twirler und Burn Away nicht erkannt.
+  Die Lookahead-Messung brach in der Nacht zweimal durch Container-Neustarts ab; der dritte Lauf wurde nach Kemals
+  Kurswechsel (17.12. 09:00: keine Parser-Runden mehr) abgebrochen. Runde wird nicht übernommen.
+- **Messwerte:** Gold bekannt 12/40 → 12/40, Radiance 3/20 → 3/20 (`results/gold_889a959.json`). Ehrliche Abdeckung
+  Turnierlisten 66,3 % → 66,5 %, je Karte 44,5 % → 45,2 %. Lookahead-Messung: keine (abgebrochen). pytest 176 → 189.
+- **Offene Fragen:** Laut #49 ist Bewegen/Zurückholen (16) häufiger als Schaden (10); nächste Runde Bewegen? Größter
+  einzelner Hebel danach wohl der Auslöser "attack or defend" (die Engine kennt kein Verteidigen-Ereignis).
+
 ## 2026-12-17 · #50 · Ehrliche Parser-Kennzahl: Gold-Set (60 Karten)
 
 - **Ziel:** Die Abdeckungszahl durch eine Kennzahl ersetzen, die misst, ob Karten richtig gespielt werden (Kemals Auftrag nach #49).

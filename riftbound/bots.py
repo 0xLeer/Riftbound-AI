@@ -15,7 +15,8 @@ from .effects import script_for
 from .engine import Activate, Empower, Game, Hide, Move, Pass, PlayCard, UseLegend, is_gear, is_spell, is_unit_card
 
 CHEAP_VALUE = {"draw", "channel", "tokens", "gold", "ready_runes", "loot", "extra_turn", "opp_discard", "mirror"}
-REMOVAL = {"kill", "bounce", "damage", "displace", "fight", "bounce_both", "damage_all", "stun", "shrink_all"}
+REMOVAL = {"kill", "bounce", "damage", "displace", "fight", "bounce_both", "damage_all", "stun", "shrink_all",
+           "stat_damage"}
 
 
 class RandomBot:
