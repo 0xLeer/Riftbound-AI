@@ -778,6 +778,10 @@ class Game:
                 acts.append(Activate(src.uid, k))
         return acts
 
+    def ability_of(self, p: int, a: Activate) -> dict | None:
+        src = next((s for s, _ in self._ability_sources(p) if s.uid == a.source_uid), None)
+        return src.script.abilities[a.index] if src is not None else None
+
     def activate(self, p: int, a: Activate, combat_bf: int | None = None) -> bool:
         src = next((s for s, _ in self._ability_sources(p) if s.uid == a.source_uid), None)
         if src is None:
@@ -1004,9 +1008,10 @@ class Game:
             return True
         if is_gear(card):
             self.log(f"spielt Ausrüstung {card.name}", p)
-            target = self._best_friendly(p, a.dest if a.from_hidden and
-                                         self.battlefields[a.dest].units_of(p) else None) \
-                if sc.static.get("equip") else None
+            # QUICK-DRAW im Showdown: an eine eigene Einheit am Kampf-Schlachtfeld anlegen (819.1.d, L30)
+            ort = a.dest if a.from_hidden else combat_bf
+            vor_ort = ort if ort is not None and ort >= 0 and self.battlefields[ort].units_of(p) else None
+            target = self._best_friendly(p, vor_ort) if sc.static.get("equip") else None
             gi = GearInst(card, exhausted=bool(sc.static.get("enters_exhausted")))
             if sc.static.get("deploy"):
                 gi.loc = self._deploy_spot(p, a.dest if a.dest >= 0 else combat_bf)
@@ -1974,8 +1979,11 @@ class Game:
             else:
                 passes = 0
                 self.stats["showdown_spells"] += 1
-                self.play_card(turn, choice, combat_bf=i)
-                if choice.dest == i and is_unit_card(choice.card):
+                if isinstance(choice, Activate):
+                    self.activate(turn, choice, combat_bf=i)
+                else:
+                    self.play_card(turn, choice, combat_bf=i)
+                if isinstance(choice, PlayCard) and choice.dest == i and is_unit_card(choice.card):
                     pass  # Ambush-Einheit ist jetzt Teil des Kampfes
             turn = 1 - turn
             steps += 1
@@ -1985,7 +1993,7 @@ class Game:
         if schild is not None:                    # "this combat": nach dem Kampf wieder weg
             battlefields.schild_weg(schild)
 
-    def showdown_options(self, p: int, i: int) -> list[PlayCard]:
+    def showdown_options(self, p: int, i: int) -> list:
         ps = self.players[p]
         opts = []
         for c in ps.hand:
@@ -1998,13 +2006,25 @@ class Game:
             if sc.speed in ("action", "reaction") and self.can_pay(p, c) and is_spell(c) \
                     and self._spell_has_use(p, c, combat_bf=i):
                 opts.append(PlayCard(c))
+            elif is_gear(c) and self._quick_draw(p, c) and self.battlefields[i].units_of(p) and self.can_pay(p, c):
+                opts.append(PlayCard(c))              # 819.1.b-d: Reaction-Timing, an Einheit hier anlegen (L30)
         hc = self.battlefields[i].hidden.get(p)
         if hc is not None and self._payment_plan(p, 0, hc.power, hc.domains) is not None:
             if (is_unit_card(hc) and battlefields.darf_einheit_spielen(self, i)) or \
                     (is_gear(hc) and self.battlefields[i].units_of(p)) or \
                     (is_spell(hc) and self._spell_has_use(p, hc, combat_bf=i)):
                 opts.append(PlayCard(hc, dest=i, from_hidden=True))
-        return opts
+        # 806.1.c.2 / 813.1.c.2: Fähigkeiten mit ACTION/REACTION sind im Showdown nutzbar (L5)
+        return opts + self.ability_actions(p, combat_bf=i)
+
+    def _quick_draw(self, p: int, card: Card) -> bool:
+        """QUICK-DRAW (819.1): Ausrüstung mit EQUIP, die das Keyword selbst hat oder es von einer eigenen
+        Einheit im Spiel erhält ("Each Equipment in your hand has QUICK-DRAW", Jax)."""
+        sc = script_for(card)
+        if not sc.static.get("equip"):
+            return False
+        return bool(sc.static.get("quick-draw")) or any(
+            u.script.static.get("quick-draw") for u in self.all_units(p))
 
     def _assign(self, total: int, targets: list[Unit], attacking: bool | None = None) -> None:
         """Kampfschaden verteilen; attacking = Rolle der Ziele (tödlich ab Kampf-Might, 467.2.c.2).
