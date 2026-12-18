@@ -193,6 +193,7 @@ class PlayerState:
     played_to_bf: bool = False   # in diesem Zug eine Einheit/Ausrüstung auf ein Schlachtfeld gespielt
     extra_turns: int = 0
     turns: int = 0               # eigene Züge bisher (inkl. laufendem), für Forgotten Monument
+    ready_at_end: int = 0        # Targon's Peak: Runen, die am Zugende bereit werden
 
 
 # ---------- Aktionen ----------
@@ -256,7 +257,9 @@ class Game:
     def __init__(self, deck_a: Deck, deck_b: Deck, seed: int | None = None, log: bool = False):
         self.rng = random.Random(seed)
         self.players = [self._setup_player(deck_a), self._setup_player(deck_b)]
-        self.battlefields = [Battlefield(deck_a.battlefield), Battlefield(deck_b.battlefield)]
+        # 487.5: jeder Spieler wählt zufällig eines seiner (meist drei) Schlachtfelder (L33)
+        self.battlefields = [Battlefield(self.rng.choice(d.battlefields) if len(d.battlefields) > 1
+                                         else d.battlefield) for d in (deck_a, deck_b)]
         self.first = self.rng.randrange(2)
         self.active = self.first
         self.turn = 0
@@ -427,6 +430,7 @@ class Game:
                 m += v.script.static["aura"]
         for cond, n in u.script.static.get("cond_might", ()):
             m += n * self._cond_might(u, cond)
+        m += battlefields.might_bonus(self, u, loc)
         u.mighty = m >= 5
         return max(0, m)
 
@@ -515,6 +519,7 @@ class Game:
         self._draw(p)
 
     def end_turn(self) -> None:
+        battlefields.end_of_turn(self, self.active)
         # Kein Spielfenster für den nicht aktiven Spieler am Zugende (L9): Im Neutral Open spielt nur
         # der aktive Spieler (316.5.b), außerhalb der Main Phase geht es ohne Chain direkt weiter (335).
         for p in (0, 1):
@@ -740,8 +745,9 @@ class Game:
                         actions.append(Move((u.uid,), -1, i))
             mine = [u for u in bf.units_of(p) if not u.exhausted and not u.cant_move]
             if mine:
-                actions.append(Move(tuple(u.uid for u in mine), i, -1))
-                gankers = [u for u in mine if u.kw("GANKING")]
+                if battlefields.darf_zur_basis(self, i):
+                    actions.append(Move(tuple(u.uid for u in mine), i, -1))
+                gankers = [u for u in mine if u.kw("GANKING") or battlefields.ganking(self, i)]
                 for j in range(len(self.battlefields)):
                     if j != i and gankers:
                         actions.append(Move(tuple(u.uid for u in gankers), i, j))
@@ -1957,6 +1963,7 @@ class Game:
                 self.legends[attacker].on_conquer(i)
                 battlefields.on_conquer(self, attacker, i)
             return
+        battlefields.on_defend(self, defender, i)
         a_pow = sum(self.combat_power(u, True) for u in att)
         d_pow = sum(self.combat_power(u, False) for u in dfn)
         self._assign(a_pow, dfn, attacking=False)

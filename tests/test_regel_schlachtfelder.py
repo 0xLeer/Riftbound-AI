@@ -211,3 +211,72 @@ def test_abandoned_hall_ueber_zauber(cards, decks):
     g._pay = lambda *a, **k: None
     assert g.play_card(p, PlayCard(karte))
     assert g.might(u) == 4
+
+
+# ---------- weitere Schlachtfelder und zufällige Wahl (L33) ----------
+
+def test_schlachtfeld_zufaellig_aus_drei(cards, decks):
+    # 487.5: jeder Spieler wählt zufällig eines seiner drei Schlachtfelder.
+    import copy
+    a, b = copy.copy(decks[0]), copy.copy(decks[1])
+    drei = [cards["Minefield"], cards["Zaun Warrens"], cards["Seat of Power"]]
+    a.battlefields, a.battlefield = drei, drei[0]
+    gesehen = {Game(a, b, seed=s).battlefields[0].card.name for s in range(30)}
+    assert gesehen == {c.name for c in drei}
+
+
+def test_seat_of_power_zieht_je_weiterem_schlachtfeld(cards, decks):
+    g, p, o = _spiel(decks, cards, "Seat of Power")
+    g.battlefields[1].controller = p
+    g.battlefields[1].units.append(Unit(cards["Shipyard Skulker"], p, exhausted=False))
+    g.battlefields[0].units.append(Unit(cards["Shipyard Skulker"], p, exhausted=False))
+    hand = len(g.players[p].hand)
+    g._combat(p, 0)
+    assert len(g.players[p].hand) == hand + 1
+
+
+def test_targons_peak_macht_runen_am_zugende_bereit(cards, decks):
+    g, p, o = _spiel(decks, cards, "Targon's Peak")
+    g.battlefields[0].units.append(Unit(cards["Shipyard Skulker"], p, exhausted=False))
+    for r in g.players[p].runes:
+        r.exhausted = True
+    g._combat(p, 0)
+    g.end_turn()
+    assert sum(not r.exhausted for r in g.players[p].runes) == min(2, len(g.players[p].runes))
+
+
+def test_trifarian_war_camp_plus_eins(cards, decks):
+    g, p, o = _spiel(decks, cards, "Trifarian War Camp")
+    u = Unit(cards["Shipyard Skulker"], o, exhausted=False)
+    g.battlefields[0].units.append(u)
+    assert g.might(u) == 4
+
+
+def test_vilemaws_lair_kein_rueckzug_windswept_ganking(cards, decks):
+    g, p, o = _spiel(decks, cards, "Vilemaw's Lair")
+    u = Unit(cards["Shipyard Skulker"], p, exhausted=False)
+    g.battlefields[0].units.append(u)
+    moves = [a for a in g.legal_actions() if type(a).__name__ == "Move" and u.uid in a.unit_ids]
+    assert not any(a.dst == -1 for a in moves)
+    g.battlefields[0].card = cards["Windswept Hillock"]
+    moves = [a for a in g.legal_actions() if type(a).__name__ == "Move" and u.uid in a.unit_ids]
+    assert any(a.dst == 1 for a in moves) and any(a.dst == -1 for a in moves)
+
+
+def test_fortified_position_schild_fuer_verteidiger(cards, decks):
+    # 3er verteidigt gegen 4er: mit SHIELD 2 hat er 5 Might und überlebt.
+    g, p, o = _spiel(decks, cards, "Fortified Position")
+    dfn = Unit(cards["Shipyard Skulker"], o, exhausted=False)
+    att = Unit(cards["Vanguard Sergeant"], p, exhausted=False)
+    g.battlefields[0].controller = o
+    g.battlefields[0].units += [dfn, att]
+    g._combat(p, 0)
+    assert dfn in g.battlefields[0].units and att not in g.battlefields[0].units
+
+
+def test_sigil_of_the_storm_recycelt_rune(cards, decks):
+    g, p, o = _spiel(decks, cards, "Sigil of the Storm")
+    g.battlefields[0].units.append(Unit(cards["Shipyard Skulker"], p, exhausted=False))
+    runen = len(g.players[p].runes)
+    g._combat(p, 0)
+    assert len(g.players[p].runes) == runen - 1

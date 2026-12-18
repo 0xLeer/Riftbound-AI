@@ -4,8 +4,8 @@ Schlachtfelder haben passive, ausgelöste und aktivierbare Fähigkeiten (170.8�
 kontrolliert sie; "you" meint den Kontrolleur, ohne Kontrolleur entfallen solche Anweisungen (190.6.a, d).
 Nennt eine Fähigkeit selbst den Spieler ("a player", "each player"), entscheidet dieser (190.6.c).
 
-Umgesetzt sind die häufigsten Schlachtfelder der Turnierlisten (Stand 17.12.2026: 11 Namen, 183 von 249
-Listen = 73 % in data/meta_decks.json). Alle übrigen Schlachtfelder bleiben ohne Wirkung; die Liste steht
+Umgesetzt sind die häufigsten Schlachtfelder der Turnierlisten (Stand 18.12.2026: 22 Namen; jede Liste bringt
+drei Schlachtfelder mit, eines wird je Partie zufällig gewählt, 487.5). Alle übrigen Schlachtfelder bleiben ohne Wirkung; die Liste steht
 in reports/regel-luecken.md (L4). Wie Legenden (legends.py) sind sie von Hand nach dem Kartentext
 umgesetzt, nicht über den Parser.
 
@@ -31,6 +31,17 @@ TEXTE = {
     "Grove of the God-Willow": "When you hold here, draw 1.",
     "Rockfall Path": "Units can't be played here.",
     "Ornn's Forge": "While you control this battlefield, the first friendly non-token gear played each turn costs 1 less.",
+    "Seat of Power": "When you conquer here, draw 1 for each other battlefield you or allies control.",
+    "Targon's Peak": "When you conquer here, ready 2 runes at the end of this turn.",
+    "Sunken Temple": "When you conquer here with one or more MIGHTY units, you may pay 1 to draw 1.",
+    "Zaun Warrens": "When you conquer here, discard 1, then draw 1.",
+    "Sigil of the Storm": "When you conquer here, recycle one of your runes.",
+    "Ruined Monastery": "When you conquer here, you may discard 1 and channel 1 rune exhausted.",
+    "Startipped Peak": "When you hold here, you may channel 1 rune exhausted.",
+    "Trifarian War Camp": "Units here have +1 Might.",
+    "Windswept Hillock": "Units here have GANKING.",
+    "Vilemaw's Lair": "Units can't move from here to base.",
+    "Fortified Position": "When you defend here, choose a unit. It gains SHIELD 2 this combat.",
 }
 UMGESETZT = frozenset(TEXTE)
 
@@ -58,6 +69,8 @@ def on_hold(g: "Game", p: int, i: int) -> None:
     n = name(g, i)
     if n == "Grove of the God-Willow":
         g._draw(p)
+    elif n == "Startipped Peak":
+        g._channel(p, 1, exhausted=True)          # "may": immer
     elif n == "Amateur Recital":
         # "may move a unit at a battlefield to its base": stärkste gegnerische Einheit an einem Schlachtfeld
         feinde = [u for bf in g.battlefields for u in bf.units_of(1 - p) if not u.has("untargetable")]
@@ -74,6 +87,29 @@ def on_conquer(g: "Game", p: int, i: int) -> None:
     if n == "Minefield":
         for _ in range(min(2, len(ps.library))):
             ps.trash.append(ps.library.pop())
+    elif n == "Seat of Power":
+        andere = sum(1 for j, bf in enumerate(g.battlefields) if j != i and bf.controller == p)
+        g._draw(p, andere) if andere else None
+    elif n == "Targon's Peak":
+        ps.ready_at_end += 2
+    elif n == "Sunken Temple":
+        if any(g.might(u) >= 5 for u in g.battlefields[i].units_of(p)):
+            plan = g._payment_plan(p, 1, 0, ())
+            if plan is not None:                  # "may pay 1 to draw 1": immer, wenn bezahlbar
+                g._pay(p, plan)
+                g._draw(p)
+    elif n == "Zaun Warrens":
+        g._fx_discard(p, {"n": 1}, None, None)
+        g._draw(p)
+    elif n == "Sigil of the Storm":
+        if ps.runes:                              # Pflicht: eine Rune recyceln, bevorzugt eine erschöpfte
+            r = next((r for r in ps.runes if r.exhausted), ps.runes[0])
+            ps.runes.remove(r)
+            ps.rune_deck.append(r.domain)
+    elif n == "Ruined Monastery":
+        if len(ps.hand) >= 2 and ps.rune_deck:    # "may": wenn danach noch eine Karte auf der Hand bleibt
+            g._fx_discard(p, {"n": 1}, None, None)
+            g._channel(p, 1, exhausted=True)
     elif n == "Monastery of Hirana":
         # "may spend a buff to draw 1": immer, wenn ein Buff da ist (schwächste gebuffte Einheit)
         gebufft = [u for u in g.all_units(p) if u.buff]
@@ -98,6 +134,38 @@ def kampf_bonus(g: "Game", u, attacking: bool) -> int:
         return 0
     allein = len(g.battlefields[loc].units_of(u.owner)) == 1
     return -min(2, g.might(u)) if allein else 0
+
+
+def might_bonus(g: "Game", u, loc: int) -> int:
+    """Trifarian War Camp: Einheiten dort haben +1 Might."""
+    return int(loc >= 0 and name(g, loc) == "Trifarian War Camp")
+
+
+def ganking(g: "Game", i: int) -> bool:
+    """Windswept Hillock: Einheiten dort haben GANKING."""
+    return name(g, i) == "Windswept Hillock"
+
+
+def darf_zur_basis(g: "Game", i: int) -> bool:
+    """Vilemaw's Lair: Einheiten können sich von dort nicht zur Basis bewegen."""
+    return name(g, i) != "Vilemaw's Lair"
+
+
+def on_defend(g: "Game", defender: int, i: int) -> None:
+    """Fortified Position: der Verteidiger gibt einer Einheit dort SHIELD 2 für diesen Kampf (stärkste)."""
+    if name(g, i) == "Fortified Position":
+        dfn = g.battlefields[i].units_of(defender)
+        if dfn:
+            u = max(dfn, key=lambda u: (g.might(u), u.value))
+            u.temp_kw = {**u.temp_kw, "SHIELD": u.temp_kw.get("SHIELD", 0) + 2}
+
+
+def end_of_turn(g: "Game", p: int) -> None:
+    """Targon's Peak: am Ende des Zugs 2 Runen bereit machen."""
+    ps = g.players[p]
+    n, ps.ready_at_end = ps.ready_at_end, 0
+    for r in [r for r in ps.runes if r.exhausted][:n]:
+        r.exhausted = False
 
 
 def darf_einheit_spielen(g: "Game", i: int) -> bool:

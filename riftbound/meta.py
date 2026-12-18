@@ -60,7 +60,7 @@ def deck_from_record(rec: dict, idx: CardIndex) -> Deck | None:
     label = f"{legend.champion} ({rec.get('event_short', '')} #{place})" if place else legend.champion
     return Deck(
         name=label, legend=legend, champion=champion, main=main, runes=runes,
-        battlefield=bfs[0] if bfs else None, sideboard=_expand(idx, s.get("sideboard")),
+        battlefield=bfs[0] if bfs else None, battlefields=bfs, sideboard=_expand(idx, s.get("sideboard")),
         info={k: rec.get(k) for k in ("event", "event_short", "date", "place", "player", "url", "players")},
     )
 

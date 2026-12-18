@@ -27,6 +27,7 @@ class Deck:
     main: list[Card]             # 39 Karten (+ gewählter Champion = 40)
     runes: list[str]             # 12 Domänen, z. B. ["Fury"] * 6 + ["Mind"] * 6
     battlefield: Card | None = None
+    battlefields: list[Card] = field(default_factory=list)   # alle (meist 3) Schlachtfelder der Liste (487.5)
     sideboard: list[Card] = field(default_factory=list)
     info: dict = field(default_factory=dict)   # Turnier, Platz, Spieler, Quelle
 
