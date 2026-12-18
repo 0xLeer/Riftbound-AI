@@ -128,3 +128,7 @@ Zugende (316.5.b, 335). Danach #75 (L4 Schlachtfeld-Fähigkeiten, dann L1 Chain)
 lernen, Regel-Fixes haben Vorrang, bis alle Lücken zu sind. **Nächster Schritt: #75 (L4 + L33)**: Schlachtfeld-
 Fähigkeiten (22 Schlachtfelder) und zufällige Wahl aus den drei Schlachtfeldern des Decks (487.5); Messung läuft.
 Danach #77 (L1 Chain) und die kleinen Lücken.
+
+**Stand 18.12. morgens:** #75 erledigt (PR #80), neue Messbasis `10a0bd6`. **Nächster Schritt: #77**: Regel-Paket
+(L1 Reaktionsfenster und 18 weitere Lücken, Branch `claude/regel-fix-klein`); Messung läuft. Danach offen: L8, L11, L12
+(Bot-Entscheidungen), L29, L32 (Parser).
