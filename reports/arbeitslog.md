@@ -17,6 +17,53 @@ Vorlage:
 
 ---
 
+## 2026-12-19 · #84 / PR #99 · L11 (Teil): Abwerfen wählt der Abwerfende
+
+- **Ziel:** Lücke L11 teilweise schließen: Nach 423.1.a wählt der Spieler, der abwirft, die Karten selbst.
+  "Each opponent discards" warf bisher eine zufällige Karte des Gegners ab.
+- **Versucht:** `_fx_opp_discard` wirft die günstigste Karte des Gegners ab, wie `_fx_discard` beim eigenen
+  Abwerfen. Test `tests/test_bot_abwerfen_waehlt_selbst.py` (schlägt auf altem Code fehl). Alte Übernahmeregel.
+- **Nicht funktioniert:** nichts. Der Rest von L11 (Zielwahl per Faustregel, "you may" immer ausgeführt) bleibt
+  offen, weil er echte Bot-Entscheidungen braucht.
+- **Messwerte:** `58f041f` → `d624865` (LookaheadBot, 40 Partien): Matchup-r +0,26 / +0,21 → +0,26 / +0,21, MAE 18,4 / 19,7 → 18,3 / 19,8,
+  Feld-r +0,46 / +0,45 → +0,46 / +0,45, Spearman +0,45 / +0,49 → +0,43 / +0,48, Crossval-Skill Simulation +5,3 % / +2,4 % → +5,4 % / +2,3 %,
+  Stärke + Simulation +4,5 % / +1,8 % → +4,6 % / +1,7 %. Alte Übernahmeregel erfüllt. Messung mit
+  `messung_fortsetzbar.py` (Teilschritte nach Umgebungs-Neustarts fortgesetzt, deterministisch, kein Nachmessen).
+- **Offene Fragen:** übrige Zielwahl (L11 Rest).
+
+## 2026-12-18 · #84 / PR #85 · L8: Kampfschaden auf die wertvollsten Einheiten
+
+- **Ziel:** Lücke L8 (467.2.c): Der Spieler verteilt Kampfschaden selbst. Die Engine tötete immer möglichst viele
+  Einheiten, nie gezielt die wertvollste.
+- **Versucht:** `_assign` hält die Regelreihenfolge (TANK zuerst, Backline/"last" zuletzt, volle tödliche Menge vor
+  der nächsten Einheit, 467.2.c.3/4) und wählt innerhalb einer Gruppe die Teilmenge mit dem größten Gesamtwert
+  (bis 8 Einheiten exakt, sonst wie bisher). 3 Tests in `tests/test_bot_schadensverteilung.py`. Alte Übernahmeregel.
+- **Nicht funktioniert:** nichts.
+- **Messwerte:** `ab45687` → `58f041f` (LookaheadBot, 40 Partien): Matchup-r +0,24 / +0,23 → +0,26 / +0,21, MAE 18,7 / 19,4 → 18,4 / 19,7,
+  Feld-r +0,45 / +0,44 → +0,46 / +0,45, Spearman +0,45 / +0,48 → +0,45 / +0,49, Crossval-Skill Simulation +4,4 % / +3,6 % → +5,3 % / +2,4 %,
+  Stärke + Simulation +3,7 % / +3,0 % → +4,5 % / +1,8 %. Alte Übernahmeregel erfüllt. Gold-Set unverändert 12/40, 4/20. Die Simulation hat weiter
+  keine belastbare Vorhersagekraft für Matchups.
+- **Offene Fragen:** keine.
+
+## 2026-12-18 · #82 / PR #83 · Regel-Fix L1 Rest: volle Chain mit Priorität
+
+- **Ziel:** Lücke L1 schließen (327–340): Zauber und aktivierte Fähigkeiten kommen auf die Chain, der Gegner
+  bekommt vor der Auflösung Priorität, Antworten lösen zuerst auf, auf jede Antwort darf wieder geantwortet werden.
+- **Versucht:** `_reaction_window` verallgemeinert: Fenster auch im Showdown und für aktivierte Fähigkeiten;
+  neben der Schutz-Antwort (#77) eine Stör-Antwort (REACTION-Entfernung, die eine gestärkte Einheit nur vor der
+  Auflösung tötet); Rekursion über `play_card` bildet mehrstufige Chains mit wechselnder Priorität ab
+  (Schutzgrenze 4 Stufen). Feste Ziele (191.3.a) gelten jetzt auch für eigene Einheiten, inklusive reiner
+  Quellen ("equal to its Might"). 10 Tests in `tests/test_regel_chain_voll.py`, 6 schlagen auf altem Code fehl.
+- **Nicht funktioniert:** Erste Fassung verlor nach einer Schutz-Antwort die eigene Quelle von
+  `might_damage` (Review gefunden, behoben, Test ergänzt).
+- **Messwerte:** `cb68c46` → `ab45687` (LookaheadBot, 40 Partien): Matchup-r +0,25 / +0,24 → +0,24 / +0,23,
+  MAE 19,0 / 19,2 → 18,7 / 19,4, Feld-r +0,44 / +0,45 → +0,45 / +0,44, Spearman +0,44 / +0,48 → +0,45 / +0,48,
+  Crossval-Skill Simulation +4,8 / +4,3 % → +4,4 / +3,6 %, Stärke + Simulation +4,1 / +3,6 % → +3,7 / +3,0 %.
+  Alte Übernahmeregel ebenfalls erfüllt (für Regel-Fixes nur berichtet). Gold-Set unverändert 12/40, 4/20.
+  Die Simulation hat weiter keine belastbare Vorhersagekraft für Matchups.
+- **Offene Fragen:** Zauber mit Entfernung und Stärkung zugleich bekommen nur die Schutz-Antwort; ausgelöste
+  Fähigkeiten gehen nicht auf die Chain; die Antwortwahl ist eine Mindestentscheidung (keine Bot-Logik).
+
 ## 2026-12-18 · #77 / PR #81 · Regel-Fix L1 (Teil) und Paket kleiner Regel-Fixes
 
 - **Ziel:** Kemals Auftrag vom 18.12. nachts: Regel-Fixes haben Vorrang, bis die Lückenliste abgearbeitet ist.
