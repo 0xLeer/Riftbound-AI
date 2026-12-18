@@ -139,6 +139,8 @@ class Unit:
         return script_for(self.card)
 
     def kw(self, name: str) -> int:
+        if name in ("SHIELD", "ASSAULT"):
+            return self._kw_summe(name)
         v = self.card.keywords.get(name, 0)
         for g in self.gear:
             v = max(v, g.keywords.get(name, 0))
@@ -151,6 +153,18 @@ class Unit:
             if name in extra:
                 v += extra[name] if name in ("SHIELD", "ASSAULT") else 0
                 v = max(v, 1)
+        return v
+
+    def _kw_summe(self, name: str) -> int:
+        """SHIELD/ASSAULT aus mehreren Quellen werden addiert (807.2, 814.2; L23)."""
+        v = self.card.keywords.get(name, 0) + sum(g.keywords.get(name, 0) for g in self.gear)
+        if self.mighty and name in self.script.static.get("mighty_kw", ()):
+            v += 1
+        ek = self.script.static.get("empowered_kw")
+        if ek and self.empowered >= ek["times"] and name in ek["kws"]:
+            v += ek["kws"][name]
+        for extra in (self.temp_kw, self.aura_kw):
+            v += extra.get(name, 0)
         return v
 
     def has(self, flag: str) -> bool:
@@ -509,7 +523,8 @@ class Game:
         # temporäre Einheiten und Ausrüstung sterben vor dem Werten
         for u in [u for u in self.all_units(p) if u.temporary]:
             self._kill(u)
-        for g in [g for g in self.all_gear(p) if g.script.static.get("temporary")]:
+        # angehängte Ausrüstung: Regeltext inaktiv, TEMPORARY löst nicht aus (718.2, 722.2; L23)
+        for g in [g for g in self.players[p].gear if g.script.static.get("temporary")]:
             self._remove_gear(p, g)
         battlefields.beginning_phase(self)        # L4: Schlachtfeld-Auslöser vor dem Werten
         for i, bf in enumerate(self.battlefields):

@@ -208,3 +208,32 @@ def test_token_eigenschaften(cards, decks, prm, tag, kw):
     assert tag in t.card.tags
     if kw:
         assert t.kw(kw)
+
+
+# ---------- L23: SHIELD/ASSAULT aus mehreren Quellen addieren (807.2, 814.2) ----------
+
+def test_shield_aus_ausruestung_wird_addiert(cards):
+    from riftbound.engine import GearInst
+    poro = Unit(cards["Stalwart Poro"], 0, exhausted=False)            # SHIELD
+    poro.gear.append(GearInst(cards["Cloth Armor"]))                   # SHIELD 2
+    assert poro.kw("SHIELD") == 3
+    poro.temp_kw = {"SHIELD": 3}                                       # Block: SHIELD 3 this turn
+    assert poro.kw("SHIELD") == 6
+
+
+def test_angehaengte_temporary_ausruestung_bleibt(cards, decks):
+    from riftbound.engine import GearInst
+    g, p, o = _spiel(decks)
+    u = Unit(cards["Shipyard Skulker"], p, exhausted=False)
+    axt = GearInst(cards["Spinning Axe"])
+    u.gear.append(axt)
+    g.players[p].base.append(u)
+    lose = GearInst(cards["Spinning Axe"])
+    g.players[p].gear.append(lose)
+    g.end_turn()
+    g.end_turn() if g.active != p else None
+    while g.active != p:
+        g.end_turn()
+    g.start_turn()
+    assert axt in u.gear                              # 722.2: angehängt, TEMPORARY inaktiv
+    assert lose not in g.players[p].gear              # unangehängt: stirbt
