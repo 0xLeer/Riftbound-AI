@@ -28,6 +28,7 @@ import itertools
 import random
 from dataclasses import dataclass, field
 
+from . import battlefields
 from .cards import Card
 from .decks import Deck
 from .effects import script_for
@@ -191,6 +192,8 @@ class PlayerState:
     gear_played: bool = False
     played_to_bf: bool = False   # in diesem Zug eine Einheit/Ausrüstung auf ein Schlachtfeld gespielt
     extra_turns: int = 0
+    turns: int = 0               # eigene Züge bisher (inkl. laufendem), für Forgotten Monument
+    ready_at_end: int = 0        # Targon's Peak: Runen, die am Zugende bereit werden
 
 
 # ---------- Aktionen ----------
@@ -254,7 +257,9 @@ class Game:
     def __init__(self, deck_a: Deck, deck_b: Deck, seed: int | None = None, log: bool = False):
         self.rng = random.Random(seed)
         self.players = [self._setup_player(deck_a), self._setup_player(deck_b)]
-        self.battlefields = [Battlefield(deck_a.battlefield), Battlefield(deck_b.battlefield)]
+        # 487.5: jeder Spieler wählt zufällig eines seiner (meist drei) Schlachtfelder (L33)
+        self.battlefields = [Battlefield(self.rng.choice(d.battlefields) if len(d.battlefields) > 1
+                                         else d.battlefield) for d in (deck_a, deck_b)]
         self.first = self.rng.randrange(2)
         self.active = self.first
         self.turn = 0
@@ -425,6 +430,7 @@ class Game:
                 m += v.script.static["aura"]
         for cond, n in u.script.static.get("cond_might", ()):
             m += n * self._cond_might(u, cond)
+        m += battlefields.might_bonus(self, u, loc)
         u.mighty = m >= 5
         return max(0, m)
 
@@ -477,6 +483,7 @@ class Game:
         p = self.active
         ps = self.players[p]
         self.turn += 1
+        ps.turns += 1
         self.scored_this_turn = set()
         self.decree = False
         ps.cards_played = 0
@@ -494,9 +501,11 @@ class Game:
             self._kill(u)
         for g in [g for g in self.all_gear(p) if g.script.static.get("temporary")]:
             self._remove_gear(p, g)
+        battlefields.beginning_phase(self)        # L4: Schlachtfeld-Auslöser vor dem Werten
         for i, bf in enumerate(self.battlefields):
             if bf.controller == p and bf.units_of(p) and self.winner is None:
                 self._score(p, i, "hält")
+                battlefields.on_hold(self, p, i)
                 for u in list(bf.units_of(p)):
                     self._trigger(u, "hold", loc=i)
                 self._gear_trigger(p, "hold", i)
@@ -510,6 +519,8 @@ class Game:
         self._draw(p)
 
     def end_turn(self) -> None:
+        for q in (0, 1):
+            battlefields.end_of_turn(self, q)
         # Kein Spielfenster für den nicht aktiven Spieler am Zugende (L9): Im Neutral Open spielt nur
         # der aktive Spieler (316.5.b), außerhalb der Main Phase geht es ohne Chain direkt weiter (335).
         for p in (0, 1):
@@ -555,6 +566,8 @@ class Game:
             self.winner = p
 
     def _score(self, p: int, bf_index: int, how: str) -> None:
+        if not battlefields.darf_werten(self, p, bf_index):
+            return
         if bf_index in self.scored_this_turn and p == self.active:
             return
         ps = self.players[p]
@@ -658,6 +671,8 @@ class Game:
                 e = max(1, e - td[1])
         if script_for(card).static.get("buff_free") and any(u.buff for u in self.all_units(p)):
             e, pw = 0, 0
+        if kind == "gear":
+            e -= battlefields.gear_rabatt(self, p)
         if accelerate:
             e, pw = e + 1, pw + 1
         return max(0, e), pw
@@ -685,17 +700,19 @@ class Game:
                     if self.can_pay(p, card, acc):
                         actions.append(PlayCard(card, from_cz, acc))
                         for i, bf in enumerate(self.battlefields):
-                            if bf.controller == p and not bf.units_of(1 - p):
+                            if bf.controller == p and not bf.units_of(1 - p) and \
+                                    battlefields.darf_einheit_spielen(self, i):
                                 actions.append(PlayCard(card, from_cz, acc, dest=i))
                         st = script_for(card).static
                         if st.get("play_to_open") or any(v.script.static.get("play_to_open_all")
                                                          for v in self.all_units(p)):
                             for i, bf in enumerate(self.battlefields):
-                                if bf.controller is None and not bf.units:
+                                if bf.controller is None and not bf.units and \
+                                        battlefields.darf_einheit_spielen(self, i):
                                     actions.append(PlayCard(card, from_cz, acc, dest=i))
                         if script_for(card).static.get("play_to_enemy_bf"):
                             for i, bf in enumerate(self.battlefields):
-                                if bf.units_of(1 - p):
+                                if bf.units_of(1 - p) and battlefields.darf_einheit_spielen(self, i):
                                     actions.append(PlayCard(card, from_cz, acc, dest=i))
             elif self.can_pay(p, card) and self._spell_has_use(p, card, combat_bf=None):
                 actions.append(PlayCard(card))
@@ -711,7 +728,8 @@ class Game:
             c = bf.hidden.get(p)
             if c is not None and bf.hidden_turn.get(p) != self.turn and \
                     self._payment_plan(p, 0, c.power, c.domains) is not None:
-                if is_unit_card(c) or (is_gear(c) and bf.units_of(p)) or \
+                if (is_unit_card(c) and battlefields.darf_einheit_spielen(self, i)) or \
+                        (is_gear(c) and bf.units_of(p)) or \
                         (is_spell(c) and self._spell_has_use(p, c, combat_bf=None)):
                     actions.append(PlayCard(c, dest=i, from_hidden=True))
         actions += self.ability_actions(p, combat_bf=None)
@@ -728,8 +746,9 @@ class Game:
                         actions.append(Move((u.uid,), -1, i))
             mine = [u for u in bf.units_of(p) if not u.exhausted and not u.cant_move]
             if mine:
-                actions.append(Move(tuple(u.uid for u in mine), i, -1))
-                gankers = [u for u in mine if u.kw("GANKING")]
+                if battlefields.darf_zur_basis(self, i):
+                    actions.append(Move(tuple(u.uid for u in mine), i, -1))
+                gankers = [u for u in mine if u.kw("GANKING") or battlefields.ganking(self, i)]
                 for j in range(len(self.battlefields)):
                     if j != i and gankers:
                         actions.append(Move(tuple(u.uid for u in gankers), i, j))
@@ -887,6 +906,7 @@ class Game:
                 bf.hidden[p] = action.card
                 bf.hidden_turn[p] = self.turn
                 self.log(f"legt {action.card.name} verdeckt an BF{action.bf}", p)
+                battlefields.on_hide(self, p, action.bf)
             return
         if isinstance(action, Activate):
             self.activate(p, action)
@@ -1008,6 +1028,7 @@ class Game:
         # Zauber
         self.stats["spells"] += 1
         self.log(f"wirkt {card.name}" + (" (Showdown)" if combat_bf is not None else ""), p)
+        battlefields.on_spell(self, p)            # L4: "When a player plays a spell" (Abandoned Hall)
         if self._offer_counter(1 - p, p, card):
             ps.trash.append(card)
             return True
@@ -1385,6 +1406,8 @@ class Game:
         loc = -1
         if prm.get("here"):
             loc = bf if bf is not None else (self.location(me) if me is not None else -1)
+            if loc >= 0 and not battlefields.darf_einheit_spielen(self, loc):
+                return                            # Rockfall Path: dort können keine Einheiten gespielt werden
         count = prm["count"]
         if prm.get("per") == "equipment":
             count = len([g for g in self.all_gear(p) if is_gear(g.card)])
@@ -1848,7 +1871,10 @@ class Game:
     def _showdown(self, attacker: int, i: int) -> None:
         bf = self.battlefields[i]
         defender = 1 - attacker
+        schild = None
         if bf.units_of(defender):
+            # "When you defend here" löst aus, sobald der Verteidiger die Bezeichnung erhält (383.4.f, 466.2.c.3)
+            schild = battlefields.on_defend(self, defender, i)
             for u in list(bf.units_of(attacker)):
                 self._trigger(u, "attack", loc=i)
             self._gear_trigger(attacker, "attack", i)
@@ -1871,6 +1897,8 @@ class Game:
             if self.winner is not None:
                 return
         self._combat(attacker, i)
+        if schild is not None:                    # "this combat": nach dem Kampf wieder weg
+            battlefields.schild_weg(schild)
 
     def showdown_options(self, p: int, i: int) -> list[PlayCard]:
         ps = self.players[p]
@@ -1878,7 +1906,8 @@ class Game:
         for c in ps.hand:
             sc = script_for(c)
             if is_unit_card(c):
-                if sc.static.get("ambush") and self.battlefields[i].units_of(p) and self.can_pay(p, c):
+                if sc.static.get("ambush") and self.battlefields[i].units_of(p) and self.can_pay(p, c) and \
+                        battlefields.darf_einheit_spielen(self, i):
                     opts.append(PlayCard(c, dest=i))
                 continue
             if sc.speed in ("action", "reaction") and self.can_pay(p, c) and is_spell(c) \
@@ -1886,7 +1915,8 @@ class Game:
                 opts.append(PlayCard(c))
         hc = self.battlefields[i].hidden.get(p)
         if hc is not None and self._payment_plan(p, 0, hc.power, hc.domains) is not None:
-            if is_unit_card(hc) or (is_gear(hc) and self.battlefields[i].units_of(p)) or \
+            if (is_unit_card(hc) and battlefields.darf_einheit_spielen(self, i)) or \
+                    (is_gear(hc) and self.battlefields[i].units_of(p)) or \
                     (is_spell(hc) and self._spell_has_use(p, hc, combat_bf=i)):
                 opts.append(PlayCard(hc, dest=i, from_hidden=True))
         return opts
@@ -1920,6 +1950,7 @@ class Game:
         loc = self.location(u)
         alone = loc >= 0 and len(self.battlefields[loc].units_of(u.owner)) == 1
         m += self.legends[u.owner].combat_bonus(u, attacking, alone)
+        m += battlefields.kampf_bonus(self, u, attacking)
         return m + (u.kw("ASSAULT") + u.temp_attack if attacking else u.kw("SHIELD"))
 
     def _combat(self, attacker: int, i: int) -> None:
@@ -1936,6 +1967,7 @@ class Game:
                     self._trigger(u, "conquer", loc=i)
                 self._gear_trigger(attacker, "conquer", i)
                 self.legends[attacker].on_conquer(i)
+                battlefields.on_conquer(self, attacker, i)
             return
         a_pow = sum(self.combat_power(u, True) for u in att)
         d_pow = sum(self.combat_power(u, False) for u in dfn)
@@ -1964,6 +1996,7 @@ class Game:
                 self._trigger(u, "conquer", loc=i)
             self._gear_trigger(attacker, "conquer", i)
             self.legends[attacker].on_conquer(i)
+            battlefields.on_conquer(self, attacker, i)
         elif att_left and dfn_left:
             for u in att_left:
                 bf.units.remove(u)

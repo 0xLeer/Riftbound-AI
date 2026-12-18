@@ -20,7 +20,7 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L1 | 325–340 Chains, Priorität | 986–1030 (`_offer_counter`), 991, 1057–1062 | fehlt | **hoch**: reaktive Decks unterschätzt, Aggro relativ überschätzt |
 | L2 | 814.1.c Shield / 807.1.c Assault bei der Tödlichkeit | 1754–1759 (`_lethal`), 1858–1868 (`_assign`), 1870–1877 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
 | L3 | 191.3.a Zielwahl; Ziele auch in der Basis | 1075–1083 (`_enemy_targets`), 1176–1178, 806–825 | ~~falsch~~ behoben | **behoben** in #70 (Regel-Fix-PR) |
-| L4 | 170.8–170.10, 190.6 Schlachtfeld-Fähigkeiten | 166–172, 257, 291 (`Battlefield.card` nie gelesen) | fehlt | **hoch**: kein Schlachtfeldtext wirkt, alle Matchups verrauscht |
+| L4 | 170.8–170.10, 190.6 Schlachtfeld-Fähigkeiten | 166–172, 257, 291 (`Battlefield.card` nie gelesen) | ~~fehlt~~ Teil behoben | **teilweise behoben** in PR #80 (#75): 22 Schlachtfelder (ca. 2/3 der Schlachtfeld-Plätze in Turnierlisten) in `riftbound/battlefields.py`; übrige ohne Wirkung |
 | L5 | 806.1.c.2 / 813.1.c.2 Fähigkeiten mit ACTION/REACTION im Showdown | 739–754 (`ability_actions`), 1839–1856 | fehlt | mittel: Ausrüstungs- und Fähigkeitsdecks (Ornn) unterschätzt |
 | L6 | 719.5, 459.1 Ausrüstung bleibt beim Tod der Einheit | 1751 (`_kill`), 1198, 1486, 1496, 1513, 1619 | ~~falsch~~ behoben | **behoben** in #70 (Regel-Fix-PR) |
 | L7 | 468.3.a/d Kampf gewonnen nur bei alleinigem Überleben | 1904–1907 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
@@ -49,7 +49,7 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L30 | 819.1.b–d Quick-Draw im Showdown | 1892–1909, `effects.py:22` | fehlt | gering–mittel: Ausrüstungsdecks |
 | L31 | 321, 158.3 kein Cleanup während der Auflösung | 1105, 1221, 1705 | falsch | gering |
 | L32 | 127, 182, 191.2 Besitzer ≠ Kontrolleur | `Unit.owner` (108) | fehlt | gering |
-| L33 | 487.5 Schlachtfeld zufällig aus drei | `meta.py:63`, 257 | falsch | mittel, sobald L4 wirkt |
+| L33 | 487.5 Schlachtfeld zufällig aus drei | `meta.py:63`, 257 | ~~falsch~~ behoben | **behoben** in PR #80 (#75) |
 | L34 | 811.1.d.2 verdeckter Zauber zielt nur am eigenen Schlachtfeld | 717–723, 1016–1023 | falsch | gering |
 | L35 | 187 Token-Eigenschaften (Bird DEFLECT, Tags) | 46–54, `effects.py:342–344` | falsch | gering |
 | L36 | 831 Disarm | `effects.py:23–24` | fehlt | gering–mittel (nur Radiance) |
@@ -246,6 +246,14 @@ L8, L27, L28, L11, L36, L12–L14, L24, dann die geringen.
   `end_of_turn_options`, `GreedyBot.end_of_turn`). Gemessen `41b11bc` → `7f23cce`: Matchup-r +0,20 → +0,23 (beide
   Seeds), MAE 21,5 / 21,6 → 21,6 / 21,5, Feld-r +0,40 / +0,42 → +0,39 / +0,42, Spearman +0,45 / +0,45 → +0,42 / +0,46,
   Crossval-Skill Simulation +1,5 / +1,6 % → +3,7 / +2,3 %. Alte Übernahmeregel ebenfalls erfüllt.
+
+- **L4 + L33 (#75, PR #80):** Schlachtfeld-Fähigkeiten für 22 Schlachtfelder über Haken in `engine.py`
+  (Beginning Phase, Halten, Erobern, Verteidigen, Zugende, Kampf-Might, Bewegung, Kosten, Zauber, Verdecken);
+  jedes Deck spielt ein zufälliges seiner drei Schlachtfelder (487.5). 30 Tests. Gemessen `7f23cce` → `10a0bd6`:
+  MAE 21,6 / 21,5 → 20,7 / 21,3, Feld-r +0,39 / +0,42 → +0,41 / +0,43, Spearman +0,42 / +0,46 → +0,38 / +0,51,
+  Matchup-r +0,23 unverändert, Crossval-Skill Simulation +3,7 / +2,3 % → +3,6 / +1,9 %. Alte Übernahmeregel verletzt
+  (Seed 1 Spearman −0,04), für Regel-Fixes kein Veto. Rest: Vilemaw's Lair sperrt nur die normale Bewegung zur Basis,
+  nicht Effekte; die übrigen Schlachtfelder haben noch keine Wirkung.
 
 ## Dokumentierte, bewusste Vereinfachungen (keine Lücken im Sinne dieser Liste)
 EQUIP ohne Kosten (962–972, PROJEKT #8, gemessen und verworfen); WEAPONMASTER kostenlos (1420–1423);
