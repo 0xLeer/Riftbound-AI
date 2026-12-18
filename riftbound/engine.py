@@ -1239,15 +1239,19 @@ class Game:
                 return self._resolve(p, effects, source, combat_bf, me)
             finally:
                 self._locked = prev
-        for kind, prm in effects:
-            if self.winner is not None:
-                return
-            if prm.get("if_paid") and not (me is not None and me.paid_extra):
-                continue
-            fn = getattr(self, f"_fx_{kind}", None)
-            if fn:
-                fn(p, prm, combat_bf, me)
-            self._check_deaths()
+        self._aufloesung += 1
+        try:
+            for kind, prm in effects:
+                if self.winner is not None:
+                    return
+                if prm.get("if_paid") and not (me is not None and me.paid_extra):
+                    continue
+                fn = getattr(self, f"_fx_{kind}", None)
+                if fn:
+                    fn(p, prm, combat_bf, me)
+                self._check_deaths()
+        finally:
+            self._aufloesung -= 1
 
     def _enemy_targets(self, p: int, combat_bf: int | None, at_bf_only: bool = True, ok=None) -> list[Unit]:
         """Gegnerische Ziele. Regel 191.3.a: "a unit" ist nicht auf Schlachtfelder beschränkt, Einheiten
@@ -1258,8 +1262,7 @@ class Game:
             us = [u for u in us if ok is None or ok(u)]
             if self._locked is not None:          # L1: nur die beim Spielen gewählten Ziele
                 us = [u for u in us if u.uid in self._locked]
-            return [u for u in us if not u.has("untargetable") and not u.kw("DEFLECT")] or \
-                   [u for u in us if not u.has("untargetable")]
+            return self._waehlbar(p, us)
         if combat_bf is not None:
             return legal(self.battlefields[combat_bf].units_of(1 - p))
         ts = legal([u for bf in self.battlefields for u in bf.units_of(1 - p)])
@@ -1267,14 +1270,30 @@ class Game:
             ts = legal(self.players[1 - p].base)
         return ts
 
+    def _waehlbar(self, p: int, us: list) -> list:
+        """Wählbare gegnerische Einheiten: ohne DEFLECT bevorzugt; DEFLECT X nur gegen X Power als
+        Zusatzkosten (809.1.c, L14), bezahlt beim Auflösen (vorher nur geprüft, ob bezahlbar)."""
+        frei = [u for u in us if not u.has("untargetable") and not u.kw("DEFLECT")]
+        if frei:
+            return frei
+        defl = [u for u in us if not u.has("untargetable")]
+        if not defl:
+            return []
+        x = min(u.kw("DEFLECT") for u in defl)
+        plan = self._payment_plan(p, 0, x, ())
+        if plan is None:
+            return []
+        if self._aufloesung:
+            self._pay(p, plan)
+        return [u for u in defl if u.kw("DEFLECT") == x]
+
     def _removal_targets(self, p: int, combat_bf: int | None, prm: dict, ok=None) -> list[Unit]:
         """Ziele für Entfernung nach Ortsangabe im Text (L3, #70, Regel 191.3.a): ohne Angabe auch die
         Basis, "at a battlefield"/"here"/"there" nur Schlachtfelder, "in a base" nur die Basis."""
         if prm.get("base_only"):
             us = [u for u in self.players[1 - p].base if (ok is None or ok(u)) and
                   (self._locked is None or u.uid in self._locked)]
-            return [u for u in us if not u.has("untargetable") and not u.kw("DEFLECT")] or \
-                   [u for u in us if not u.has("untargetable")]
+            return self._waehlbar(p, us)
         return self._enemy_targets(p, combat_bf, at_bf_only=bool(prm.get("bf_only")), ok=ok)
 
     def _best_friendly(self, p: int, combat_bf: int | None) -> Unit | None:
@@ -1864,6 +1883,7 @@ class Game:
     _src_gear = None   # Ausrüstung, deren Effekt gerade aufgelöst wird ("return this")
     _locked = None     # L1: beim Spielen gewählte Ziele (uids), gelten bis zur Auflösung (191.3.a)
     _lock_src = None   # L1: der Zauber, für den die festen Ziele gelten
+    _aufloesung = 0           # L14: >0 während Effekte aufgelöst werden (dann wird DEFLECT bezahlt)
     _kampf_bf = frozenset()   # L20: Schlachtfelder mit laufendem Showdown/Kampf (Kontrolle fest, 190.4.b)
 
     def _deploy_spot(self, p: int, wanted: int | None) -> int:

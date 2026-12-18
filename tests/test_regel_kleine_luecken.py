@@ -288,3 +288,17 @@ def test_disarm_beim_angriff(cards, decks):
     g._combat = lambda *a, **k: None
     g._showdown(p, 0)
     assert g.might(feind) == 6 and g.might(woanders) == 8
+
+
+# ---------- L14: DEFLECT als Zusatzkosten (809.1.c) ----------
+
+def test_deflect_nur_gegen_zusatzkosten(cards, decks):
+    g, p, o = _spiel(decks)
+    ziel = Unit(cards["Angler Wyrm"], o, exhausted=False)               # 8 Might, DEFLECT
+    g.battlefields[0].units.append(ziel)
+    eff = [("shrink", {"n": 2})]
+    g._resolve(p, eff, source=cards["Frigid Touch"], combat_bf=None)    # keine Power: nicht wählbar
+    assert g.might(ziel) == 8
+    g.players[p].runes = [Rune("Fury")]
+    g._resolve(p, eff, source=cards["Frigid Touch"], combat_bf=None)
+    assert g.might(ziel) == 6 and not g.players[p].runes              # Power: Rune recycelt
