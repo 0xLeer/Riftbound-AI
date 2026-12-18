@@ -599,7 +599,9 @@ class Game:
 
     def _gain_points(self, p: int, n: int) -> None:
         self.players[p].points += n
-        if self.players[p].points >= WIN_POINTS and self.winner is None:
+        # 474: Sieg mit mindestens WIN_POINTS und mehr Punkten als der Gegner (L22)
+        if self.players[p].points >= WIN_POINTS and self.winner is None and \
+                self.players[p].points > self.players[1 - p].points:
             self.winner = p
 
     def _score(self, p: int, bf_index: int, how: str) -> bool:

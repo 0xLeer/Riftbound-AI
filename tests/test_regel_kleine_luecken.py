@@ -395,3 +395,16 @@ def test_showdown_erst_nach_der_aufloesung(cards, decks):
     g.apply(Activate(0, 0))
     assert kaempfe and all(n == 0 for n in kaempfe)
     assert feind not in bf.units and bf.controller == p
+
+
+# ---------- L22: Sieg nur mit mehr Punkten als der Gegner (474) ----------
+
+def test_kein_sieg_bei_punktgleichstand(cards, decks):
+    from riftbound.engine import WIN_POINTS
+    g, p, o = _spiel(decks)
+    g.players[o].points = WIN_POINTS
+    g.players[p].points = WIN_POINTS - 1
+    g._gain_points(p, 1)
+    assert g.winner is None
+    g._gain_points(p, 1)
+    assert g.winner == p

@@ -38,7 +38,7 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L19 | 811.1.b Hidden erst ab dem Folgezug, auch im Showdown | 1851–1855 | ~~falsch~~ behoben | **behoben** |
 | L20 | 190.4.b, 323.5 Kontrolle ändert sich nicht im Showdown | 1793–1798 (`_check_deaths`) | ~~falsch~~ behoben | **behoben** |
 | L21 | 432.3 Burn Out wiederholt sich bei leerem Deck und Abfall | 534–541 | ~~falsch~~ behoben | **behoben** |
-| L22 | 194.2, 323.1 Sieg erst im Cleanup, mehr Punkte als der Gegner | 546–549 (`_gain_points`) | vereinfacht | im 1v1 praktisch keine |
+| L22 | 194.2, 323.1 Sieg erst im Cleanup, mehr Punkte als der Gegner | 546–549 (`_gain_points`) | ~~vereinfacht~~ behoben | **behoben**: Sieg nur mit mehr Punkten als der Gegner (474) |
 | L23 | Randfälle Keywords und Ausrüstung | 134–135, 482, 952, 1572, 1082, 1635, 1682, 1861–1868 | ~~falsch~~ Teil behoben | **teilweise behoben**: SHIELD/ASSAULT addiert, TEMPORARY an angehängter Ausrüstung inaktiv, Stun verbietet Bewegen nicht. Kein Fehler: "can't be chosen" (Kartentext nennt Fähigkeiten) und Vex `cant_move` (Kartentext) |
 | L24 | 712–715 Bonus Damage, 820 Repeat | nicht vorhanden | ~~fehlt~~ Teil behoben | **teilweise behoben**: REPEAT mit Energie/Power-Kosten (bezahlt, wenn möglich und sinnvoll); Bonus Damage, "REPEAT — Discard" und mehrfache REPEAT-Kosten fehlen |
 | L25 | 347.2.a Showdown endet erst nach allen Pässen | 39, 1812 (`MAX_SHOWDOWN_STEPS = 8`) | vereinfacht | gering (Schutzgrenze) |
@@ -255,7 +255,7 @@ L8, L27, L28, L11, L36, L12–L14, L24, dann die geringen.
   nicht in anderen Reaktionsfenstern; verliehenes DISARM; `aura_kw` und DEFLECT werden nicht addiert (807.2, 809.2);
   Vilemaw's Lair sperrt nur die normale Bewegung, nicht Effekte, die zur Basis bewegen.
 - **Noch offen (Entscheidungen statt Regeln):** L8 (Schadensverteilung), L11 (Zielwahl), L12 (Bewegung von
-  mehreren Orten) brauchen Spieler-Entscheidungen und damit Bot-Arbeit; L22, L25, L26, L32, L37 gering.
+  mehreren Orten) brauchen Spieler-Entscheidungen und damit Bot-Arbeit; L25, L26, L32, L37 gering.
   L29 hängt am Parser (siehe Tabelle).
 
 ## Dokumentierte, bewusste Vereinfachungen (keine Lücken im Sinne dieser Liste)
