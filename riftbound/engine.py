@@ -149,7 +149,7 @@ class Unit:
     temp_empower: int = 0          # nur bis Zugende Empowered (Tornado Warrior)
     prevent: int = 0               # verhinderter Schaden bis Zugende (Ki Barrier, Counter Strike)
     besitzer: int | None = None    # L32: Besitzer, wenn ein anderer Spieler die Einheit kontrolliert (127, 182)
-    kontrolle_bis_zugende: bool = False   # L32: Hostile Takeover gibt die Kontrolle am Zugende zurück
+    kontrolle_zurueck: int | None = None  # L32: Hostile Takeover gibt die Kontrolle am Zugende an diesen Spieler
 
     @property
     def eigner(self) -> int:
@@ -295,7 +295,7 @@ Action = PlayCard | Move | Pass | UseLegend | Activate | Empower | Hide
 COMBAT_EFFECTS = {"prevent", "decree", "base_might", "temp_kw", "pump", "shrink", "shrink_all", "stun", "pump_all",
                   "save", "pump_shrink", "fight", "swap_might",
                   "bounce", "bounce_both", "kill", "damage", "displace", "pump_self",
-                  "might_damage", "might_damage_all", "banish", "tuck"}
+                  "might_damage", "might_damage_all", "banish", "tuck", "take_control"}
 REMOVAL = {"kill", "bounce", "damage", "displace", "fight", "bounce_both", "damage_all",
            "might_damage", "might_damage_all", "banish", "tuck", "take_control"}
 
@@ -1510,6 +1510,7 @@ class Game:
             return
         t = max(ts, key=lambda u: (u.value, self.might(u)))
         loc = self.location(t)
+        vorher = t.owner
         self._detach_gear(t, loc)                 # Ausrüstung bleibt beim bisherigen Kontrolleur
         self._remove_from_board(t)
         if t.besitzer is None:
@@ -1522,15 +1523,18 @@ class Game:
             self.players[p].base.append(t)
         else:
             t.exhausted = False
-            t.kontrolle_bis_zugende = bool(prm.get("bis_zugende"))
+            if prm.get("bis_zugende"):
+                t.kontrolle_zurueck = vorher          # an den vorigen Kontrolleur, nicht den Besitzer
             self.battlefields[loc].units.append(t)
 
     def _kontrolle_zurueck(self) -> None:
         """Hostile Takeover: am Zugende Kontrolle zurück an den Besitzer und in dessen Basis (L32)."""
-        for u in [u for q in (0, 1) for u in self.all_units(q) if u.kontrolle_bis_zugende]:
+        for u in [u for q in (0, 1) for u in self.all_units(q) if u.kontrolle_zurueck is not None]:
             self._detach_gear(u, self.location(u))
             self._remove_from_board(u)
-            u.owner, u.besitzer, u.kontrolle_bis_zugende = u.eigner, None, False
+            eigner = u.eigner
+            u.owner, u.kontrolle_zurueck = u.kontrolle_zurueck, None
+            u.besitzer = None if eigner == u.owner else eigner
             self.players[u.owner].base.append(u)
 
     def _fx_ready_runes(self, p, prm, bf, me):
@@ -1925,7 +1929,7 @@ class Game:
             self._detach_gear(me)
             self._remove_from_board(me)
             if not me.token:
-                self.players[p].hand.append(me.card)
+                self.players[me.eigner].hand.append(me.card)      # Hand des Besitzers (127, L32)
 
     def _fx_score(self, p, prm, bf, me):
         self._gain_points(p, prm["n"])
@@ -2032,7 +2036,7 @@ class Game:
             for u in list(self.all_units(q)):
                 self._remove_from_board(u)
                 if not u.token:
-                    self.players[q].hand.append(u.card)
+                    self.players[u.eigner].hand.append(u.card)    # Hand des Besitzers (127, L32)
                 self.players[q].hand.extend(g.card for g in u.gear)   # Text: "units and gear" -> Hand
             for g in list(self.players[q].gear):
                 self._remove_gear(q, g, to="hand")
@@ -2143,7 +2147,7 @@ class Game:
         loc = -1 if prm.get("where") == "base" else self.location(u)
         self._detach_gear(u)
         self._remove_from_board(u)
-        q = u.owner
+        q = u.eigner                          # "its owner plays it" (127, L32)
         if u.token:
             return
         n = Unit(u.card, q, exhausted=True)
