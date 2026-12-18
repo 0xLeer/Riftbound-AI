@@ -38,7 +38,14 @@
       }
      ]
     ]
-   }
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "each of up to 2 units",
+     "regel": "191.3",
+     "baustein": "Mehrere verschiedene Ziele (damage mit count kann dieselbe Einheit zweimal treffen)"
+    }
+   ]
   },
   "Brawl": {
    "id": "rad-004-167",
@@ -67,7 +74,7 @@
    "id": "rad-007-167",
    "text": "Choose an occupied enemy battlefield. Play three 1 Might Recruit unit tokens there.",
    "typ": "Spell",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: einmalige Anweisung ohne Auslöser ist Zaubertext (153, 157); Galerie meldet Gear",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): einmalige Anweisung ohne Auslöser ist Zaubertext (153, 157); Galerie meldet Gear",
    "nicht_ausdrueckbar": [
     {
      "satz": "Choose an occupied enemy battlefield. Play three 1 Might Recruit unit tokens there.",
@@ -148,7 +155,7 @@
    "id": "rad-012-167",
    "text": "When you play this or when this leaves the board, banish the top card of your Main Deck. Until your next Ending Phase, you may play that card. (You still pay its costs.)\n2R, exhaust: Kill this.",
    "typ": "Gear",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: 'Kill this' (053.2), Might 0; Galerie meldet Unit",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): 'Kill this' (053.2), Might 0; Galerie meldet Unit",
    "nicht_ausdrueckbar": [
     {
      "satz": "When you play this or when this leaves the board, banish the top card of your Main Deck. Until your next Ending Phase, you may play that card.",
@@ -343,7 +350,7 @@
    "id": "rad-025-167",
    "text": "REACTION (Play any time, even before spells and abilities resolve.)\nGive a unit SHIELD 2 this turn. (+2 Might while it's a defender.)\nPREDICT\n. (Look at the top card of your Main Deck. You may recycle it.)",
    "typ": "Spell",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: REACTION-Karte mit einmaligem Effekt (153, 157); Galerie meldet Unit",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): REACTION-Karte mit einmaligem Effekt (153, 157); Galerie meldet Unit",
    "speed": "reaction",
    "triggers": {
     "resolve": [
@@ -493,7 +500,7 @@
    "id": "rad-033-167",
    "text": "Choose one —Move a friendly gear with DEPLOY to a battlefield.Look at the top 5 cards of your Main Deck. You may reveal a gear from among them and draw it. Recycle the rest.",
    "typ": "Spell",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: einmalige Anweisung ohne Auslöser ist Zaubertext (153, 157); Galerie meldet Gear",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): einmalige Anweisung ohne Auslöser ist Zaubertext (153, 157); Galerie meldet Gear",
    "nicht_ausdrueckbar": [
     {
      "satz": "Choose one - Move a friendly gear with DEPLOY to a battlefield. Look at the top 5 cards of your Main Deck. You may reveal a gear from among them and draw it. Recycle the rest.",
@@ -532,7 +539,7 @@
    "id": "rad-035-167",
    "text": "When you play this, give a friendly unit +3 Might this turn.\nExhaust a friendly MIGHTY unit, exhaust: Draw 1. (A unit is Mighty while it has 5+ Might.)",
    "typ": "Gear",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: 'When you play this' (053.2), Might 0; Galerie meldet Unit",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): 'When you play this' (053.2), Might 0; Galerie meldet Unit",
    "triggers": {
     "play": [
      [
@@ -594,7 +601,7 @@
    "id": "rad-039-167",
    "text": "Your units have +2 Might.\nWhen you play a unit, kill this.",
    "typ": "Gear",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: 'kill this' (053.2), Might 0; Galerie meldet Unit",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): 'kill this' (053.2), Might 0; Galerie meldet Unit",
    "nicht_ausdrueckbar": [
     {
      "satz": "Your units have +2 Might.",
@@ -661,7 +668,7 @@
    "id": "rad-044-167",
    "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, you may move an enemy unit to this battlefield.\nFriendly units here have SHIELD 2. (+2 Might while they're defenders.)",
    "typ": "Gear",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: DEPLOY ist ein Ausrüstungs-Keyword (830.1), Might 0; Galerie meldet Unit",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): DEPLOY ist ein Ausrüstungs-Keyword (830.1), Might 0; Galerie meldet Unit",
    "static": {
     "deploy": true,
     "here_kw": {
@@ -675,7 +682,14 @@
       {}
      ]
     ]
-   }
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "you may move an enemy unit to this battlefield",
+     "regel": "421.1",
+     "baustein": "Gegnerische Einheit von überall bewegen (pull holt nur aus der Basis)"
+    }
+   ]
   },
   "K'Sante - Dauntless": {
    "id": "rad-045-167",
@@ -695,7 +709,7 @@
    "id": "rad-046-167",
    "text": "exhaust: Draw 1 and channel 1 rune exhausted.\nWhen I become exhausted, give a friendly unit +3 Might this turn.",
    "typ": "Gear",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: aktivierte Fähigkeit mit 'exhaust' (151.1), keine Might; Galerie meldet Spell",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): aktivierte Fähigkeit mit 'exhaust' (151.1), keine Might; Galerie meldet Spell",
    "abilities": [
     {
      "energy": 0,
@@ -826,7 +840,7 @@
    "id": "rad-056-167",
    "text": "ACTION (Play on your turn or in showdowns.)\nChoose a friendly gear. Deal damage equal to its Energy cost to a unit at a battlefield.",
    "typ": "Spell",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: ACTION-Karte mit einmaligem Effekt (153, 157); Galerie meldet Gear",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): ACTION-Karte mit einmaligem Effekt (153, 157); Galerie meldet Gear",
    "speed": "action",
    "nicht_ausdrueckbar": [
     {
@@ -868,7 +882,7 @@
    "id": "rad-059-167",
    "text": "Deal 10 to a unit. Draw 2.",
    "typ": "Spell",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: einmalige Anweisung ohne Auslöser, keine Might (153, 157); Galerie meldet Unit",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): einmalige Anweisung ohne Auslöser, keine Might (153, 157); Galerie meldet Unit",
    "triggers": {
     "resolve": [
      [
@@ -955,7 +969,7 @@
    "id": "rad-064-167",
    "text": "1, exhaust: Choose an opponent. They guess a card type. Reveal the top card of your Main Deck. If it has that type, recycle it. Otherwise, draw it. (Unit, gear, and spell are types.)",
    "typ": "Gear",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: aktivierte Fähigkeit mit 'exhaust' (151.1); Galerie meldet Spell",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): aktivierte Fähigkeit mit 'exhaust' (151.1); Galerie meldet Spell",
    "nicht_ausdrueckbar": [
     {
      "satz": "1, exhaust: Choose an opponent. They guess a card type. Reveal the top card of your Main Deck. If it has that type, recycle it. Otherwise, draw it.",
@@ -1020,7 +1034,7 @@
    "id": "rad-069-167",
    "text": "When you play a card, draw 2.\nWhen you draw 1 or more cards with 9 or more other cards in your hand, discard your hand, kill this, and choose an opponent. They score 1 point.",
    "typ": "Gear",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: 'kill this' (053.2), dauerhafte Auslöser; Galerie meldet Spell",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): 'kill this' (053.2), dauerhafte Auslöser; Galerie meldet Spell",
    "nicht_ausdrueckbar": [
     {
      "satz": "When you play a card, draw 2.",
@@ -1210,6 +1224,11 @@
      "satz": "then recycle me if I was played from face down.",
      "regel": "811.1",
      "baustein": "Bedingung im Effekt: verdeckt gespielt; mich recyceln"
+    },
+    {
+     "satz": "another friendly unit",
+     "regel": "191.3",
+     "baustein": "Ziel 'another' (Quelle selbst ausschließen)"
     }
    ]
   },
@@ -1301,7 +1320,7 @@
    "id": "rad-087-167",
    "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, you may pay R to ready a unit here.\nFriendly units here have GANKING. (They can move from battlefield to battlefield.)",
    "typ": "Gear",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: DEPLOY ist ein Ausrüstungs-Keyword (830.1), keine Might; Galerie meldet Unit",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): DEPLOY ist ein Ausrüstungs-Keyword (830.1), keine Might; Galerie meldet Unit",
    "static": {
     "deploy": true,
     "here_kw": {
@@ -1503,7 +1522,7 @@
    "id": "rad-101-167",
    "text": "ACTION (Play on your turn or in showdowns.)\nKill a gear. Its controller plays a Gold gear token exhausted. (It has \"REACTION[>] Kill this, exhaust: ADD R.\")",
    "typ": "Spell",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: ACTION-Karte mit einmaligem Effekt (153, 157); Galerie meldet Gear",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): ACTION-Karte mit einmaligem Effekt (153, 157); Galerie meldet Gear",
    "speed": "action",
    "triggers": {
     "resolve": [
@@ -1604,7 +1623,7 @@
    "id": "rad-108-167",
    "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhile you or an ally control this battlefield, that player may hide an additional card here.",
    "typ": "Gear",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: DEPLOY ist ein Ausrüstungs-Keyword (830.1), Might 0; Galerie meldet Unit",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): DEPLOY ist ein Ausrüstungs-Keyword (830.1), Might 0; Galerie meldet Unit",
    "static": {
     "deploy": true
    },
@@ -1642,7 +1661,14 @@
       }
      ]
     ]
-   }
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "another unit's",
+     "regel": "191.3",
+     "baustein": "Ziel 'another' (Quelle selbst ausschließen)"
+    }
+   ]
   },
   "Mechanical Bandit": {
    "id": "rad-111-167",
@@ -1693,7 +1719,13 @@
      "line": "exhaust: Choose an opponent. They must move a unit they control to my battlefield."
     }
    ],
-   "anmerkung": "pull holt die schwächste gegnerische Einheit aus der Basis; laut Text wählt der Gegner auch Einheiten an anderen Schlachtfeldern"
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "They must move a unit they control to my battlefield.",
+     "regel": "421.1",
+     "baustein": "Gegner bewegt eigene Einheit (pull holt nur aus der Basis)"
+    }
+   ]
   },
   "Riven - Deserter": {
    "id": "rad-114-167",
@@ -1782,7 +1814,8 @@
       }
      ]
     ]
-   }
+   },
+   "anmerkung": "Bird-Token haben DEFLECT schon nach 187.7 (engine.TOKEN_KW), 'with DEFLECT' ist damit abgedeckt"
   },
   "Meticulous Restorationist": {
    "id": "rad-120-167",
@@ -1823,7 +1856,7 @@
    "id": "rad-124-167",
    "text": "Banish a unit with 3 Might or less or a gear. BURN 2. (Put the top 2 cards of your Main Deck into your trash.)",
    "typ": "Spell",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: einmalige Anweisung ohne Auslöser (153, 157); Galerie meldet Gear",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): einmalige Anweisung ohne Auslöser (153, 157); Galerie meldet Gear",
    "triggers": {
     "resolve": [
      [
@@ -2026,7 +2059,7 @@
     {
      "satz": "units and/or gear ... and Power cost no more than R, ignoring their costs",
      "regel": "356.1.b.1",
-     "baustein": "Ausrüstung aus dem Abfall spielen; Power-Grenze (reanimate zahlt Power)"
+     "baustein": "Kostenlos aus dem Abfall spielen: reanimate zahlt die Power, nimmt keine Ausrüstung, prüft die Power-Grenze nicht"
     }
    ]
   },
@@ -2034,7 +2067,7 @@
    "id": "rad-136-167",
    "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, banish a unit here.\nWhen you hold here, kill this to play the banished card, ignoring its cost. (Tokens aren't cards.)",
    "typ": "Gear",
-   "typ_grund": "Karte sagt 'this' und hat keine Might: DEPLOY ist ein Ausrüstungs-Keyword (830.1), Might 0; Galerie meldet Unit",
+   "typ_grund": "Keine Might und kein 'I/me' (053.1, 053.2): DEPLOY ist ein Ausrüstungs-Keyword (830.1), Might 0; Galerie meldet Unit",
    "static": {
     "deploy": true
    },
@@ -2059,37 +2092,11 @@
   "Mordekaiser - Dominating": {
    "id": "rad-137-167",
    "text": "When you play me or when I attack, you may discard 1 to kill a unit or gear.",
-   "triggers": {
-    "play": [
-     [
-      "discard",
-      {
-       "n": 1
-      }
-     ],
-     [
-      "kill",
-      {}
-     ]
-    ],
-    "attack": [
-     [
-      "discard",
-      {
-       "n": 1
-      }
-     ],
-     [
-      "kill",
-      {}
-     ]
-    ]
-   },
    "nicht_ausdrueckbar": [
     {
-     "satz": "you may discard 1 to kill a unit or gear",
+     "satz": "When you play me or when I attack, you may discard 1 to kill a unit or gear.",
      "regel": "204.2",
-     "baustein": "Zusatzkosten (204.2): Abwerfen als Bedingung (Engine tötet auch mit leerer Hand); Ausrüstung als Ziel fehlt"
+     "baustein": "Zusatzkosten (204.2): Abwerfen als Kosten im Effekt"
     }
    ]
   },
@@ -2189,7 +2196,14 @@
       {}
      ]
     ]
-   }
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "They deal damage equal to their Mights to each other.",
+     "regel": "191.3",
+     "baustein": "Verknüpfte Ziele über mehrere Effekte (fight wählt neu)"
+    }
+   ]
   },
   "Orianna - Lady of Clockwork": {
    "id": "rad-145-167",

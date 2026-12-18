@@ -10,6 +10,7 @@ festgehalten, wie viel des Textes verstanden wurde (`Script.coverage`).
 """
 from __future__ import annotations
 
+import copy
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -571,6 +572,7 @@ def _tupel(x):
 
 def script_aus_daten(e: dict) -> Script:
     """Script aus einem Eintrag von data/effekte/<set>.json (#86, Format: data/effekte/schema.json)."""
+    e = copy.deepcopy(e)                       # Script nie mit dem Cache in effektdaten teilen
     sc = Script(speed=e.get("speed", "normal"))
     for ev, effs in e.get("triggers", {}).items():
         sc.triggers[ev] = [(k, dict(prm)) for k, prm in effs]

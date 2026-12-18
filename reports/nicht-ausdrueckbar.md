@@ -20,6 +20,8 @@ Regelstelle aus `docs/regeln/`. Das ist die Liste fehlender Engine-Bausteine. Er
 | Neuer Auslöser: erschöpft werden | 2 |
 | Zusatzkosten (204.2): eigene Einheit auf die Hand (fehlt, Karte wird ohne sie gespielt) | 2 |
 | Variabler Wert: SHIELD-Wert | 2 |
+| Ziel 'another' (Quelle selbst ausschließen) | 2 |
+| Mehrere verschiedene Ziele (damage mit count kann dieselbe Einheit zweimal treffen) | 1 |
 | Variabler Wert: Keyword-Wert = Might | 1 |
 | Bedingung im Effekt: in diesem Zug gestorben | 1 |
 | Token an ein gewähltes Schlachtfeld spielen | 1 |
@@ -48,6 +50,7 @@ Regelstelle aus `docs/regeln/`. Das ist die Liste fehlender Engine-Bausteine. Er
 | Legende bereit machen | 1 |
 | Fähigkeit an Legende vergeben | 1 |
 | Bedingung im Effekt: eigene Ausrüstung hier (Kampfschaden) | 1 |
+| Gegnerische Einheit von überall bewegen (pull holt nur aus der Basis) | 1 |
 | Variabler Wert: SHIELD verdoppeln | 1 |
 | Variabler Wert: Anzahl erschöpfter Einheiten | 1 |
 | Zugende-Auslöser | 1 |
@@ -86,6 +89,7 @@ Regelstelle aus `docs/regeln/`. Das ist die Liste fehlender Engine-Bausteine. Er
 | Bedingung im Effekt: verdeckte Karte hier | 1 |
 | Auslöser Beginn-Phase; Aufdecken mit Vergleich | 1 |
 | Zusatzkosten (204.2): eigene Ausrüstung töten im Effekt | 1 |
+| Gegner bewegt eigene Einheit (pull holt nur aus der Basis) | 1 |
 | Neuer Auslöser: eigene Einheit erschöpft | 1 |
 | Einheit zurück und kleinere kostenlos spielen | 1 |
 | Zusatzkosten (204.2): Energie im Effekt zahlen | 1 |
@@ -98,9 +102,10 @@ Regelstelle aus `docs/regeln/`. Das ist die Liste fehlender Engine-Bausteine. Er
 | Neuer Auslöser: eigene Einheit stirbt | 1 |
 | Ersatzeffekt für Token | 1 |
 | Eigene Einheit an mein Schlachtfeld bewegen | 1 |
-| Ausrüstung aus dem Abfall spielen; Power-Grenze (reanimate zahlt Power) | 1 |
-| Zusatzkosten (204.2): Abwerfen als Bedingung (Engine tötet auch mit leerer Hand); Ausrüstung als Ziel fehlt | 1 |
+| Kostenlos aus dem Abfall spielen: reanimate zahlt die Power, nimmt keine Ausrüstung, prüft die Power-Grenze nicht | 1 |
+| Zusatzkosten (204.2): Abwerfen als Kosten im Effekt | 1 |
 | Zusatzkosten (204.2): beliebig viel Power; Variabler Wert | 1 |
+| Verknüpfte Ziele über mehrere Effekte (fight wählt neu) | 1 |
 | Equip-Kosten (Engine legt ohne Kosten an) | 1 |
 | Wirkung auf die nächste gespielte Einheit | 1 |
 | Optionale Wirkung (Bot-Entscheidung fehlt) | 1 |
@@ -108,11 +113,12 @@ Regelstelle aus `docs/regeln/`. Das ist die Liste fehlender Engine-Bausteine. Er
 
 ## Set RAD
 
-163 Karten, davon 33 ohne Lücke übersetzt, 22 in eigenem Code (Legenden, Schlachtfelder).
+163 Karten, davon 28 ohne Lücke übersetzt, 22 in eigenem Code (Legenden, Schlachtfelder).
 
 | Karte | Satz | Regel | Baustein |
 |---|---|---|---|
 | Amateur Demolitionist | When you play me, play a Bomb gear token to a battlefield. | 187.12 | Bomb-Token (187.12) |
+| Bilgewater Tracker | each of up to 2 units | 191.3 | Mehrere verschiedene Ziele (damage mit count kann dieselbe Einheit zweimal treffen) |
 | Brawl | Give a unit ASSAULT this turn equal to its Might. | 807.2 | Variabler Wert: Keyword-Wert = Might |
 | Lingering Animus | I enter ready if a friendly unit or gear died this turn. | 143.4 | Bedingung im Effekt: in diesem Zug gestorben |
 | Rally for War | Choose an occupied enemy battlefield. Play three 1 Might Recruit unit tokens there. | 440.2 | Token an ein gewähltes Schlachtfeld spielen |
@@ -154,6 +160,7 @@ Regelstelle aus `docs/regeln/`. Das ist die Liste fehlender Engine-Bausteine. Er
 | Heartening Soul | Friendly legends have "exhaust: Give a unit +3 Might this turn." | 107.4 | Fähigkeit an Legende vergeben |
 | Orianna - Exquisite | I don't deal combat damage unless there's a friendly gear here. | 467.2 | Bedingung im Effekt: eigene Ausrüstung hier (Kampfschaden) |
 | Riven - Broken Blade | When I become exhausted, choose one that hasn't been chosen this turn - BUFF me. Spend my buff to STUN an enemy unit. Spend my buff to ready me. | 191.3.b | Modus wählen: Choose one/two (191.3.b); Auslöser: erschöpft werden |
+| Hunting Blind | you may move an enemy unit to this battlefield | 421.1 | Gegnerische Einheit von überall bewegen (pull holt nur aus der Basis) |
 | K'Sante - Dauntless | When I attack or defend, double the SHIELD of a unit you control here this turn. | 814.2 | Variabler Wert: SHIELD verdoppeln |
 | Resplendent Rostrum | When I become exhausted, give a friendly unit +3 Might this turn. | 383.1 | Neuer Auslöser: erschöpft werden |
 | High Note | Give a unit -Might this turn equal to the number of exhausted units you control. | 143.2 | Variabler Wert: Anzahl erschöpfter Einheiten |
@@ -183,6 +190,7 @@ Regelstelle aus `docs/regeln/`. Das ist die Liste fehlender Engine-Bausteine. Er
 | Armored Tusker | When I move, you may deal damage equal to my SHIELD to a unit at a battlefield. | 814.2 | Variabler Wert: SHIELD-Wert |
 | Bloodscent Swarm | I cost 2 less for each battlefield you've conquered this turn. | 356.4 | Kostensenkung je erobertem Schlachtfeld |
 | Elnuk Herd | then recycle me if I was played from face down. | 811.1 | Bedingung im Effekt: verdeckt gespielt; mich recyceln |
+| Elnuk Herd | another friendly unit | 191.3 | Ziel 'another' (Quelle selbst ausschließen) |
 | Primordial Roar | [Show Off] a unit. If you showed off a unit, deal damage equal to that unit's Might to a unit. | 832.1 | Show Off (832) |
 | Cataclysm | Opponents can't play spells this turn. | 155 | Zauberverbot für Gegner |
 | Cataclysm | Move a friendly unit to an occupied enemy battlefield. | 421.1 | Eigene Einheit an ein besetztes gegnerisches Schlachtfeld bewegen |
@@ -204,9 +212,11 @@ Regelstelle aus `docs/regeln/`. Das ist die Liste fehlender Engine-Bausteine. Er
 | Bedeviling Stranger | When you play me, choose a battlefield. If there are 4 or more units there, you may return an enemy unit there to its owner's hand. | 170.11 | Bedingung im Effekt: Anzahl Einheiten am Schlachtfeld |
 | Bushwhack Trap | While you or an ally control this battlefield, that player may hide an additional card here. | 107.3.b | Zusätzliche verdeckte Karte |
 | Evelynn - In Control | When I hold, if you control a facedown card here, score 1 point. | 383.4.d | Bedingung im Effekt: verdeckte Karte hier |
+| Lulu - Whimsical | another unit's | 191.3 | Ziel 'another' (Quelle selbst ausschließen) |
 | Mechanical Bandit | At the start of your Beginning Phase, each player reveals the top card of their Main Deck. If you revealed a card with the lowest Energy cost, draw it. Recycle the rest. | 315.2 | Auslöser Beginn-Phase; Aufdecken mit Vergleich |
 | Ziggs - Explosive | 1, exhaust: Play a Bomb gear token to a battlefield. | 187.12 | Bomb-Token (187.12) |
 | Ziggs - Explosive | When I defend, you may kill a friendly gear to give me +2 Might this turn. | 204.2 | Zusatzkosten (204.2): eigene Ausrüstung töten im Effekt |
+| Angler Wyrm | They must move a unit they control to my battlefield. | 421.1 | Gegner bewegt eigene Einheit (pull holt nur aus der Basis) |
 | Riven - Deserter | When another friendly unit becomes exhausted, give me +1 Might this turn. | 383.1 | Neuer Auslöser: eigene Einheit erschöpft |
 | Riven - Deserter | Exhaust a friendly unit: Ready a unit. Use this ability only once each turn. | 151.1 | Fähigkeit mit Kosten: eigene Einheit erschöpfen |
 | Transpositionist | R, exhaust: Return a friendly unit to its owner's hand. You may play a unit with less Might than that unit had, ignoring its cost. | 356.1.b.1 | Einheit zurück und kleinere kostenlos spielen |
@@ -222,12 +232,13 @@ Regelstelle aus `docs/regeln/`. Das ist die Liste fehlender Engine-Bausteine. Er
 | Demacian Illuminators | When one or more friendly units die, BUFF a friendly unit. | 383.1 | Neuer Auslöser: eigene Einheit stirbt |
 | Heimerdinger - Academy Instructor | If you would play a unit token to a location while I'm at a battlefield, you may play a 3 Might Mech unit token to that same location instead. | 369 | Ersatzeffekt für Token |
 | Jarvan IV - Royal Heir | When I attack, you may move a unit you control to my battlefield. | 421.1 | Eigene Einheit an mein Schlachtfeld bewegen |
-| Remember the Fallen | units and/or gear ... and Power cost no more than R, ignoring their costs | 356.1.b.1 | Ausrüstung aus dem Abfall spielen; Power-Grenze (reanimate zahlt Power) |
+| Remember the Fallen | units and/or gear ... and Power cost no more than R, ignoring their costs | 356.1.b.1 | Kostenlos aus dem Abfall spielen: reanimate zahlt die Power, nimmt keine Ausrüstung, prüft die Power-Grenze nicht |
 | Dockside Lock-Up | When you hold here, kill this to play the banished card, ignoring its cost. | 428.1 | Verbannen und später spielen (428) |
-| Mordekaiser - Dominating | you may discard 1 to kill a unit or gear | 204.2 | Zusatzkosten (204.2): Abwerfen als Bedingung (Engine tötet auch mit leerer Hand); Ausrüstung als Ziel fehlt |
+| Mordekaiser - Dominating | When you play me or when I attack, you may discard 1 to kill a unit or gear. | 204.2 | Zusatzkosten (204.2): Abwerfen als Kosten im Effekt |
 | Seraphine - Not Alone | or when I become exhausted, play a 1 Might Recruit unit token to your base. | 383.1 | Neuer Auslöser: erschöpft werden |
 | Chronobreak | As an additional cost to play this, pay any amount of Power. Banish that many units you control, then for each, its owner plays that unit back to the same location or to their base, ignoring its cost. | 204.2 | Zusatzkosten (204.2): beliebig viel Power; Variabler Wert |
 | Hexplosive Minefield | Kill any number of friendly Bomb tokens. At end of turn, play that many Bomb tokens to a single battlefield. | 187.12 | Bomb-Token (187.12) |
+| Realm of Death | They deal damage equal to their Mights to each other. | 191.3 | Verknüpfte Ziele über mehrere Effekte (fight wählt neu) |
 | The Ball | When you play or move this, choose one - Draw 1. Deal 2 to enemy units here. | 191.3.b | Modus wählen: Choose one/two (191.3.b) |
 | Ntofo Strikes | then deal damage equal to its SHIELD to an enemy unit. | 814.2 | Variabler Wert: SHIELD-Wert |
 | Blade of the Exile | EQUIP - R or exhaust a friendly unit. | 150.3 | Equip-Kosten (Engine legt ohne Kosten an) |
