@@ -17,6 +17,31 @@ Vorlage:
 
 ---
 
+## 2026-12-18 · #77 / PR #81 · Regel-Fix L1 (Teil) und Paket kleiner Regel-Fixes
+
+- **Ziel:** Kemals Auftrag vom 18.12. nachts: Regel-Fixes haben Vorrang, bis die Lückenliste abgearbeitet ist.
+  Dieser PR schließt L1 teilweise und die kleineren Lücken L5, L10, L13–L24 (Teile), L27, L28, L30, L31, L34–L36.
+- **Versucht:** L1: Reaktionsfenster auf Entfernungszauber mit Konter des Zaubernden, Ziele beim Spielen fest
+  (327–340, 813). L10: Auslöser "when I defend" und "when I attack or defend" (466.2.c). L5/L30: ACTION/REACTION-
+  Fähigkeiten und QUICK-DRAW-Ausrüstung im Showdown. L13–L22: Kosten verdeckter Karten, Heilung und Kontrolle nach
+  dem Kampf, Zähler je Zug, Burn-out-Schleife, Sieg nur mit mehr Punkten. L23/L24/L27/L28/L31/L34–L36: SHIELD/ASSAULT
+  addieren, Stun ohne Bewegungsverbot, REPEAT, Untergrenze bei −X Might, umkämpft durch Effekt-Ankunft, kein Cleanup
+  während der Auflösung, Zielort verdeckter Zauber, Token-Eigenschaften, DISARM. Gemeinsam gemessen, um ~3 h
+  Rechenzeit zu sparen. 49 neue Tests in vier Dateien, die Regeltests schlagen auf dem alten Code fehl.
+  Kleine nötige Begleitänderungen außerhalb der Engine: Parser-Auslöser "defend"/"attack or defend" in
+  `effects.py` (ohne sie wirkt L10 nicht), Flag `min1` an den Shrink-Mustern (L27) und `GreedyBot.showdown` kann Fähigkeiten und QUICK-DRAW wählen
+  (ohne sie wirken L5/L30 nicht).
+- **Nicht funktioniert:** L29 (Phasen-Auslöser) verworfen: nur 2 von 13 Karten bekämen Effekte, beide ohne ihre
+  Bedingung, das wäre falscher als vorher. Ein Absturz in vollen Partien (DEFLECT wurde in Nutzbarkeitsprüfungen
+  bezahlt) wurde im Review gefunden und behoben.
+- **Messwerte:** `10a0bd6` → `cb68c46` (LookaheadBot, 40 Partien): Matchup-r +0,23 / +0,23 → +0,25 / +0,24,
+  MAE 20,7 / 21,3 → 19,0 / 19,2, Feld-r +0,41 / +0,43 → +0,44 / +0,45, Spearman +0,38 / +0,51 → +0,44 / +0,48,
+  Crossval-Skill Simulation +3,6 / +1,9 % → +4,8 / +4,3 %, Stärke + Simulation +2,9 / +1,4 % → +4,1 / +3,6 %.
+  Alte Übernahmeregel ebenfalls erfüllt. Gold-Set 12/40, 3/20 → 12/40, 4/20. Die Simulation bleibt kreuzvalidiert
+  nur knapp über 50 % und hat keine belastbare Vorhersagekraft für Matchups.
+- **Offene Fragen:** volle Chain mit Priorität (L1 Rest, #82), Schadensverteilung und Zielwahl (L8, L11, L12: Bot),
+  Phasen-Auslöser und Besitzer/Kontrolleur (L29, L32: Parser), L25/L26/L37 gering.
+
 ## 2026-12-18 · #75 / PR #80 · Regel-Fix L4 + L33: Schlachtfeld-Fähigkeiten, Schlachtfeld zufällig aus drei
 
 - **Ziel:** Lücke L4 (170.8–170.10, 190.6: Schlachtfelder haben Fähigkeiten, `Battlefield.card` war wirkungslos)
