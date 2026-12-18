@@ -2067,9 +2067,11 @@ class Game:
         for g in [g for g in self.players[p].gear if g.script.on(event)]:
             if self.winner is not None:
                 return
-            self._src_gear = g
-            self._resolve(p, g.script.on(event), source=g.card, combat_bf=g.loc if g.loc >= 0 else None)
-            self._src_gear = None
+            prev, self._src_gear = self._src_gear, g
+            try:
+                self._resolve(p, g.script.on(event), source=g.card, combat_bf=g.loc if g.loc >= 0 else None)
+            finally:
+                self._src_gear = prev
 
     def _gear_trigger(self, p: int, event: str, loc: int) -> None:
         """Auslöser von DEPLOY-Ausrüstung an einem Schlachtfeld ("When you hold here" ...)."""
