@@ -132,18 +132,18 @@ python scripts/rueckwaertstest.py            # Parser-Stand vor einem Set gegen 
 
 ## Messbasis
 
-Einzige Referenz für Vergleiche: **Commit `7a10aeb`** (Regel-Fix SHIELD/ASSAULT + Kampfsieg, #65 / PR #68;
-von Kemal am 17.12.2026 übernommen, weil regelrichtig; seitdem gilt die Übernahmeregel für Regel-Fixes). Messdatei
-`results/messung_7a10aeb.json`; Vorgänger `a34a18b` (= Werte von `cf79be0`) in `results/messung_a34a18b.json`. LookaheadBot, 40 Partien, 24 Legenden, reproduzierbar mit
+Einzige Referenz für Vergleiche: **Commit `41b11bc`** (Regel-Fix Ausrüstung bleibt + Entfernung trifft Basis,
+#70 / PR #76, nach der Übernahmeregel für Regel-Fixes). Messdatei `results/messung_41b11bc.json`; Vorgänger
+`7a10aeb` (#65 / PR #68) und `a34a18b` (= Werte von `cf79be0`) in `results/messung_<hash>.json`. LookaheadBot, 40 Partien, 24 Legenden, reproduzierbar mit
 `python scripts/messung.py`. Wird eine Änderung übernommen, ersetzt ihr Messwert diese Tabelle
 (neuer Hash, Messdatei `results/messung_<hash>.json`). `--schnell` (GreedyBot) ist nur Vorprüfung
 und entscheidet nichts.
 
-| Messung (LookaheadBot, 40 Partien, Commit `7a10aeb`) | Seed 1 | Seed 2 |
+| Messung (LookaheadBot, 40 Partien, Commit `41b11bc`) | Seed 1 | Seed 2 |
 |---|---|---|
-| `matchups.py`: Matchup-r / MAE / Feld-r | +0,19 / 22,5 / +0,39 | +0,19 / 22,5 / +0,43 |
-| `validate.py`: Spearman vs. echte Siegquoten | +0,38 | +0,44 |
-| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +1,2 % / +0,7 % / +0,8 % | +1,2 % / +0,7 % / +0,7 % |
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,20 / 21,5 / +0,40 | +0,20 / 21,6 / +0,42 |
+| `validate.py`: Spearman vs. echte Siegquoten | +0,45 | +0,45 |
+| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +1,5 % / +0,7 % / +1,0 % | +1,6 % / +0,7 % / +1,0 % |
 | `gold_set.py` (Hauptkennzahl Stufe 2, #50): Gold-Karten korrekt, bekannte Sets / Radiance (zurückgehalten) | 12/40 (30 %) / 3/20 (15 %) | |
 | `parser_coverage.py` (Nebenwert, ehrliche Zählung): Turnierlisten / je Karte | 66,3 % / 44,5 % (alte Zählung 90,9 % / 63,5 %) | |
 
