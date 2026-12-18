@@ -858,6 +858,13 @@ class Game:
         return bool(self._removal_targets(p, None, {"base_only": True}, ok=lambda u: self.might(u) <= mm))
 
     def _effects_have_use(self, p: int, effs: list, combat_bf: int | None) -> bool:
+        self._pruefung += 1                       # nur prüfen: DEFLECT nicht bezahlen (L14)
+        try:
+            return self._effects_have_use_(p, effs, combat_bf)
+        finally:
+            self._pruefung -= 1
+
+    def _effects_have_use_(self, p: int, effs: list, combat_bf: int | None) -> bool:
         enemies_bf = ([u for bf in self.battlefields for u in bf.units_of(1 - p)] if combat_bf is None
                       else self.battlefields[combat_bf].units_of(1 - p))
         for kind, prm in effs:
@@ -890,6 +897,13 @@ class Game:
         return False
 
     def _spell_has_use(self, p: int, card: Card, combat_bf: int | None) -> bool:
+        self._pruefung += 1                       # nur prüfen: DEFLECT nicht bezahlen (L14)
+        try:
+            return self._spell_has_use_(p, card, combat_bf)
+        finally:
+            self._pruefung -= 1
+
+    def _spell_has_use_(self, p: int, card: Card, combat_bf: int | None) -> bool:
         """Zauber/Ausrüstung nur anbieten, wenn mindestens ein Effekt ein Ziel hat."""
         sc = script_for(card)
         if is_gear(card):
@@ -1305,7 +1319,7 @@ class Game:
         plan = self._payment_plan(p, 0, x, ())
         if plan is None:
             return []
-        if self._aufloesung:
+        if self._aufloesung and not self._pruefung:
             self._pay(p, plan)
         return [u for u in defl if u.kw("DEFLECT") == x]
 
@@ -1806,7 +1820,10 @@ class Game:
               and self._effects_have_use(p, script_for(c).on("resolve"), bf)]
         if cs:
             c = max(cs, key=lambda c: c.energy + 1.5 * c.power)
-            self._pay(p, self._payment_plan(p, 0, c.power, c.domains))
+            plan = self._payment_plan(p, 0, c.power, c.domains)
+            if plan is None:
+                return
+            self._pay(p, plan)
             ps.trash.remove(c)
             self._resolve(p, script_for(c).on("resolve"), source=c, combat_bf=bf)
             ps.library.insert(0, c)
@@ -1905,6 +1922,7 @@ class Game:
     _src_gear = None   # Ausrüstung, deren Effekt gerade aufgelöst wird ("return this")
     _locked = None     # L1: beim Spielen gewählte Ziele (uids), gelten bis zur Auflösung (191.3.a)
     _lock_src = None   # L1: der Zauber, für den die festen Ziele gelten
+    _pruefung = 0             # L14: >0 während reiner Nutzbarkeitsprüfungen
     _aufloesung = 0           # L14: >0 während Effekte aufgelöst werden (dann wird DEFLECT bezahlt)
     _kampf_bf = frozenset()   # L20: Schlachtfelder mit laufendem Showdown/Kampf (Kontrolle fest, 190.4.b)
 
