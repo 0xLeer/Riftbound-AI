@@ -255,7 +255,8 @@ L8, L27, L28, L11, L36, L12–L14, L24, dann die geringen.
   Vilemaw's Lair sperrt nur die normale Bewegung, nicht Effekte, die zur Basis bewegen.
 - **Noch offen (Entscheidungen statt Regeln):** L8 (Schadensverteilung), L11 (Zielwahl), L12 (Bewegung von
   mehreren Orten) brauchen Spieler-Entscheidungen und damit Bot-Arbeit; L25, L26, L32, L37 gering.
-  L29 hängt am Parser (siehe Tabelle).
+  L29 und L32 hängen am Parser: die betroffenen Karten (Phasen-Auslöser, Kontrollwechsel wie Hostile Takeover,
+  Possession) werden nicht erkannt.
 
 ## Dokumentierte, bewusste Vereinfachungen (keine Lücken im Sinne dieser Liste)
 EQUIP ohne Kosten (962–972, PROJEKT #8, gemessen und verworfen); WEAPONMASTER kostenlos (1420–1423);
