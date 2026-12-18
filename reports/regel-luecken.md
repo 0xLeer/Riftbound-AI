@@ -17,42 +17,42 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 
 | # | Regel | engine.py | Art | Auswirkung (vermutet) |
 |---|---|---|---|---|
-| L1 | 325–340 Chains, Priorität | 986–1030 (`_offer_counter`), 991, 1057–1062 | fehlt | **hoch**: reaktive Decks unterschätzt, Aggro relativ überschätzt |
+| L1 | 325–340 Chains, Priorität | 986–1030 (`_offer_counter`), 991, 1057–1062 | ~~fehlt~~ Teil behoben | **teilweise behoben** (#77): Reaktionsfenster auf Entfernungszauber, Ziele beim Spielen fest; volle Chain mit Priorität fehlt weiter |
 | L2 | 814.1.c Shield / 807.1.c Assault bei der Tödlichkeit | 1754–1759 (`_lethal`), 1858–1868 (`_assign`), 1870–1877 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
 | L3 | 191.3.a Zielwahl; Ziele auch in der Basis | 1075–1083 (`_enemy_targets`), 1176–1178, 806–825 | ~~falsch~~ behoben | **behoben** in #70 (Regel-Fix-PR) |
 | L4 | 170.8–170.10, 190.6 Schlachtfeld-Fähigkeiten | 166–172, 257, 291 (`Battlefield.card` nie gelesen) | ~~fehlt~~ Teil behoben | **teilweise behoben** in PR #80 (#75): 22 Schlachtfelder (ca. 2/3 der Schlachtfeld-Plätze in Turnierlisten) in `riftbound/battlefields.py`; übrige ohne Wirkung |
-| L5 | 806.1.c.2 / 813.1.c.2 Fähigkeiten mit ACTION/REACTION im Showdown | 739–754 (`ability_actions`), 1839–1856 | fehlt | mittel: Ausrüstungs- und Fähigkeitsdecks (Ornn) unterschätzt |
+| L5 | 806.1.c.2 / 813.1.c.2 Fähigkeiten mit ACTION/REACTION im Showdown | 739–754 (`ability_actions`), 1839–1856 | ~~fehlt~~ behoben | **behoben** in PR #81 (#77); Wirkung gering, weil der Parser kaum ACTION/REACTION-Fähigkeiten mit Effekt erkennt (nur Azir) |
 | L6 | 719.5, 459.1 Ausrüstung bleibt beim Tod der Einheit | 1751 (`_kill`), 1198, 1486, 1496, 1513, 1619 | ~~falsch~~ behoben | **behoben** in #70 (Regel-Fix-PR) |
 | L7 | 468.3.a/d Kampf gewonnen nur bei alleinigem Überleben | 1904–1907 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
 | L8 | 467.2.c Schadensverteilung durch den Spieler | 1858–1868 (`_assign`) | vereinfacht | mittel: tötet immer möglichst viele, nie gezielt die wertvollste Einheit |
 | L9 | 316.5.b, 335 kein Spielfenster am Zugende | 499–508 (`end_turn`), 1829–1837 | ~~falsch~~ behoben | **behoben** in PR #79 (#74) |
-| L10 | Verteidigungs-Auslöser ("when I defend") | 1805–1808; `effects.py:501` | fehlt | mittel: Verteidiger-Karten wirken nie |
+| L10 | Verteidigungs-Auslöser ("when I defend") | 1805–1808; `effects.py:501` | ~~fehlt~~ behoben | **behoben**: "When I (attack or) defend" lösen aus, Verteidiger-Auslöser vor Angreifer-Auslösern (466.2.d.1, 340.1) |
 | L11 | 191.3.a / 191.5.c übrige Zielwahl per Faustregel | 1085–1089, 1110, 1171–1194, 1238, 1310, 1489 | vereinfacht | unklar: Kontrolle und Pump-Tricks eher geschwächt |
 | L12 | 144.3.b Bewegung mehrerer Einheiten von verschiedenen Orten | 716–729 | vereinfacht | gering–mittel: Ganking- und Breitdecks |
-| L13 | 811.1.b Hidden ignoriert die Grundkosten (auch Power) | 900–904, 707, 852 | falsch | gering–mittel: Hidden-Decks zahlen doppelt |
-| L14 | 809.1.c Deflect = Zusatzkosten | 1082–1083 | falsch | gering–mittel, Richtung unklar |
-| L15 | 468.1.a.1 Combat Cleanup heilt alle Einheiten | 1902–1903 | falsch | gering |
-| L16 | 468.3.a Sieg, wenn eine Seite im Showdown verschwindet | 1883–1893 | falsch | gering: Draven, Kha'Zix verlieren Auslöser |
-| L17 | 473.2.c Erobern höchstens einmal je Zug | 552–553, 1886–1892, 1912–1918 | falsch | gering |
-| L18 | 812.1.c Legion zählt nur Karten des laufenden Zugs | 469–471, 631–643, 1020–1023 | falsch | gering |
-| L19 | 811.1.b Hidden erst ab dem Folgezug, auch im Showdown | 1851–1855 | falsch | gering |
-| L20 | 190.4.b, 323.5 Kontrolle ändert sich nicht im Showdown | 1793–1798 (`_check_deaths`) | falsch | gering |
-| L21 | 432.3 Burn Out wiederholt sich bei leerem Deck und Abfall | 534–541 | falsch | sehr gering |
-| L22 | 194.2, 323.1 Sieg erst im Cleanup, mehr Punkte als der Gegner | 546–549 (`_gain_points`) | vereinfacht | im 1v1 praktisch keine |
-| L23 | Randfälle Keywords und Ausrüstung | 134–135, 482, 952, 1572, 1082, 1635, 1682, 1861–1868 | falsch | gering (Details unten) |
-| L24 | 712–715 Bonus Damage, 820 Repeat | nicht vorhanden | fehlt | unklar (Repeat z. B. Azir) |
+| L13 | 811.1.b Hidden ignoriert die Grundkosten (auch Power) | 900–904, 707, 852 | ~~falsch~~ behoben | **behoben** |
+| L14 | 809.1.c Deflect = Zusatzkosten | 1082–1083 | ~~falsch~~ behoben | **behoben**: DEFLECT-Ziel nur gegen X Power, bezahlt beim Auflösen (vereinfacht: nicht beim Ausspielen) |
+| L15 | 468.1.a.1 Combat Cleanup heilt alle Einheiten | 1902–1903 | ~~falsch~~ behoben | **behoben** |
+| L16 | 468.3.a Sieg, wenn eine Seite im Showdown verschwindet | 1883–1893 | ~~falsch~~ behoben | **behoben** |
+| L17 | 473.2.c Erobern höchstens einmal je Zug | 552–553, 1886–1892, 1912–1918 | ~~falsch~~ behoben | **behoben** (auch Hold-Auslöser nur beim Werten) |
+| L18 | 812.1.c Legion zählt nur Karten des laufenden Zugs | 469–471, 631–643, 1020–1023 | ~~falsch~~ behoben | **behoben** |
+| L19 | 811.1.b Hidden erst ab dem Folgezug, auch im Showdown | 1851–1855 | ~~falsch~~ behoben | **behoben** |
+| L20 | 190.4.b, 323.5 Kontrolle ändert sich nicht im Showdown | 1793–1798 (`_check_deaths`) | ~~falsch~~ behoben | **behoben** |
+| L21 | 432.3 Burn Out wiederholt sich bei leerem Deck und Abfall | 534–541 | ~~falsch~~ behoben | **behoben** |
+| L22 | 194.2, 323.1 Sieg erst im Cleanup, mehr Punkte als der Gegner | 546–549 (`_gain_points`) | ~~vereinfacht~~ behoben | **behoben**: Sieg nur mit mehr Punkten als der Gegner (474) |
+| L23 | Randfälle Keywords und Ausrüstung | 134–135, 482, 952, 1572, 1082, 1635, 1682, 1861–1868 | ~~falsch~~ Teil behoben | **teilweise behoben**: SHIELD/ASSAULT addiert, TEMPORARY an angehängter Ausrüstung inaktiv, Stun verbietet Bewegen nicht. Kein Fehler: "can't be chosen" (Kartentext nennt Fähigkeiten) und Vex `cant_move` (Kartentext) |
+| L24 | 712–715 Bonus Damage, 820 Repeat | nicht vorhanden | ~~fehlt~~ Teil behoben | **teilweise behoben**: REPEAT mit Energie/Power-Kosten (bezahlt, wenn möglich und sinnvoll); Bonus Damage, "REPEAT — Discard" und mehrfache REPEAT-Kosten fehlen |
 | L25 | 347.2.a Showdown endet erst nach allen Pässen | 39, 1812 (`MAX_SHOWDOWN_STEPS = 8`) | vereinfacht | gering (Schutzgrenze) |
 | L26 | 356.4.e Spieler wählt Reihenfolge der Rabatte | 622–657 (`cost`) | vereinfacht | gering |
-| L27 | 143.2.c Might darf auf 0 fallen (Verkleinern ohne Untergrenze 1) | 1343–1352 (`_fx_shrink`, `_fx_shrink_all`) | falsch | gering–mittel: reaktive Mind-Decks (Frigid Touch u. a.) |
-| L28 | 190.3.a, 452 Kampf auch durch Ziehen, Token "here", Tausch, Blink | 1727–1736, 1391–1407, 1437–1455, 1769–1777 | fehlt | gering–mittel |
-| L29 | 315.2.a, 316.4, 317.1.a, 390 Phasen- und verzögerte Auslöser | 476–536, `effects.py:540–556` | fehlt | mittel: ~30 Karten, Voraussetzung für Teile von L4 |
-| L30 | 819.1.b–d Quick-Draw im Showdown | 1892–1909, `effects.py:22` | fehlt | gering–mittel: Ausrüstungsdecks |
-| L31 | 321, 158.3 kein Cleanup während der Auflösung | 1105, 1221, 1705 | falsch | gering |
+| L27 | 143.2.c Might darf auf 0 fallen (Verkleinern ohne Untergrenze 1) | 1343–1352 (`_fx_shrink`, `_fx_shrink_all`) | ~~falsch~~ behoben | **behoben** (Might nicht unter 0 geführt, 143.2.c.1 vereinfacht) |
+| L28 | 190.3.a, 452 Kampf auch durch Ziehen, Token "here", Tausch, Blink | 1727–1736, 1391–1407, 1437–1455, 1769–1777 | ~~fehlt~~ behoben | **behoben**: nach jeder Aktion und der Beginning Phase umkämpfte Felder prüfen |
+| L29 | 315.2.a, 316.4, 317.1.a, 390 Phasen- und verzögerte Auslöser | 476–536, `effects.py:540–556` | fehlt | offen: Engine-Haken allein wirkt nicht, nur 2 von 13 Karten haben einen erkannten Effekt (beide ohne Bedingung) -> Parser-Arbeit |
+| L30 | 819.1.b–d Quick-Draw im Showdown | 1892–1909, `effects.py:22` | ~~fehlt~~ behoben | **behoben** (auch Jax); Reaction-Timing außerhalb von Showdowns fehlt |
+| L31 | 321, 158.3 kein Cleanup während der Auflösung | 1105, 1221, 1705 | ~~falsch~~ behoben | **behoben**: Tode und Showdowns erst nach der vollständigen Auflösung |
 | L32 | 127, 182, 191.2 Besitzer ≠ Kontrolleur | `Unit.owner` (108) | fehlt | gering |
 | L33 | 487.5 Schlachtfeld zufällig aus drei | `meta.py:63`, 257 | ~~falsch~~ behoben | **behoben** in PR #80 (#75) |
-| L34 | 811.1.d.2 verdeckter Zauber zielt nur am eigenen Schlachtfeld | 717–723, 1016–1023 | falsch | gering |
-| L35 | 187 Token-Eigenschaften (Bird DEFLECT, Tags) | 46–54, `effects.py:342–344` | falsch | gering |
-| L36 | 831 Disarm | `effects.py:23–24` | fehlt | gering–mittel (nur Radiance) |
+| L34 | 811.1.d.2 verdeckter Zauber zielt nur am eigenen Schlachtfeld | 717–723, 1016–1023 | ~~falsch~~ behoben | **behoben** |
+| L35 | 187 Token-Eigenschaften (Bird DEFLECT, Tags) | 46–54, `effects.py:342–344` | ~~falsch~~ behoben | **behoben** |
+| L36 | 831 Disarm | `effects.py:23–24` | ~~fehlt~~ behoben | **behoben**; verliehenes DISARM ("Your Mechs have DISARM") fehlt (Parser) |
 | L37 | 107.3.f, 128 verdeckte Karten privat (Bot-Ebene) | `determinize` 306–313 | falsch | gering |
 
 ## Details
@@ -254,6 +254,20 @@ L8, L27, L28, L11, L36, L12–L14, L24, dann die geringen.
   Matchup-r +0,23 unverändert, Crossval-Skill Simulation +3,7 / +2,3 % → +3,6 / +1,9 %. Alte Übernahmeregel verletzt
   (Seed 1 Spearman −0,04), für Regel-Fixes kein Veto. Rest: Vilemaw's Lair sperrt nur die normale Bewegung zur Basis,
   nicht Effekte; die übrigen Schlachtfelder haben noch keine Wirkung.
+
+- **Regel-Fix-Paket (#77, PR #81: L1 Teil, L5, L10, L13–L24 Teile, L27, L28, L30, L31, L34–L36):** gemessen
+  `10a0bd6` → `cb68c46`: Matchup-r +0,23 / +0,23 → +0,25 / +0,24, MAE 20,7 / 21,3 → 19,0 / 19,2, Feld-r +0,41 / +0,43 →
+  +0,44 / +0,45, Spearman +0,38 / +0,51 → +0,44 / +0,48, Crossval-Skill Simulation +3,6 / +1,9 % → +4,8 / +4,3 %.
+  Alte Übernahmeregel ebenfalls erfüllt. Gold-Set 12/40, 3/20 → 12/40, 4/20.
+  je Lücke Tests in `tests/test_regel_verteidigung_might.py`, `tests/test_regel_showdown_faehigkeiten.py`,
+  `tests/test_regel_kleine_luecken.py`, `tests/test_regel_chain.py` (schlagen auf altem Code fehl). Bekannte Reste:
+  Might wird bei 0 abgeschnitten statt negativ geführt (143.2.c.1); QUICK-DRAW nur im Showdown,
+  nicht in anderen Reaktionsfenstern; verliehenes DISARM; DEFLECT wird nicht addiert (809.2);
+  Vilemaw's Lair sperrt nur die normale Bewegung, nicht Effekte, die zur Basis bewegen.
+- **Noch offen (Entscheidungen statt Regeln):** L8 (Schadensverteilung), L11 (Zielwahl), L12 (Bewegung von
+  mehreren Orten) brauchen Spieler-Entscheidungen und damit Bot-Arbeit; L25, L26, L32, L37 gering.
+  L29 und L32 hängen am Parser: die betroffenen Karten (Phasen-Auslöser, Kontrollwechsel wie Hostile Takeover,
+  Possession) werden nicht erkannt.
 
 ## Dokumentierte, bewusste Vereinfachungen (keine Lücken im Sinne dieser Liste)
 EQUIP ohne Kosten (962–972, PROJEKT #8, gemessen und verworfen); WEAPONMASTER kostenlos (1420–1423);

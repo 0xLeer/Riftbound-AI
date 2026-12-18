@@ -12,7 +12,7 @@ from __future__ import annotations
 import random
 
 from .effects import script_for
-from .engine import Activate, Empower, Game, Hide, Move, Pass, PlayCard, UseLegend, is_gear, is_spell, is_unit_card
+from .engine import Activate, Empower, Game, GearInst, Hide, Move, Pass, PlayCard, UseLegend, is_gear, is_spell, is_unit_card
 
 CHEAP_VALUE = {"draw", "channel", "tokens", "gold", "ready_runes", "loot", "extra_turn", "opp_discard", "mirror"}
 REMOVAL = {"kill", "bounce", "damage", "displace", "fight", "bounce_both", "damage_all", "stun", "shrink_all"}
@@ -228,25 +228,45 @@ class GreedyBot:
         base = game.combat_value(p, i)
         best, best_gain = None, self.SHOWDOWN_THRESHOLD
         for a in options:
-            gain = self._estimate(game, p, i, a) - base
-            cost = 0.4 * (a.card.energy + a.card.power)
-            if {k for k, _ in script_for(a.card).on("resolve")} & {"draw", "loot"}:
+            if isinstance(a, Activate):              # Fähigkeit im Showdown (L5)
+                ab = game.ability_of(p, a)
+                if ab is None:
+                    continue
+                effs = ab["effects"]
+                gain = self._estimate(game, p, i, a, effs) - base
+                cost = 0.4 * (ab["energy"] + ab["power"])
+            else:
+                effs = script_for(a.card).on("resolve")
+                gain = self._estimate(game, p, i, a) - base
+                cost = 0.4 * (a.card.energy + a.card.power)
+            if {k for k, _ in effs} & {"draw", "loot"}:
                 cost -= 1.0          # Karte ersetzt sich selbst
             if gain - cost > best_gain:
                 best, best_gain = a, gain - cost
         return best
 
-    def _estimate(self, game: Game, p: int, i: int, a: PlayCard) -> float:
-        """Kampfwert nach dem Zauber, grob über temporäre Änderungen geschätzt."""
+    def _estimate(self, game: Game, p: int, i: int, a, effs=None) -> float:
+        """Kampfwert nach dem Zauber (oder den Effekten effs einer Fähigkeit), grob über temporäre
+        Änderungen geschätzt."""
         bf = game.battlefields[i]
         mine, theirs = bf.units_of(p), bf.units_of(1 - p)
         saved = [(u, u.temp, u.stunned) for u in mine + theirs]
         removed = []
         try:
-            if is_unit_card(a.card):
+            if effs is None and is_unit_card(a.card):
                 return game.combat_value(p, i) + game.might_card(a.card) if hasattr(game, "might_card") \
                     else game.combat_value(p, i) + a.card.might * 0.8
-            for kind, prm in script_for(a.card).on("resolve"):
+            if effs is None and is_gear(a.card):     # QUICK-DRAW: probeweise an die beste Einheit hier (L30)
+                t = game._best_friendly(p, i)
+                if t is None:
+                    return game.combat_value(p, i)
+                gi = GearInst(a.card)
+                t.gear.append(gi)
+                try:
+                    return game.combat_value(p, i)
+                finally:
+                    t.gear.remove(gi)
+            for kind, prm in (script_for(a.card).on("resolve") if effs is None else effs):
                 if kind in ("pump", "pump_shrink") and mine:
                     max(mine, key=lambda u: (not u.stunned, game.might(u))).temp += prm["n"]
                 if kind in ("shrink", "pump_shrink") and theirs:

@@ -132,20 +132,21 @@ python scripts/rueckwaertstest.py            # Parser-Stand vor einem Set gegen 
 
 ## Messbasis
 
-Einzige Referenz für Vergleiche: **Commit `10a0bd6`** (Regel-Fix Schlachtfeld-Fähigkeiten + Schlachtfeld aus drei,
-#75 / PR #80, nach der Übernahmeregel für Regel-Fixes). Messdatei `results/messung_10a0bd6.json`; Vorgänger `7f23cce`
+Einzige Referenz für Vergleiche: **Commit `cb68c46`** (Regel-Fix-Paket L1 Teil und kleine Lücken,
+#77 / PR #81, nach der Übernahmeregel für Regel-Fixes). Messdatei `results/messung_cb68c46.json`; Vorgänger `10a0bd6`
+(#75 / PR #80), `7f23cce`
 (#74 / PR #79), `41b11bc`
 (#70 / PR #76), `7a10aeb` (#65 / PR #68) und `a34a18b` (= Werte von `cf79be0`) in `results/messung_<hash>.json`. LookaheadBot, 40 Partien, 24 Legenden, reproduzierbar mit
 `python scripts/messung.py`. Wird eine Änderung übernommen, ersetzt ihr Messwert diese Tabelle
 (neuer Hash, Messdatei `results/messung_<hash>.json`). `--schnell` (GreedyBot) ist nur Vorprüfung
 und entscheidet nichts.
 
-| Messung (LookaheadBot, 40 Partien, Commit `10a0bd6`) | Seed 1 | Seed 2 |
+| Messung (LookaheadBot, 40 Partien, Commit `cb68c46`) | Seed 1 | Seed 2 |
 |---|---|---|
-| `matchups.py`: Matchup-r / MAE / Feld-r | +0,23 / 20,7 / +0,41 | +0,23 / 21,3 / +0,43 |
-| `validate.py`: Spearman vs. echte Siegquoten | +0,38 | +0,51 |
-| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +3,6 % / +0,7 % / +2,9 % | +1,9 % / +0,7 % / +1,4 % |
-| `gold_set.py` (Hauptkennzahl Stufe 2, #50): Gold-Karten korrekt, bekannte Sets / Radiance (zurückgehalten) | 12/40 (30 %) / 3/20 (15 %) | |
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,25 / 19,0 / +0,44 | +0,24 / 19,2 / +0,45 |
+| `validate.py`: Spearman vs. echte Siegquoten | +0,44 | +0,48 |
+| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +4,8 % / +0,7 % / +4,1 % | +4,3 % / +0,7 % / +3,6 % |
+| `gold_set.py` (Hauptkennzahl Stufe 2, #50): Gold-Karten korrekt, bekannte Sets / Radiance (zurückgehalten) | 12/40 (30 %) / 4/20 (20 %) | |
 | `parser_coverage.py` (Nebenwert, ehrliche Zählung): Turnierlisten / je Karte | 66,3 % / 44,5 % (alte Zählung 90,9 % / 63,5 %) | |
 
 Die Simulation hat keine Vorhersagekraft für Matchups: kreuzvalidiert kaum besser als pauschal 50 %.

@@ -70,6 +70,11 @@ def _bf(m) -> dict:
     return {}
 
 
+def _min1(m) -> dict:
+    """"... -X Might, to a minimum of 1 Might": Untergrenze 1; sonst darf Might auf 0 fallen (L27, 143.2.c)."""
+    return {"min1": True} if re.search(r"to a minimum of 1 might", m.string[m.end():], re.I) else {}
+
+
 def pat(rx: str):
     def deco(fn):
         PATTERNS.append((re.compile(rx, re.I), fn))
@@ -139,10 +144,10 @@ def _p(m): return ("might_damage", {"src": "me" if m[1].lower() == "my" else "fr
 def _p(m): return ("fight", {})
 
 @pat(r"give enemy units( there| here)? -(\d+) might")
-def _p(m): return ("shrink_all", {"n": int(m[2]), "here": bool(m[1])})
+def _p(m): return ("shrink_all", {"n": int(m[2]), "here": bool(m[1]), **_min1(m)})
 
 @pat(r"give (?:a unit|an enemy unit|it) -(\d+) might")
-def _p(m): return ("shrink", {"n": int(m[1])})
+def _p(m): return ("shrink", {"n": int(m[1]), **_min1(m)})
 
 @pat(r"give your ([a-z]+?)s \+(\d+) might this turn")
 def _p(m): return ("pump_all", {"n": int(m[2]), "tag": m[1].title()})
@@ -154,7 +159,7 @@ def _p(m): return ("pump", {"n": int(m[1]), "count": 2})
 def _p(m): return ("pump_all", {"n": int(m[1] or m[2] or m[3])})
 
 @pat(r"give (?:a|another|a friendly|another friendly) unit \+(\d+) might this turn and another unit -(\d+) might")
-def _p(m): return ("pump_shrink", {"n": int(m[1]), "m": int(m[2])})
+def _p(m): return ("pump_shrink", {"n": int(m[1]), "m": int(m[2]), **_min1(m)})
 
 @pat(r"give (?:a unit|a friendly unit|another friendly unit|another unit|the friendly unit|it) \+(\d+) might")
 def _p(m): return ("pump", {"n": int(m[1])})
@@ -543,7 +548,9 @@ TRIGGERS = [
     (r"^when you play (?:me|this)(?: from face down)?(?: on your turn)?(?: to a battlefield)?,?", ["play"]),
     (r"^when (?:i|this) enters?(?: from face down)?(?: on your turn)?(?: at a battlefield)?,?", ["play"]),  # Legacy-Wortlaut
     (r"^when (?:i|you) conquer(?: here)?,?", ["conquer"]),
-    (r"^when i attack(?: or defend)?,?", ["attack"]),
+    (r"^when i attack or defend,?", ["attack", "defend"]),                # Regel 383.4.e/f (L10)
+    (r"^when i attack,?", ["attack"]),
+    (r"^when i defend,?", ["defend"]),
     (r"^when i hold|^when you hold here,?", ["hold"]),
     (r"^when one or more friendly units attack here,?", ["attack"]),        # DEPLOY-Ausrüstung
     (r"^when i move from a location,?", ["move_from"]),
