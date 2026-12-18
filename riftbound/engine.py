@@ -1034,10 +1034,61 @@ class Game:
             return True
         for u in self.all_units(p):
             self._trigger(u, "spell_cast", loc=self.location(u))
-        self._resolve(p, sc.on("resolve"), source=card, combat_bf=combat_bf)
+        locked = self._reaction_window(p, card, sc.on("resolve")) if combat_bf is None else None
+        prev, self._locked = self._locked, locked
+        try:
+            self._resolve(p, sc.on("resolve"), source=card, combat_bf=combat_bf)
+        finally:
+            self._locked = prev
         ps.trash.append(card)
         self.legends[p].on_card_played(card, None, False)
         return True
+
+    # Schutz-Reaktionen, die der Gegner auf einen Entfernungszauber spielen kann (L1)
+    PROTECT = {"pump", "prevent", "temp_kw", "save", "pump_if_alone"}
+
+    def _reaction_window(self, caster: int, spell: Card, effs: list) -> set | None:
+        """Reaktionsfenster auf einen Zauber außerhalb des Showdowns (L1, #75; Chain 327–340, 813).
+
+        Ziele werden beim Spielen gewählt (191.3.a): eine Probe-Auflösung auf einer Kopie zeigt, welche
+        gegnerischen Einheiten der Zauber trifft; diese uids gelten bei der echten Auflösung als feste
+        Ziele (Rückgabe). Bevor der Zauber auflöst, darf der Gegner eine REACTION spielen, die eine
+        getroffene Einheit rettet (Schutz, Pump, Prevent, zurück zur Basis). Darauf kann der Zaubernde
+        wie bei jedem Zauber kontern (`_offer_counter`). Mindestentscheidung (keine Bot-Logik): die
+        günstigste Reaktion, die laut Probe eine Einheit rettet, wenn die gerettete Einheit mindestens
+        so viel wert ist wie die Reaktion kostet."""
+        responder = 1 - caster
+        if not self.bots or self.bots[responder] is None or not ({k for k, _ in effs} & REMOVAL):
+            return None
+        vorher = {u.uid: u.damage for u in self.all_units(responder)}
+        probe = self.clone()
+        probe._resolve(caster, effs, source=spell, combat_bf=None)
+        nachher = {u.uid: u for u in probe.all_units(responder)}
+        weg = {uid for uid in vorher if uid not in nachher}
+        getroffen = weg | {uid for uid, u in nachher.items() if uid in vorher and
+                           (u.damage > vorher[uid] or u.stunned)}
+        if not weg:
+            return getroffen or None
+        ps = self.players[responder]
+        opts = sorted({c.name: c for c in ps.hand
+                       if is_spell(c) and script_for(c).speed == "reaction" and self.can_pay(responder, c)
+                       and {k for k, _ in script_for(c).on("resolve")} & self.PROTECT}.values(),
+                      key=lambda c: c.energy + c.power)
+        ziel = next(u for u in self.all_units(responder) if u.uid in weg)
+        loc = self.location(ziel)
+        for c in opts:
+            test = self.clone()
+            if not test.play_card(responder, PlayCard(c), combat_bf=loc if loc >= 0 else None):
+                continue
+            test._locked = getroffen
+            test._resolve(caster, effs, source=spell, combat_bf=None)
+            gerettet = [u for u in test.all_units(responder) if u.uid in weg]
+            if gerettet and sum(u.value for u in gerettet) >= c.energy + c.power:
+                self.log(f"P{responder} antwortet auf {spell.name} mit {c.name}")
+                self.stats["reactions"] = self.stats.get("reactions", 0) + 1
+                self.play_card(responder, PlayCard(c), combat_bf=loc if loc >= 0 else None)
+                break
+        return getroffen
 
     def _offer_counter(self, responder: int, caster: int, spell: Card) -> bool:
         bot = self.bots[responder]
@@ -1125,6 +1176,8 @@ class Game:
         dort kein passendes Ziel steht. at_bf_only=True für Texte mit "at a battlefield"."""
         def legal(us):
             us = [u for u in us if ok is None or ok(u)]
+            if self._locked is not None:          # L1: nur die beim Spielen gewählten Ziele
+                us = [u for u in us if u.uid in self._locked]
             return [u for u in us if not u.has("untargetable") and not u.kw("DEFLECT")] or \
                    [u for u in us if not u.has("untargetable")]
         if combat_bf is not None:
@@ -1138,7 +1191,8 @@ class Game:
         """Ziele für Entfernung nach Ortsangabe im Text (L3, #70, Regel 191.3.a): ohne Angabe auch die
         Basis, "at a battlefield"/"here"/"there" nur Schlachtfelder, "in a base" nur die Basis."""
         if prm.get("base_only"):
-            us = [u for u in self.players[1 - p].base if ok is None or ok(u)]
+            us = [u for u in self.players[1 - p].base if (ok is None or ok(u)) and
+                  (self._locked is None or u.uid in self._locked)]
             return [u for u in us if not u.has("untargetable") and not u.kw("DEFLECT")] or \
                    [u for u in us if not u.has("untargetable")]
         return self._enemy_targets(p, combat_bf, at_bf_only=bool(prm.get("bf_only")), ok=ok)
@@ -1721,6 +1775,7 @@ class Game:
         self._check_deaths()
 
     _src_gear = None   # Ausrüstung, deren Effekt gerade aufgelöst wird ("return this")
+    _locked = None     # L1: beim Spielen gewählte Ziele (uids), gelten bis zur Auflösung (191.3.a)
 
     def _deploy_spot(self, p: int, wanted: int | None) -> int:
         """Schlachtfeld für DEPLOY-Ausrüstung: gewünschtes, sonst eins mit eigenen Einheiten/Kontrolle."""
