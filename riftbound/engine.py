@@ -2322,7 +2322,7 @@ class Game:
         """Teilmenge mit tödlichem Schaden <= total und größtem Gesamtwert (Gleichstand: mehr Einheiten,
         dann weniger verbrauchter Schaden). Bei sehr vielen Einheiten wie bisher die kleinsten zuerst."""
         kosten = [toedlich(u) for u in us]
-        if len(us) > 10:
+        if len(us) > 8:
             wahl, rest = [], total
             for u, k in sorted(zip(us, kosten), key=lambda x: x[1]):
                 if k <= rest:

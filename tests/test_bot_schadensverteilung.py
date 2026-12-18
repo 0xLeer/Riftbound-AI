@@ -41,3 +41,13 @@ def test_volle_toedliche_menge_und_rest(cards, spiel):
     # 467.2.c.3: höchstens eine Einheit bekommt weniger als tödlichen Schaden
     toedlich = [u for u in (a, b) if u.damage >= g.might(u)]
     assert len(toedlich) == 1 and a.damage + b.damage == 5
+
+
+def test_tank_zuerst_auch_wenn_billiger(cards):
+    # 815: TANK muss zuerst tödlichen Schaden bekommen, auch wenn eine andere Einheit wertvoller ist.
+    ds = [d for d in (auto_deck(cards, leg) for leg in legends(cards)) if d]
+    g = Game(ds[0], ds[1], seed=1)
+    tank = Unit(cards["Apprentice Smith"], 1, exhausted=False, temp_kw={"TANK": 1})
+    wert = Unit(cards["Mega-Mech"], 1, exhausted=False, damage=6)     # braucht noch 2
+    g._assign(2, [wert, tank])
+    assert tank.damage >= g.might(tank) and wert.damage == 6
