@@ -1035,11 +1035,12 @@ class Game:
         for u in self.all_units(p):
             self._trigger(u, "spell_cast", loc=self.location(u))
         locked = self._reaction_window(p, card, sc.on("resolve")) if combat_bf is None else None
-        prev, self._locked = self._locked, locked
+        prev = self._locked, self._lock_src
+        self._locked, self._lock_src = locked, card
         try:
             self._resolve(p, sc.on("resolve"), source=card, combat_bf=combat_bf)
         finally:
-            self._locked = prev
+            self._locked, self._lock_src = prev
         ps.trash.append(card)
         self.legends[p].on_card_played(card, None, False)
         return True
@@ -1060,35 +1061,40 @@ class Game:
         responder = 1 - caster
         if not self.bots or self.bots[responder] is None or not ({k for k, _ in effs} & REMOVAL):
             return None
-        vorher = {u.uid: u.damage for u in self.all_units(responder)}
-        probe = self.clone()
-        probe._resolve(caster, effs, source=spell, combat_bf=None)
-        nachher = {u.uid: u for u in probe.all_units(responder)}
-        weg = {uid for uid in vorher if uid not in nachher}
-        getroffen = weg | {uid for uid, u in nachher.items() if uid in vorher and
-                           (u.damage > vorher[uid] or u.stunned)}
-        if not weg:
-            return getroffen or None
         ps = self.players[responder]
         opts = sorted({c.name: c for c in ps.hand
                        if is_spell(c) and script_for(c).speed == "reaction" and self.can_pay(responder, c)
                        and {k for k, _ in script_for(c).on("resolve")} & self.PROTECT}.values(),
                       key=lambda c: c.energy + c.power)
+        if not opts:
+            return None                       # keine mögliche Antwort: Auflösung wie ohne Fenster
+
+        def zustand(g):
+            return {u.uid: (g.location(u), u.damage, u.stunned, u.temp, u.exhausted, u.buff)
+                    for u in g.all_units(responder)}
+        vorher = zustand(self)
+        probe = self.clone()
+        probe._resolve(caster, effs, source=spell, combat_bf=None)
+        nachher = zustand(probe)
+        weg = {uid for uid in vorher if uid not in nachher}
+        if not weg:
+            return None
+        getroffen = weg | {uid for uid, z in nachher.items() if uid in vorher and z != vorher[uid]}
         ziel = next(u for u in self.all_units(responder) if u.uid in weg)
         loc = self.location(ziel)
         for c in opts:
             test = self.clone()
             if not test.play_card(responder, PlayCard(c), combat_bf=loc if loc >= 0 else None):
                 continue
-            test._locked = getroffen
+            test._locked, test._lock_src = getroffen, spell
             test._resolve(caster, effs, source=spell, combat_bf=None)
             gerettet = [u for u in test.all_units(responder) if u.uid in weg]
             if gerettet and sum(u.value for u in gerettet) >= c.energy + c.power:
                 self.log(f"P{responder} antwortet auf {spell.name} mit {c.name}")
                 self.stats["reactions"] = self.stats.get("reactions", 0) + 1
                 self.play_card(responder, PlayCard(c), combat_bf=loc if loc >= 0 else None)
-                break
-        return getroffen
+                return getroffen              # Ziele bleiben fest, auch wenn sie jetzt geschützt sind
+        return None
 
     def _offer_counter(self, responder: int, caster: int, spell: Card) -> bool:
         bot = self.bots[responder]
@@ -1156,9 +1162,19 @@ class Game:
         for g in (u.gear if gear is None else gear):
             effs = effs + g.script.on(event)
         if effs:
-            self._resolve(u.owner, effs, source=u.card, combat_bf=loc if loc >= 0 else None, me=u)
+            prev, self._locked = self._locked, None    # feste Ziele gelten nur für den Zauber selbst (L1)
+            try:
+                self._resolve(u.owner, effs, source=u.card, combat_bf=loc if loc >= 0 else None, me=u)
+            finally:
+                self._locked = prev
 
     def _resolve(self, p: int, effects: list, source: Card, combat_bf: int | None, me: Unit | None = None) -> None:
+        if self._locked is not None and source is not self._lock_src:
+            prev, self._locked = self._locked, None    # Auslöser während der Auflösung: freie Zielwahl (L1)
+            try:
+                return self._resolve(p, effects, source, combat_bf, me)
+            finally:
+                self._locked = prev
         for kind, prm in effects:
             if self.winner is not None:
                 return
@@ -1776,6 +1792,7 @@ class Game:
 
     _src_gear = None   # Ausrüstung, deren Effekt gerade aufgelöst wird ("return this")
     _locked = None     # L1: beim Spielen gewählte Ziele (uids), gelten bis zur Auflösung (191.3.a)
+    _lock_src = None   # L1: der Zauber, für den die festen Ziele gelten
 
     def _deploy_spot(self, p: int, wanted: int | None) -> int:
         """Schlachtfeld für DEPLOY-Ausrüstung: gewünschtes, sonst eins mit eigenen Einheiten/Kontrolle."""

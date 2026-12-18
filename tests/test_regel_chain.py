@@ -87,3 +87,59 @@ def test_ohne_reaktion_wirkt_der_zauber(cards, decks):
     g.players[p].hand.append(zauber)
     assert g.play_card(p, PlayCard(zauber))
     assert ziel not in g.battlefields[0].units
+
+
+# ---------- Ergänzungen aus dem Review ----------
+
+def test_auslöser_waehrend_der_aufloesung_waehlen_frei(cards, decks):
+    # Feste Ziele gelten nur für den Zauber selbst; DEATHKNELL einer getöteten Einheit wählt frei.
+    g, p, o = _spiel(decks, cards)
+    rex = Unit(cards["Ruined Rex"], o, exhausted=False)    # DEATHKNELL: Deal 4 to an enemy unit
+    opfer = Unit(cards["Vanguard Sergeant"], p, exhausted=False)
+    g.battlefields[0].units += [rex, opfer]
+    g._locked, g._lock_src = {rex.uid}, cards["Final Spark"]
+    g._kill(rex)
+    assert opfer not in g.battlefields[0].units
+
+
+def test_vorher_betaeubte_einheit_wird_kein_neues_ziel(cards, decks):
+    g, p, o = _spiel(decks, cards)
+    ziel = Unit(cards["Vanguard Sergeant"], o, exhausted=False)
+    betaeubt = Unit(cards["Shipyard Skulker"], o, exhausted=False, stunned=True)
+    g.battlefields[0].units.append(ziel)
+    g.battlefields[1].units.append(betaeubt)
+    g.players[o].hand.append(cards["Ki Barrier"])
+    zauber = cards["Final Spark"]
+    g.players[p].hand.append(zauber)
+    assert g.play_card(p, PlayCard(zauber))
+    assert ziel in g.battlefields[0].units
+    assert betaeubt in g.battlefields[1].units and betaeubt.damage == 0
+
+
+def test_zaubernder_kontert_die_reaktion(cards, decks):
+    g, p, o = _spiel(decks, cards)
+    ziel = Unit(cards["Vanguard Sergeant"], o, exhausted=False)
+    g.battlefields[0].units.append(ziel)
+    g.players[o].hand.append(cards["Ki Barrier"])
+    g.players[p].hand.append(cards["Defy"])                 # Konter bis 4 Energie / 1 Power
+    zauber = cards["Final Spark"]
+    g.players[p].hand.append(zauber)
+    assert g.play_card(p, PlayCard(zauber))
+    assert cards["Defy"] in g.players[p].trash
+    assert ziel not in g.battlefields[0].units              # Reaktion gekontert, Zauber wirkt
+
+
+def test_ohne_passende_reaktion_unveraendert(cards, decks):
+    # Ohne mögliche Antwort darf das Fenster nichts ändern (gleiches Ergebnis, gleicher Zufall).
+    ergebnisse = []
+    for mit_bots in (False, True):
+        g, p, o = _spiel(decks, cards)
+        if not mit_bots:
+            g.bots = [None, None]
+        g.battlefields[0].units.append(Unit(cards["Vanguard Sergeant"], o, exhausted=False))
+        g.players[o].base.append(Unit(cards["Shipyard Skulker"], o, exhausted=False))
+        zauber = cards["Final Spark"]
+        g.players[p].hand.append(zauber)
+        g.play_card(p, PlayCard(zauber))
+        ergebnisse.append(([(u.card.name, u.damage) for u in g.all_units(o)], g.rng.getstate()))
+    assert ergebnisse[0] == ergebnisse[1]
