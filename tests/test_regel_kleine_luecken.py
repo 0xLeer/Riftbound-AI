@@ -191,3 +191,20 @@ def test_burn_out_wiederholt_sich(cards, decks):
     g.players[o].points = 5
     g._draw(p)
     assert g.players[o].points >= 8 and g.winner == o
+
+
+# ---------- L35: Token-Eigenschaften (187) ----------
+
+@pytest.mark.parametrize("prm, tag, kw", [
+    ({"count": 1, "might": 1, "tag": "Bird"}, "Bird", "DEFLECT"),          # 187.7
+    ({"count": 1, "might": 3, "tag": "Sprite", "temporary": True}, "Fae", None),   # 187.2
+    ({"count": 1, "might": 2, "sand": True}, "Shurima", None),             # 187.3
+    ({"count": 1, "might": 1, "tag": "Tentacle"}, "Bilgewater", None),     # 187.10
+])
+def test_token_eigenschaften(cards, decks, prm, tag, kw):
+    g, p, o = _spiel(decks)
+    g._fx_tokens(p, prm, None, None)
+    t = g._last_tokens[0]
+    assert tag in t.card.tags
+    if kw:
+        assert t.kw(kw)

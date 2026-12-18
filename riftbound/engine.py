@@ -44,14 +44,22 @@ SAND_SOLDIER = "Sand Soldier"
 _token_cache: dict = {}
 
 
+# Token-Eigenschaften nach 187 (L35): Typ-Tag und Keywords je Token-Art
+TOKEN_TAGS = {"Recruit": ("Recruit",), "Sprite": ("Fae",), "Mech": ("Mech",), "Bird": ("Bird",),
+              "Tentacle": ("Bilgewater",), SAND_SOLDIER: ("Shurima",)}
+TOKEN_KW = {"Bird": {"DEFLECT": 1}}
+
+
 def token_card(might: int, temporary: bool, name: str | None = None, tag: str | None = None) -> Card:
     key = (might, temporary, name, tag)
     if key not in _token_cache:
+        art = name or tag
         _token_cache[key] = Card(id=f"token-{might}{'t' if temporary else ''}{tag or ''}",
                                  name=name or (f"{tag} {might}" if tag else f"Token {might}"),
                                  set_id="token", card_type="Token Unit", domains=(), energy=0, power=0,
                                  might=might, text="TEMPORARY" if temporary else "", rarity=None,
-                                 tags=(tag,) if tag else ())
+                                 keywords=dict(TOKEN_KW.get(art, {})),
+                                 tags=TOKEN_TAGS.get(art, (tag,) if tag else ()))
     return _token_cache[key]
 
 
