@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand: 17.12.2026 (nach PR #68, #69, #71: Kurswechsel zu Regel-Fixes, eigene Übernahmeregel für Regel-Fixes). Status: **offen** / **in Arbeit** / **erledigt**.
+Stand: 18.12.2026 (nach Regel-Fix #70: Ausrüstung bleibt, Entfernung trifft Basis; Messbasis `41b11bc`). Status: **offen** / **in Arbeit** / **erledigt**.
 Jede offene Aufgabe hat ein GitHub-Issue mit Label `stufe-1` bis `stufe-4`.
 Ein PR, der eine Aufgabe erledigt, schreibt `Closes #<nr>` in die Beschreibung.
 Nach jedem gemergten PR wird diese Datei aktualisiert (siehe `CLAUDE.md`).
@@ -34,7 +34,9 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | Bot: Showdowns/Konter vorausrechnen, Gewichte per Self-Play (alle verworfen, Matchup-r bleibt ~0,2) | erledigt | #42 |
 | Engine gegen offizielle Core Rules prüfen: Regeln in `docs/regeln/`, 26 Lücken in `reports/regel-luecken.md` | erledigt (PR #64) | #63 |
 | Regel-Fix L2 + L7: SHIELD/ASSAULT beim Sterben, Kampfsieg nur ohne Patt (Übernahmeregel verletzt: Seed 2 MAE 21,7 → 22,5; von Kemal trotzdem übernommen) | erledigt (PR #68, #69) | #65 |
-| Regel-Fix L6 + L3: Ausrüstung bleibt beim Tod, Entfernung trifft Basis-Einheiten | offen | #70 |
+| Regel-Fix L6 + L3: Ausrüstung bleibt beim Tod, Entfernung trifft Basis-Einheiten (alle Werte gleich oder besser: MAE 22,5 → 21,5 / 21,6, Spearman +0,38 / +0,44 → +0,45 / +0,45) | erledigt (PR #76) | #70 |
+| Regel-Fix L9: kein Spielfenster am Zugende | in Arbeit | #74 |
+| Regel-Fix L4 / L1: Schlachtfeld-Fähigkeiten, Chain | offen | #75 |
 | Simulator-Diagnose: 95 % der messbaren Text-Auslöser rufen einen Effekt auf; "Sim zählt nur Might" liegt nicht an fehlenden Auslösern (Lücke: DEATHKNELL, z. B. Scuttle Crab) | erledigt (PR #57) | #56 |
 
 ## Stufe 2: Neue Sets automatisch einlesen
@@ -115,3 +117,8 @@ um 0,8 Pkt. (Grenze +0,5), vermutlich weil andere Lücken die fehlende SHIELD-Wi
 berichtet, aber kein Veto; siehe `CLAUDE.md`). **Nächster Schritt: #70 (L6 + L3)**: Ausrüstung bleibt beim
 Tod der Einheit in der Basis (719.5, 459.1), Entfernung trifft auch Einheiten in der Basis (191.3.a).
 Fertig, wenn der PR die vier Bedingungen erfüllt.
+
+**Stand 18.12. nachts:** #70 erledigt (PR #76). Erstmals verbessert ein Regel-Fix alle Gesamtzahlen (MAE
+22,5 → 21,5 / 21,6, Spearman +0,38 / +0,44 → +0,45 / +0,45, Crossval-Skill Simulation +1,2 % → +1,5 % / +1,6 %);
+neue Messbasis `41b11bc`. **Nächster Schritt: #74 (L9)**: kein Spielfenster für den nicht aktiven Spieler am
+Zugende (316.5.b, 335). Danach #75 (L4 Schlachtfeld-Fähigkeiten, dann L1 Chain).
