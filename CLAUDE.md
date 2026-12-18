@@ -132,7 +132,7 @@ python scripts/rueckwaertstest.py            # Parser-Stand vor einem Set gegen 
 
 ## Messbasis
 
-Einzige Referenz für Vergleiche: **Commit `d624865`** (Abwerfen wählt der Abwerfende L11, #84 / PR #86, alte Übernahmeregel erfüllt). Messdatei `results/messung_d624865.json`; Vorgänger `58f041f`
+Einzige Referenz für Vergleiche: **Commit `d624865`** (Abwerfen wählt der Abwerfende L11, #84 / PR #99, alte Übernahmeregel erfüllt). Messdatei `results/messung_d624865.json`; Vorgänger `58f041f`
 (#84 L8 / PR #85), `ab45687`
 (#82 / PR #83), `cb68c46`
 (#77 / PR #81), `10a0bd6`

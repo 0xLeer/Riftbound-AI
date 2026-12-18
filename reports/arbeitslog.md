@@ -17,7 +17,7 @@ Vorlage:
 
 ---
 
-## 2026-12-19 · #84 / PR #86 · L11 (Teil): Abwerfen wählt der Abwerfende
+## 2026-12-19 · #84 / PR #99 · L11 (Teil): Abwerfen wählt der Abwerfende
 
 - **Ziel:** Lücke L11 teilweise schließen: Nach 423.1.a wählt der Spieler, der abwirft, die Karten selbst.
   "Each opponent discards" warf bisher eine zufällige Karte des Gegners ab.

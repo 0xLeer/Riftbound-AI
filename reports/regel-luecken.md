@@ -27,7 +27,7 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L8 | 467.2.c Schadensverteilung durch den Spieler | 1858–1868 (`_assign`) | ~~vereinfacht~~ behoben | **behoben: Teilmenge mit größtem Wert innerhalb der Regelreihenfolge** (PR #85, #84) |
 | L9 | 316.5.b, 335 kein Spielfenster am Zugende | 499–508 (`end_turn`), 1829–1837 | ~~falsch~~ behoben | **behoben** in PR #79 (#74) |
 | L10 | Verteidigungs-Auslöser ("when I defend") | 1805–1808; `effects.py:501` | ~~fehlt~~ behoben | **behoben**: "When I (attack or) defend" lösen aus, Verteidiger-Auslöser vor Angreifer-Auslösern (466.2.d.1, 340.1) |
-| L11 | 191.3.a / 191.5.c übrige Zielwahl per Faustregel | 1085–1089, 1110, 1171–1194, 1238, 1310, 1489 | ~~vereinfacht~~ teilweise behoben | **teilweise behoben: Abwerfen wählt der Abwerfende (423.1.a); übrige Zielwahl weiter per Faustregel** (PR #86, #84) |
+| L11 | 191.3.a / 191.5.c übrige Zielwahl per Faustregel | 1085–1089, 1110, 1171–1194, 1238, 1310, 1489 | ~~vereinfacht~~ teilweise behoben | **teilweise behoben: Abwerfen wählt der Abwerfende (423.1.a); übrige Zielwahl weiter per Faustregel** (PR #99, #84) |
 | L12 | 144.3.b Bewegung mehrerer Einheiten von verschiedenen Orten | 716–729 | vereinfacht | gering–mittel: Ganking- und Breitdecks |
 | L13 | 811.1.b Hidden ignoriert die Grundkosten (auch Power) | 900–904, 707, 852 | ~~falsch~~ behoben | **behoben** |
 | L14 | 809.1.c Deflect = Zusatzkosten | 1082–1083 | ~~falsch~~ behoben | **behoben**: DEFLECT-Ziel nur gegen X Power, bezahlt beim Auflösen (vereinfacht: nicht beim Ausspielen) |
