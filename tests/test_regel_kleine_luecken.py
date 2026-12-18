@@ -155,28 +155,31 @@ def test_hidden_im_showdown_nicht_im_selben_zug(cards, decks):
 
 
 # ---------- L20 ----------
-# Hält in dieser Engine schon vorher (Kontrolle fiel nur bei leerem Feld weg); der Test sichert es ab.
 
 def test_kontrolle_bleibt_im_showdown(cards, decks):
     g, p, o = _spiel(decks)
     bf = g.battlefields[0]
     bf.controller = o
+    bf.hidden[o] = cards["Blastcone Fae"]
+    bf.hidden_turn[o] = g.turn - 1
+    angreifer = Unit(cards["Shipyard Skulker"], p, exhausted=False)
     opfer = Unit(cards["Shipyard Skulker"], o, exhausted=False)
-    bf.units += [Unit(cards["Shipyard Skulker"], p, exhausted=False), opfer]
+    bf.units += [angreifer, opfer]
     gesehen = []
 
-    class Entferner:
+    class Entferner:                                  # räumt das Feld mitten im Showdown
         def showdown(self, game, q, i, options):
-            if opfer in bf.units:
-                game._kill(opfer)
+            if bf.units:
+                for u in list(bf.units):
+                    game._kill(u)
                 game._check_deaths()                  # wie nach jeder Auflösung
-                gesehen.append(bf.controller)
+                gesehen.append((bf.controller, o in bf.hidden))
             return None
 
     g.bots = [Entferner(), Entferner()]
     g._showdown(p, 0)
-    assert gesehen == [o]                             # Kontrolle mitten im Showdown unverändert
-    assert bf.controller == p                         # danach erobert
+    assert gesehen == [(o, True)]                     # Kontrolle und verdeckte Karte bleiben im Showdown
+    assert bf.controller is None and o not in bf.hidden   # erst danach verliert o die Kontrolle
 
 
 # ---------- L21 ----------

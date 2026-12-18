@@ -298,6 +298,7 @@ class Game:
                           for bf in self.battlefields]
         g.first, g.active, g.turn, g.winner = self.first, self.active, self.turn, self.winner
         g.scored_this_turn = set(self.scored_this_turn)
+        g._kampf_bf = self._kampf_bf
         g.decree = getattr(self, "decree", False)
         g.logging, g.history, g.bots = False, [], [None, None]
         g.stats = dict(self.stats)
@@ -575,9 +576,12 @@ class Game:
         if bf_index in self.scored_this_turn and p == self.active:
             return False
         ps = self.players[p]
+        # Wertungen dieses Zugs gelten je Spieler (472, 473.1.b.1); der Nicht-Aktive hat noch keine
+        gewertet = self.scored_this_turn if p == self.active else set()
         if how == "erobert" and ps.points == WIN_POINTS - 1:
-            if self.scored_this_turn | {bf_index} != set(range(len(self.battlefields))):
-                self.scored_this_turn.add(bf_index)
+            if gewertet | {bf_index} != set(range(len(self.battlefields))):
+                if p == self.active:
+                    self.scored_this_turn.add(bf_index)
                 self._draw(p)
                 return True
         if p == self.active:
