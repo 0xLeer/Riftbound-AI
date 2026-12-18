@@ -35,7 +35,7 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | Engine gegen offizielle Core Rules prüfen: Regeln in `docs/regeln/`, 26 Lücken in `reports/regel-luecken.md` | erledigt (PR #64) | #63 |
 | Regel-Fix L2 + L7: SHIELD/ASSAULT beim Sterben, Kampfsieg nur ohne Patt (Übernahmeregel verletzt: Seed 2 MAE 21,7 → 22,5; von Kemal trotzdem übernommen) | erledigt (PR #68, #69) | #65 |
 | Regel-Fix L6 + L3: Ausrüstung bleibt beim Tod, Entfernung trifft Basis-Einheiten (alle Werte gleich oder besser: MAE 22,5 → 21,5 / 21,6, Spearman +0,38 / +0,44 → +0,45 / +0,45) | erledigt (PR #76) | #70 |
-| Regel-Fix L9: kein Spielfenster am Zugende | in Arbeit | #74 |
+| Regel-Fix L9: kein Spielfenster am Zugende (Matchup-r +0,20 → +0,23 beide Seeds, Crossval Simulation +3,7 / +2,3 %) | erledigt (PR #79) | #74 |
 | Regel-Fix L4 / L1: Schlachtfeld-Fähigkeiten, Chain | offen | #75 |
 | Simulator-Diagnose: 95 % der messbaren Text-Auslöser rufen einen Effekt auf; "Sim zählt nur Might" liegt nicht an fehlenden Auslösern (Lücke: DEATHKNELL, z. B. Scuttle Crab) | erledigt (PR #57) | #56 |
 
@@ -122,3 +122,8 @@ Fertig, wenn der PR die vier Bedingungen erfüllt.
 22,5 → 21,5 / 21,6, Spearman +0,38 / +0,44 → +0,45 / +0,45, Crossval-Skill Simulation +1,2 % → +1,5 % / +1,6 %);
 neue Messbasis `41b11bc`. **Nächster Schritt: #74 (L9)**: kein Spielfenster für den nicht aktiven Spieler am
 Zugende (316.5.b, 335). Danach #75 (L4 Schlachtfeld-Fähigkeiten, dann L1 Chain).
+
+**Stand 18.12. früh:** #74 erledigt (PR #79), neue Messbasis `7f23cce`. Kemal (18.12.): erst das ganze Regelwerk
+lernen, Regel-Fixes haben Vorrang, bis alle Lücken zu sind. **Nächster Schritt: #75 (L4 + L33)**: Schlachtfeld-
+Fähigkeiten (22 Schlachtfelder) und zufällige Wahl aus den drei Schlachtfeldern des Decks (487.5); Messung läuft.
+Danach #77 (L1 Chain) und die kleinen Lücken.

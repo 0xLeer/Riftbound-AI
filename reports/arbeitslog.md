@@ -17,6 +17,21 @@ Vorlage:
 
 ---
 
+## 2026-12-18 · #74 / PR #79 · Regel-Fix L9: kein Spielfenster am Zugende
+
+- **Ziel:** Lücke L9 beheben: Im Neutral Open spielt nur der aktive Spieler (316.5.b), außerhalb der Main Phase
+  läuft das Spiel ohne Chain weiter (335). Die Engine gab dem nicht aktiven Spieler am Zugende ein eigenes
+  Fenster, in dem er REACTION-Zauber (vor allem Ziehzauber) gratis spielen konnte.
+- **Versucht:** Fenster in `end_turn` entfernt, dazu die nur dafür genutzten `end_of_turn_options` und
+  `GreedyBot.end_of_turn`. Test `tests/test_regel_zugende.py` (schlägt auf altem Code fehl).
+- **Nicht funktioniert:** nichts.
+- **Messwerte:** `41b11bc` → `7f23cce` (LookaheadBot, 40 Partien): Matchup-r +0,20 / +0,20 → +0,23 / +0,23,
+  MAE 21,5 / 21,6 → 21,6 / 21,5, Feld-r +0,40 / +0,42 → +0,39 / +0,42, Spearman +0,45 / +0,45 → +0,42 / +0,46,
+  Crossval-Skill Simulation +1,5 / +1,6 % → +3,7 / +2,3 %, Stärke + Simulation +1,0 / +1,0 % → +3,1 / +1,7 %.
+  Gold-Set unverändert 12/40, 3/20. Alte Übernahmeregel ebenfalls erfüllt. Die Simulation hat weiter keine
+  belastbare Vorhersagekraft für Matchups.
+- **Offene Fragen:** keine.
+
 ## 2026-12-18 · #63 · Abdeckungsprüfung der Lückenliste gegen das ganze Regelwerk
 
 - **Ziel:** Kemals Auftrag "die gesamten Riftbound-Regeln lernen und verstehen": prüfen, ob die Lückenliste
