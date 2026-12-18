@@ -36,7 +36,8 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | Regel-Fix L2 + L7: SHIELD/ASSAULT beim Sterben, Kampfsieg nur ohne Patt (Übernahmeregel verletzt: Seed 2 MAE 21,7 → 22,5; von Kemal trotzdem übernommen) | erledigt (PR #68, #69) | #65 |
 | Regel-Fix L6 + L3: Ausrüstung bleibt beim Tod, Entfernung trifft Basis-Einheiten (alle Werte gleich oder besser: MAE 22,5 → 21,5 / 21,6, Spearman +0,38 / +0,44 → +0,45 / +0,45) | erledigt (PR #76) | #70 |
 | Regel-Fix L9: kein Spielfenster am Zugende (Matchup-r +0,20 → +0,23 beide Seeds, Crossval Simulation +3,7 / +2,3 %) | erledigt (PR #79) | #74 |
-| Regel-Fix L4 / L1: Schlachtfeld-Fähigkeiten, Chain | offen | #75 |
+| Regel-Fix L4 + L33: Schlachtfeld-Fähigkeiten (22 Schlachtfelder), Schlachtfeld zufällig aus drei (MAE 21,6 / 21,5 → 20,7 / 21,3) | erledigt (PR #80) | #75 |
+| Regel-Fix L1 (Teil) + kleine Lücken L5, L10, L13–L24, L27, L28, L30, L31, L34–L36 | in Arbeit | #77 |
 | Simulator-Diagnose: 95 % der messbaren Text-Auslöser rufen einen Effekt auf; "Sim zählt nur Might" liegt nicht an fehlenden Auslösern (Lücke: DEATHKNELL, z. B. Scuttle Crab) | erledigt (PR #57) | #56 |
 
 ## Stufe 2: Neue Sets automatisch einlesen
