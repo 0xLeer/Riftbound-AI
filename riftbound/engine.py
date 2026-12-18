@@ -1422,18 +1422,24 @@ class Game:
 
     def _fx_pump_shrink(self, p, prm, bf, me):
         self._fx_pump(p, prm, bf, me)
-        self._fx_shrink(p, {"n": prm["m"]}, bf, me)
+        self._fx_shrink(p, {"n": prm["m"], **({"min1": True} if prm.get("min1") else {})}, bf, me)
 
     def _fx_shrink(self, p, prm, bf, me):
         ts = self._enemy_targets(p, bf)
         if ts:
             t = max(ts, key=lambda u: self.might(u))
-            t.temp -= min(prm["n"], max(0, self.might(t) - 1))
+            t.temp -= self._shrink_by(t, prm)
 
     def _fx_shrink_all(self, p, prm, bf, me):
         bfs = [self.battlefields[bf]] if prm.get("here") and bf is not None else self.battlefields
         for u in [u for b in bfs for u in b.units_of(1 - p)]:
-            u.temp -= min(prm["n"], max(0, self.might(u) - 1))
+            u.temp -= self._shrink_by(u, prm)
+
+    def _shrink_by(self, u: Unit, prm: dict) -> int:
+        """-X Might: ohne "to a minimum of 1" bis 0 (143.2.c, Might unter 0 zählt als 0; L27),
+        mit Untergrenze höchstens bis 1. Nie unter 0, damit spätere Boni nicht verpuffen."""
+        boden = 1 if prm.get("min1") else 0
+        return min(prm["n"], max(0, self.might(u) - boden))
 
     def _fx_stun(self, p, prm, bf, me):
         ts = [u for u in self._enemy_targets(p, bf) if not u.stunned]
@@ -1945,9 +1951,16 @@ class Game:
         defender = 1 - attacker
         schild = None
         if bf.units_of(defender):
-            # "When you defend here" löst aus, sobald der Verteidiger die Bezeichnung erhält (383.4.f, 466.2.c.3)
+            # Regel 466.2.c.3/466.2.d.1 + 340.1 (L10): Angreifer- und Verteidiger-Einheiten erhalten ihre
+            # Bezeichnung gleichzeitig; der Angreifer legt seine Auslöser zuerst auf die Chain, der Verteidiger
+            # danach, die neuesten lösen zuerst auf -> Verteidigungs-Auslöser (383.4.f) vor Angriffs-Auslösern.
+            angreifer, verteidiger = list(bf.units_of(attacker)), list(bf.units_of(defender))
+            # "When you defend here" (Schlachtfeld) gehört zu den Auslösern des Verteidigers
             schild = battlefields.on_defend(self, defender, i)
-            for u in list(bf.units_of(attacker)):
+            # Alle Auslöser werden im selben Moment ausstehend (466.2.d): auch wer zwischendurch stirbt, löst aus.
+            for u in verteidiger:
+                self._trigger(u, "defend", loc=i)
+            for u in angreifer:
                 self._trigger(u, "attack", loc=i)
             self._gear_trigger(attacker, "attack", i)
         for q in (attacker, defender):
