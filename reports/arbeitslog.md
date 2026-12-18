@@ -17,6 +17,25 @@ Vorlage:
 
 ---
 
+## 2026-12-18 · #82 / PR #83 · Regel-Fix L1 Rest: volle Chain mit Priorität
+
+- **Ziel:** Lücke L1 schließen (327–340): Zauber und aktivierte Fähigkeiten kommen auf die Chain, der Gegner
+  bekommt vor der Auflösung Priorität, Antworten lösen zuerst auf, auf jede Antwort darf wieder geantwortet werden.
+- **Versucht:** `_reaction_window` verallgemeinert: Fenster auch im Showdown und für aktivierte Fähigkeiten;
+  neben der Schutz-Antwort (#77) eine Stör-Antwort (REACTION-Entfernung, die eine gestärkte Einheit nur vor der
+  Auflösung tötet); Rekursion über `play_card` bildet mehrstufige Chains mit wechselnder Priorität ab
+  (Schutzgrenze 4 Stufen). Feste Ziele (191.3.a) gelten jetzt auch für eigene Einheiten, inklusive reiner
+  Quellen ("equal to its Might"). 10 Tests in `tests/test_regel_chain_voll.py`, 6 schlagen auf altem Code fehl.
+- **Nicht funktioniert:** Erste Fassung verlor nach einer Schutz-Antwort die eigene Quelle von
+  `might_damage` (Review gefunden, behoben, Test ergänzt).
+- **Messwerte:** `cb68c46` → `ab45687` (LookaheadBot, 40 Partien): Matchup-r +0,25 / +0,24 → +0,24 / +0,23,
+  MAE 19,0 / 19,2 → 18,7 / 19,4, Feld-r +0,44 / +0,45 → +0,45 / +0,44, Spearman +0,44 / +0,48 → +0,45 / +0,48,
+  Crossval-Skill Simulation +4,8 / +4,3 % → +4,4 / +3,6 %, Stärke + Simulation +4,1 / +3,6 % → +3,7 / +3,0 %.
+  Alte Übernahmeregel ebenfalls erfüllt (für Regel-Fixes nur berichtet). Gold-Set unverändert 12/40, 4/20.
+  Die Simulation hat weiter keine belastbare Vorhersagekraft für Matchups.
+- **Offene Fragen:** Zauber mit Entfernung und Stärkung zugleich bekommen nur die Schutz-Antwort; ausgelöste
+  Fähigkeiten gehen nicht auf die Chain; die Antwortwahl ist eine Mindestentscheidung (keine Bot-Logik).
+
 ## 2026-12-18 · #77 / PR #81 · Regel-Fix L1 (Teil) und Paket kleiner Regel-Fixes
 
 - **Ziel:** Kemals Auftrag vom 18.12. nachts: Regel-Fixes haben Vorrang, bis die Lückenliste abgearbeitet ist.
