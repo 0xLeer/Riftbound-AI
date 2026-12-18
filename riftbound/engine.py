@@ -486,9 +486,10 @@ class Game:
         ps.turns += 1
         self.scored_this_turn = set()
         self.decree = False
-        ps.cards_played = 0
-        ps.gear_played = False
-        ps.played_to_bf = False
+        for q in self.players:                   # "this turn" gilt für beide Spieler (812.1.c, L18)
+            q.cards_played = 0
+            q.gear_played = False
+            q.played_to_bf = False
         self.legends[p].on_turn_start()
         for r in ps.runes:
             r.exhausted = False
@@ -504,7 +505,8 @@ class Game:
         battlefields.beginning_phase(self)        # L4: Schlachtfeld-Auslöser vor dem Werten
         for i, bf in enumerate(self.battlefields):
             if bf.controller == p and bf.units_of(p) and self.winner is None:
-                self._score(p, i, "hält")
+                if not self._score(p, i, "hält"):
+                    continue                          # Hold-Fähigkeiten nur beim Werten (473.2.b/c, L17)
                 battlefields.on_hold(self, p, i)
                 for u in list(bf.units_of(p)):
                     self._trigger(u, "hold", loc=i)
@@ -548,13 +550,13 @@ class Game:
     def _draw(self, p: int, n: int = 1) -> None:
         ps = self.players[p]
         for _ in range(n):
-            if not ps.library:
+            while not ps.library:                 # 432.3: bei leerem Deck und Abfall wiederholt (L21)
                 ps.library = ps.trash
                 ps.trash = []
                 self.rng.shuffle(ps.library)
                 self._gain_points(1 - p, 1)
                 self.log("Burn Out")
-                if not ps.library:
+                if self.winner is not None:
                     return
             ps.hand.append(ps.library.pop())
 
@@ -565,21 +567,24 @@ class Game:
         if self.players[p].points >= WIN_POINTS and self.winner is None:
             self.winner = p
 
-    def _score(self, p: int, bf_index: int, how: str) -> None:
+    def _score(self, p: int, bf_index: int, how: str) -> bool:
+        """Wertet ein Schlachtfeld; False, wenn nicht gewertet wird (dann lösen auch keine Conquer-/Hold-
+        Fähigkeiten aus, 473.2.c, L17)."""
         if not battlefields.darf_werten(self, p, bf_index):
-            return
+            return False
         if bf_index in self.scored_this_turn and p == self.active:
-            return
+            return False
         ps = self.players[p]
         if how == "erobert" and ps.points == WIN_POINTS - 1:
             if self.scored_this_turn | {bf_index} != set(range(len(self.battlefields))):
                 self.scored_this_turn.add(bf_index)
                 self._draw(p)
-                return
+                return True
         if p == self.active:
             self.scored_this_turn.add(bf_index)
         self._gain_points(p, 1)
         self.log(f"{how} BF{bf_index} -> {ps.points} Punkte")
+        return True
 
     # ---------- Bezahlen ----------
 
@@ -727,7 +732,7 @@ class Game:
         for i, bf in enumerate(self.battlefields):
             c = bf.hidden.get(p)
             if c is not None and bf.hidden_turn.get(p) != self.turn and \
-                    self._payment_plan(p, 0, c.power, c.domains) is not None:
+                    self._payment_plan(p, 0, 0, c.domains) is not None:
                 if (is_unit_card(c) and battlefields.darf_einheit_spielen(self, i)) or \
                         (is_gear(c) and bf.units_of(p)) or \
                         (is_spell(c) and self._spell_has_use(p, c, combat_bf=None)):
@@ -949,7 +954,7 @@ class Game:
         if a.from_hidden:
             if self.battlefields[a.dest].hidden.get(p) is not card:
                 return False
-            e = 0
+            e = pw = 0                              # 811.1.b: "ignoring its base cost" (Energie und Power, L13)
         plan = self._payment_plan(p, e, pw, card.domains)
         if plan is None:
             return False
@@ -1129,6 +1134,7 @@ class Game:
         self._pay(responder, self._payment_plan(responder, e, pw, choice.domains))
         ps.hand.remove(choice)
         ps.trash.append(choice)
+        ps.cards_played += 1                      # ein Konter ist eine gespielte Karte (812.1.c, L18)
         self.stats["countered"] += 1
         self.log(f"P{responder} kontert {spell.name} mit {choice.name}")
         # Riposte & Co.: Konter mit Bonus-Effekt
@@ -1804,6 +1810,7 @@ class Game:
     _src_gear = None   # Ausrüstung, deren Effekt gerade aufgelöst wird ("return this")
     _locked = None     # L1: beim Spielen gewählte Ziele (uids), gelten bis zur Auflösung (191.3.a)
     _lock_src = None   # L1: der Zauber, für den die festen Ziele gelten
+    _kampf_bf = frozenset()   # L20: Schlachtfelder mit laufendem Showdown/Kampf (Kontrolle fest, 190.4.b)
 
     def _deploy_spot(self, p: int, wanted: int | None) -> int:
         """Schlachtfeld für DEPLOY-Ausrüstung: gewünschtes, sonst eins mit eigenen Einheiten/Kontrolle."""
@@ -1942,7 +1949,9 @@ class Game:
             for u in list(self.all_units(p)):
                 if self._lethal(u):
                     self._kill(u)
-        for bf in self.battlefields:
+        for i, bf in enumerate(self.battlefields):
+            if i in self._kampf_bf:
+                continue                          # 190.4.b/323.5: Kontrolle ändert sich nicht im Showdown (L20)
             if not bf.units and bf.controller is not None:
                 bf.controller = None
             for q in list(bf.hidden):
@@ -1952,10 +1961,20 @@ class Game:
     # ---------- Showdown & Kampf ----------
 
     def _showdown(self, attacker: int, i: int) -> None:
+        alt = self._kampf_bf
+        self._kampf_bf = alt | {i}
+        try:
+            self._showdown_ablauf(attacker, i)
+        finally:
+            self._kampf_bf = alt
+        self._check_deaths()                      # Kontrolle erst nach Showdown/Kampf neu prüfen (323.5)
+
+    def _showdown_ablauf(self, attacker: int, i: int) -> None:
         bf = self.battlefields[i]
         defender = 1 - attacker
         schild = None
-        if bf.units_of(defender):
+        kampf = bool(bf.units_of(defender))      # Kampf eröffnet: Bezeichnungen vergeben (466.2.c.3)
+        if kampf:
             # Regel 466.2.c.3/466.2.d.1 + 340.1 (L10): Angreifer- und Verteidiger-Einheiten erhalten ihre
             # Bezeichnung gleichzeitig; der Angreifer legt seine Auslöser zuerst auf die Chain, der Verteidiger
             # danach, die neuesten lösen zuerst auf -> Verteidigungs-Auslöser (383.4.f) vor Angriffs-Auslösern.
@@ -1989,7 +2008,7 @@ class Game:
             steps += 1
             if self.winner is not None:
                 return
-        self._combat(attacker, i)
+        self._combat(attacker, i, kampf=kampf)
         if schild is not None:                    # "this combat": nach dem Kampf wieder weg
             battlefields.schild_weg(schild)
 
@@ -2009,7 +2028,8 @@ class Game:
             elif is_gear(c) and self._quick_draw(p, c) and self.battlefields[i].units_of(p) and self.can_pay(p, c):
                 opts.append(PlayCard(c))              # 819.1.b-d: Reaction-Timing, an Einheit hier anlegen (L30)
         hc = self.battlefields[i].hidden.get(p)
-        if hc is not None and self._payment_plan(p, 0, hc.power, hc.domains) is not None:
+        if hc is not None and self.battlefields[i].hidden_turn.get(p) != self.turn and \
+                self._payment_plan(p, 0, 0, hc.domains) is not None:   # 811.1.b: erst ab dem Folgezug (L19), ohne Grundkosten (L13)
             if (is_unit_card(hc) and battlefields.darf_einheit_spielen(self, i)) or \
                     (is_gear(hc) and self.battlefields[i].units_of(p)) or \
                     (is_spell(hc) and self._spell_has_use(p, hc, combat_bf=i)):
@@ -2058,55 +2078,53 @@ class Game:
         m += battlefields.kampf_bonus(self, u, attacking)
         return m + (u.kw("ASSAULT") + u.temp_attack if attacking else u.kw("SHIELD"))
 
-    def _combat(self, attacker: int, i: int) -> None:
+    def _combat(self, attacker: int, i: int, kampf: bool = False) -> None:
+        """Kampf nach dem Showdown. kampf=True: Bezeichnungen wurden vergeben (466.2.c.3), auch wenn eine Seite
+        im Showdown verschwunden ist; dann gibt es ein Kampfergebnis (468.3.a, L16)."""
         bf = self.battlefields[i]
         defender = 1 - attacker
         att, dfn = bf.units_of(attacker), bf.units_of(defender)
-        if not att:
-            return
-        if not dfn:
-            if bf.controller != attacker:
-                bf.controller = attacker
-                self._score(attacker, i, "erobert")
-                for u in bf.units_of(attacker):
-                    self._trigger(u, "conquer", loc=i)
-                self._gear_trigger(attacker, "conquer", i)
-                self.legends[attacker].on_conquer(i)
-                battlefields.on_conquer(self, attacker, i)
-            return
-        a_pow = sum(self.combat_power(u, True) for u in att)
-        d_pow = sum(self.combat_power(u, False) for u in dfn)
-        self._assign(a_pow, dfn, attacking=False)
-        self._assign(d_pow, att, attacking=True)
-        dead = [u for u in att if self._lethal(u, True)] + [u for u in dfn if self._lethal(u, False)]
-        self.log(f"Kampf BF{i}: {a_pow} vs {d_pow}, tot: {dead}")
-        for u in dead:
-            self._kill(u)
-        for u in bf.units:
-            u.damage = 0
+        kampf = kampf or bool(att and dfn)
+        if att and dfn:
+            a_pow = sum(self.combat_power(u, True) for u in att)
+            d_pow = sum(self.combat_power(u, False) for u in dfn)
+            self._assign(a_pow, dfn, attacking=False)
+            self._assign(d_pow, att, attacking=True)
+            dead = [u for u in att if self._lethal(u, True)] + [u for u in dfn if self._lethal(u, False)]
+            self.log(f"Kampf BF{i}: {a_pow} vs {d_pow}, tot: {dead}")
+            for u in dead:
+                self._kill(u)
+        if kampf:
+            for q in (0, 1):                      # 468.1.a.1: Combat Cleanup heilt alle Einheiten (L15)
+                for u in self.all_units(q):
+                    u.damage = 0
         att_left, dfn_left = bf.units_of(attacker), bf.units_of(defender)
-        sieg = bool(att_left) != bool(dfn_left)   # gewonnen nur, wer allein übrig ist (468.3.a/d)
-        for u in att_left + dfn_left:
-            if sieg:
-                self._trigger(u, "win_combat", loc=i)
-            self._trigger(u, "combat_end", loc=i)
-        if att_left and not dfn_left:
-            self.legends[attacker].on_win_combat(i)
-        if dfn_left and not att_left:
-            self.legends[defender].on_win_combat(i)
-        if att_left and not dfn_left:
-            bf.controller = attacker
-            self._score(attacker, i, "erobert")
-            for u in att_left:
-                self._trigger(u, "conquer", loc=i)
-            self._gear_trigger(attacker, "conquer", i)
-            self.legends[attacker].on_conquer(i)
-            battlefields.on_conquer(self, attacker, i)
-        elif att_left and dfn_left:
-            for u in att_left:
+        if kampf:
+            sieg = bool(att_left) != bool(dfn_left)   # gewonnen nur, wer allein übrig ist (468.3.a/d)
+            for u in att_left + dfn_left:
+                if sieg:
+                    self._trigger(u, "win_combat", loc=i)
+                self._trigger(u, "combat_end", loc=i)
+            if att_left and not dfn_left:
+                self.legends[attacker].on_win_combat(i)
+            if dfn_left and not att_left:
+                self.legends[defender].on_win_combat(i)
+        if att_left and dfn_left:
+            for u in att_left:                    # 468.1.a.2: Angreifer zurückrufen
                 bf.units.remove(u)
                 self.players[attacker].base.append(u)
-        elif not att_left and not dfn_left:
+            return
+        # 468.5: wer allein Einheiten hier hat, übernimmt die Kontrolle; Erobern nur, wenn gewertet (468.5.d, 473.2.c)
+        for q, left in ((attacker, att_left), (defender, dfn_left)):
+            if left and bf.controller != q:
+                bf.controller = q
+                if self._score(q, i, "erobert"):
+                    for u in left:
+                        self._trigger(u, "conquer", loc=i)
+                    self._gear_trigger(q, "conquer", i)
+                    self.legends[q].on_conquer(i)
+                    battlefields.on_conquer(self, q, i)
+        if not att_left and not dfn_left:
             bf.controller = None
 
     # ---------- Bewertung für Bots ----------

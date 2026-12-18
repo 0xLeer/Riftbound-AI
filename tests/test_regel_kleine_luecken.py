@@ -1,0 +1,190 @@
+"""Kleine Regel-Fixes aus der Lückenliste (reports/regel-luecken.md, L13 und L15-L21).
+
+L13: Aus Hidden gespielt ignoriert die Grundkosten ganz, Energie und Power (811.1.b).
+L15: Der Combat Cleanup heilt alle Einheiten, nicht nur die am Kampf-Schlachtfeld (468.1.a.1).
+L16: Verschwindet eine Seite schon im Showdown, gibt es trotzdem ein Kampfergebnis (468.3.a).
+L17: Erobern/Halten löst nur beim Werten aus, also höchstens einmal je Zug und Schlachtfeld (473.2.c, 468.5.d).
+L18: "In diesem Zug gespielt" gilt für beide Spieler, Konter sind gespielte Karten (812.1.c).
+L19: Verdeckte Karten sind erst ab dem Folgezug spielbar, auch im Showdown (811.1.b).
+L20: Während eines Showdowns ändert sich die Kontrolle nicht (190.4.b, 323.5).
+L21: Bei leerem Deck und leerem Abfall wiederholt sich der Burn Out (432.3).
+"""
+import pytest
+
+from riftbound.cards import load_cards
+from riftbound.decks import auto_deck, legends
+from riftbound.engine import Game, PlayCard, Rune, Unit
+
+
+@pytest.fixture(scope="module")
+def cards():
+    return load_cards()
+
+
+@pytest.fixture(scope="module")
+def decks(cards):
+    out = [auto_deck(cards, leg) for leg in legends(cards)]
+    return [d for d in out if d]
+
+
+def _spiel(decks):
+    g = Game(decks[0], decks[1], seed=1)
+    g.start_turn()
+    for bf in g.battlefields:
+        bf.units.clear()
+        bf.hidden.clear()
+        bf.controller = None
+    for ps in g.players:
+        ps.base.clear()
+        ps.gear.clear()
+        ps.hand.clear()
+        ps.runes = []
+    g.bots = [None, None]
+    return g, g.active, 1 - g.active
+
+
+# ---------- L13 ----------
+
+def test_hidden_ohne_power_kosten(cards, decks):
+    g, p, o = _spiel(decks)
+    fae = cards["Blastcone Fae"]                     # 2 Energie + 1 Power
+    bf = g.battlefields[0]
+    bf.controller = p
+    bf.units.append(Unit(cards["Shipyard Skulker"], p, exhausted=False))
+    bf.hidden[p] = fae
+    bf.hidden_turn[p] = g.turn - 1
+    assert any(isinstance(a, PlayCard) and a.from_hidden for a in g.legal_actions())
+    assert g.play_card(p, PlayCard(fae, dest=0, from_hidden=True))
+    assert any(u.card is fae for u in bf.units)
+
+
+# ---------- L15 ----------
+
+def test_kampf_heilt_alle_einheiten(cards, decks):
+    g, p, o = _spiel(decks)
+    woanders = Unit(cards["Mega-Mech"], o, exhausted=False)
+    woanders.damage = 2
+    g.players[o].base.append(woanders)
+    bf = g.battlefields[0]
+    bf.controller = o
+    bf.units += [Unit(cards["Shipyard Skulker"], p, exhausted=False),
+                 Unit(cards["Shipyard Skulker"], o, exhausted=False)]
+    g._showdown(p, 0)
+    assert woanders.damage == 0
+
+
+# ---------- L16 ----------
+
+def test_sieg_wenn_verteidiger_im_showdown_verschwindet(cards, decks):
+    g, p, o = _spiel(decks)
+    bf = g.battlefields[0]
+    bf.controller = o
+    enforcer = Unit(cards["Corrupt Enforcer"], p, exhausted=False)    # "win a combat": ziehe 1
+    opfer = Unit(cards["Shipyard Skulker"], o, exhausted=False)
+    bf.units += [enforcer, opfer]
+    g.players[p].library = [cards["Shipyard Skulker"]] * 5
+
+    class Entferner:                                  # tötet den Verteidiger im Showdown
+        def showdown(self, game, q, i, options):
+            if opfer in bf.units:
+                game._kill(opfer)
+            return None
+
+    g.bots = [Entferner(), Entferner()]
+    hand = len(g.players[p].hand)
+    g._showdown(p, 0)
+    assert bf.controller == p
+    assert len(g.players[p].hand) == hand + 1       # win_combat hat ausgelöst
+
+
+# ---------- L17 ----------
+
+def test_erobern_nur_einmal_je_zug(cards, decks):
+    g, p, o = _spiel(decks)
+    bf = g.battlefields[0]
+    g.scored_this_turn.add(0)                         # in diesem Zug schon gewertet
+    poro = Unit(cards["Plundering Poro"], p, exhausted=False)      # Conquer: Gold-Token
+    bf.units.append(poro)
+    g._showdown(p, 0)
+    assert bf.controller == p
+    assert not g.players[p].gear                      # kein Conquer-Auslöser ohne Wertung (473.2.c)
+
+
+def test_erobern_mit_wertung_loest_aus(cards, decks):
+    g, p, o = _spiel(decks)
+    bf = g.battlefields[0]
+    bf.units.append(Unit(cards["Plundering Poro"], p, exhausted=False))
+    g._showdown(p, 0)
+    assert bf.controller == p and g.players[p].gear
+
+
+# ---------- L18 ----------
+
+def test_gespielte_karten_beider_spieler_zuruecksetzen(cards, decks):
+    g, p, o = _spiel(decks)
+    g.players[o].cards_played = 3                     # im letzten Zug (z. B. im Showdown) gespielt
+    g.players[o].played_to_bf = True
+    g.start_turn()
+    assert g.players[o].cards_played == 0 and not g.players[o].played_to_bf
+
+
+def test_konter_zaehlt_als_gespielte_karte(cards, decks):
+    from riftbound.bots import GreedyBot
+    g, p, o = _spiel(decks)
+    g.players[o].runes = [Rune(d) for d in ("Mind", "Calm", "Order", "Chaos", "Fury", "Body") for _ in range(2)]
+    g.players[o].hand.append(cards["Defy"])
+    g.bots = [GreedyBot(), GreedyBot()]
+    assert g._offer_counter(o, p, cards["Frigid Touch"])
+    assert g.players[o].cards_played == 1
+
+
+# ---------- L19 ----------
+
+def test_hidden_im_showdown_nicht_im_selben_zug(cards, decks):
+    g, p, o = _spiel(decks)
+    g.players[p].runes = [Rune("Mind") for _ in range(4)]
+    bf = g.battlefields[0]
+    bf.controller = p
+    bf.units += [Unit(cards["Shipyard Skulker"], p, exhausted=False),
+                 Unit(cards["Shipyard Skulker"], o, exhausted=False)]
+    bf.hidden[p] = cards["Blastcone Fae"]
+    bf.hidden_turn[p] = g.turn
+    assert not any(getattr(a, "from_hidden", False) for a in g.showdown_options(p, 0))
+    bf.hidden_turn[p] = g.turn - 1
+    assert any(getattr(a, "from_hidden", False) for a in g.showdown_options(p, 0))
+
+
+# ---------- L20 ----------
+# Hält in dieser Engine schon vorher (Kontrolle fiel nur bei leerem Feld weg); der Test sichert es ab.
+
+def test_kontrolle_bleibt_im_showdown(cards, decks):
+    g, p, o = _spiel(decks)
+    bf = g.battlefields[0]
+    bf.controller = o
+    opfer = Unit(cards["Shipyard Skulker"], o, exhausted=False)
+    bf.units += [Unit(cards["Shipyard Skulker"], p, exhausted=False), opfer]
+    gesehen = []
+
+    class Entferner:
+        def showdown(self, game, q, i, options):
+            if opfer in bf.units:
+                game._kill(opfer)
+                game._check_deaths()                  # wie nach jeder Auflösung
+                gesehen.append(bf.controller)
+            return None
+
+    g.bots = [Entferner(), Entferner()]
+    g._showdown(p, 0)
+    assert gesehen == [o]                             # Kontrolle mitten im Showdown unverändert
+    assert bf.controller == p                         # danach erobert
+
+
+# ---------- L21 ----------
+
+def test_burn_out_wiederholt_sich(cards, decks):
+    g, p, o = _spiel(decks)
+    g.players[p].library = []
+    g.players[p].trash = []
+    g.players[o].points = 5
+    g._draw(p)
+    assert g.players[o].points >= 8 and g.winner == o
