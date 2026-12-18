@@ -24,7 +24,7 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L5 | 806.1.c.2 / 813.1.c.2 Fähigkeiten mit ACTION/REACTION im Showdown | 739–754 (`ability_actions`), 1839–1856 | ~~fehlt~~ behoben | **behoben** in PR #81 (#77); Wirkung gering, weil der Parser kaum ACTION/REACTION-Fähigkeiten mit Effekt erkennt (nur Azir) |
 | L6 | 719.5, 459.1 Ausrüstung bleibt beim Tod der Einheit | 1751 (`_kill`), 1198, 1486, 1496, 1513, 1619 | ~~falsch~~ behoben | **behoben** in #70 (Regel-Fix-PR) |
 | L7 | 468.3.a/d Kampf gewonnen nur bei alleinigem Überleben | 1904–1907 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
-| L8 | 467.2.c Schadensverteilung durch den Spieler | 1858–1868 (`_assign`) | vereinfacht | mittel: tötet immer möglichst viele, nie gezielt die wertvollste Einheit |
+| L8 | 467.2.c Schadensverteilung durch den Spieler | 1858–1868 (`_assign`) | ~~vereinfacht~~ behoben | **behoben: Teilmenge mit größtem Wert innerhalb der Regelreihenfolge** (PR #85, #84) |
 | L9 | 316.5.b, 335 kein Spielfenster am Zugende | 499–508 (`end_turn`), 1829–1837 | ~~falsch~~ behoben | **behoben** in PR #79 (#74) |
 | L10 | Verteidigungs-Auslöser ("when I defend") | 1805–1808; `effects.py:501` | ~~fehlt~~ behoben | **behoben**: "When I (attack or) defend" lösen aus, Verteidiger-Auslöser vor Angreifer-Auslösern (466.2.d.1, 340.1) |
 | L11 | 191.3.a / 191.5.c übrige Zielwahl per Faustregel | 1085–1089, 1110, 1171–1194, 1238, 1310, 1489 | vereinfacht | unklar: Kontrolle und Pump-Tricks eher geschwächt |
