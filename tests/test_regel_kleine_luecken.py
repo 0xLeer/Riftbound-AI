@@ -359,3 +359,39 @@ def test_tod_erst_nach_vollstaendiger_aufloesung(cards, decks):
                source=cards["Frigid Touch"], combat_bf=None)
     assert gesehen == [True]                          # während der Auflösung noch da
     assert opfer not in bf.units                      # im Cleanup danach gestorben
+
+
+def test_nutzbarkeitspruefung_zahlt_kein_deflect(cards, decks):
+    g, p, o = _spiel(decks)
+    g.battlefields[0].units.append(Unit(cards["Angler Wyrm"], o, exhausted=False))   # DEFLECT
+    g.players[p].runes = [Rune("Fury")]
+    g._aufloesung = 1                                 # auch mitten in einer Auflösung
+    assert g._effects_have_use(p, [("shrink", {"n": 2})], None)
+    assert g._spell_has_use(p, cards["Frigid Touch"], None)
+    g._aufloesung = 0
+    assert len(g.players[p].runes) == 1
+
+
+def test_showdown_erst_nach_der_aufloesung(cards, decks):
+    # Bewegt ein Zauber eine Einheit an ein Schlachtfeld, kämpft sie erst nach der Auflösung (321, 190.3.a)
+    g, p, o = _spiel(decks)
+    bf = g.battlefields[0]
+    bf.controller = o
+    feind = Unit(cards["Shipyard Skulker"], o, exhausted=False)
+    bf.units.append(feind)
+    for j in range(1, len(g.battlefields)):            # andere Felder schon eigene: nur Feld 0 lohnt
+        g.battlefields[j].controller = p
+        g.battlefields[j].units.append(Unit(cards["Shipyard Skulker"], p, exhausted=False))
+    g.players[p].base.append(Unit(cards["Mega-Mech"], p, exhausted=False))
+    kaempfe = []
+    alt = g._showdown_ablauf
+    g._showdown_ablauf = lambda a, i: (kaempfe.append(g._aufloesung), alt(a, i))
+    from riftbound.engine import Activate
+
+    def zauber(action):
+        g._resolve(p, [("move_friendly", {})], source=cards["Frigid Touch"], combat_bf=None)
+
+    g._apply = zauber
+    g.apply(Activate(0, 0))
+    assert kaempfe and all(n == 0 for n in kaempfe)
+    assert feind not in bf.units and bf.controller == p

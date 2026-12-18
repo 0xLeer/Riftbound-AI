@@ -553,6 +553,7 @@ class Game:
         n = 3 if (p != self.first and self.turn == 2) else 2
         self._channel(p, n, exhausted=False)
         self._draw(p)
+        self._umkaempft_pruefen()                 # Ankünfte durch Auslöser der Beginning Phase (L28)
 
     def end_turn(self) -> None:
         for q in (0, 1):
@@ -1112,11 +1113,11 @@ class Game:
             return True
         for u in self.all_units(p):
             self._trigger(u, "spell_cast", loc=self.location(u))
-        locked = self._reaction_window(p, card, sc.on("resolve")) if combat_bf is None else None
-        prev = self._locked, self._lock_src
-        self._locked, self._lock_src = locked, card
         # 811.1.d.2: verdeckt gespielte Zauber wählen ihre Ziele am Schlachtfeld, an dem sie lagen (L34)
         ort = a.dest if a.from_hidden and combat_bf is None else combat_bf
+        locked = self._reaction_window(p, card, sc.on("resolve"), ort) if combat_bf is None else None
+        prev = self._locked, self._lock_src
+        self._locked, self._lock_src = locked, card
         mal = 1 + self._repeat_zahlen(p, card, sc.on("resolve"), ort)
         try:
             for _ in range(mal):
@@ -1144,7 +1145,7 @@ class Game:
     # Schutz-Reaktionen, die der Gegner auf einen Entfernungszauber spielen kann (L1)
     PROTECT = {"pump", "prevent", "temp_kw", "save", "pump_if_alone"}
 
-    def _reaction_window(self, caster: int, spell: Card, effs: list) -> set | None:
+    def _reaction_window(self, caster: int, spell: Card, effs: list, ort: int | None = None) -> set | None:
         """Reaktionsfenster auf einen Zauber außerhalb des Showdowns (L1, #77; Chain 327–340, 813).
 
         Ziele werden beim Spielen gewählt (191.3.a): eine Probe-Auflösung auf einer Kopie zeigt, welche
@@ -1170,7 +1171,7 @@ class Game:
                     for u in g.all_units(responder)}
         vorher = zustand(self)
         probe = self.clone()
-        probe._resolve(caster, effs, source=spell, combat_bf=None)
+        probe._resolve(caster, effs, source=spell, combat_bf=ort)
         nachher = zustand(probe)
         weg = {uid for uid in vorher if uid not in nachher}
         if not weg:
@@ -1183,7 +1184,7 @@ class Game:
             if not test.play_card(responder, PlayCard(c), combat_bf=loc if loc >= 0 else None):
                 continue
             test._locked, test._lock_src = getroffen, spell
-            test._resolve(caster, effs, source=spell, combat_bf=None)
+            test._resolve(caster, effs, source=spell, combat_bf=ort)
             gerettet = [u for u in test.all_units(responder) if u.uid in weg]
             if gerettet and sum(u.value for u in gerettet) >= c.energy + c.power:
                 self.log(f"P{responder} antwortet auf {spell.name} mit {c.name}")
@@ -1561,7 +1562,7 @@ class Game:
         return min(prm["n"], max(0, self.might(u) - boden))
 
     def _fx_stun(self, p, prm, bf, me):
-        ts = [u for u in self._enemy_targets(p, bf) if not u.stunned]
+        ts = self._enemy_targets(p, bf, ok=lambda u: not u.stunned)   # Filter vor DEFLECT-Zahlung (L14)
         if ts:
             t = max(ts, key=lambda u: self.might(u))
             t.stunned = True
@@ -1980,7 +1981,7 @@ class Game:
         if cands:
             u = max(cands, key=lambda u: (u.damage > 0, u.value))
         elif not prm.get("friendly_only"):
-            enemy = [u for u in self._enemy_targets(p, bf) if u.buff or u.gear or u.temp > 0]
+            enemy = self._enemy_targets(p, bf, ok=lambda u: u.buff or u.gear or u.temp > 0)
             if not enemy:
                 return
             u = max(enemy, key=lambda u: (u.temp + u.buff + len(u.gear), u.value))
@@ -2081,9 +2082,11 @@ class Game:
         dem Gesamtwert (831.1.d.1). Ziel wie bei anderen Verkleinerungen: die stärkste gegnerische Einheit."""
         x = disarm_wert(u.card) + sum(disarm_wert(g.card) for g in u.gear)
         if x:
-            self._fx_shrink(u.owner, {"n": x}, i, u)
+            self._resolve(u.owner, [("shrink", {"n": x})], source=u.card, combat_bf=i, me=u)
 
     def _showdown(self, attacker: int, i: int) -> None:
+        if self._aufloesung:
+            return              # 321, 190.3.a (L31): Showdown erst im Cleanup nach der Auflösung (_umkaempft_pruefen)
         alt = self._kampf_bf
         self._kampf_bf = alt | {i}
         try:
