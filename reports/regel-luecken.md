@@ -20,8 +20,8 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L1 | 325–340 Chains, Priorität | 986–1030 (`_offer_counter`), 991, 1057–1062 | ~~fehlt~~ Teil behoben | **teilweise behoben** (#77): Reaktionsfenster auf Entfernungszauber, Ziele beim Spielen fest; volle Chain mit Priorität fehlt weiter |
 | L2 | 814.1.c Shield / 807.1.c Assault bei der Tödlichkeit | 1754–1759 (`_lethal`), 1858–1868 (`_assign`), 1870–1877 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
 | L3 | 191.3.a Zielwahl; Ziele auch in der Basis | 1075–1083 (`_enemy_targets`), 1176–1178, 806–825 | ~~falsch~~ behoben | **behoben** in #70 (Regel-Fix-PR) |
-| L4 | 170.8–170.10, 190.6 Schlachtfeld-Fähigkeiten | 166–172, 257, 291 (`Battlefield.card` nie gelesen) | fehlt | **hoch**: kein Schlachtfeldtext wirkt, alle Matchups verrauscht |
-| L5 | 806.1.c.2 / 813.1.c.2 Fähigkeiten mit ACTION/REACTION im Showdown | 739–754 (`ability_actions`), 1839–1856 | ~~fehlt~~ behoben | **behoben** (Regel-Fix-PR klein); Wirkung gering, weil der Parser kaum ACTION/REACTION-Fähigkeiten mit Effekt erkennt (nur Azir) |
+| L4 | 170.8–170.10, 190.6 Schlachtfeld-Fähigkeiten | 166–172, 257, 291 (`Battlefield.card` nie gelesen) | ~~fehlt~~ Teil behoben | **teilweise behoben** in PR #80 (#75): 22 Schlachtfelder (ca. 2/3 der Schlachtfeld-Plätze in Turnierlisten) in `riftbound/battlefields.py`; übrige ohne Wirkung |
+| L5 | 806.1.c.2 / 813.1.c.2 Fähigkeiten mit ACTION/REACTION im Showdown | 739–754 (`ability_actions`), 1839–1856 | ~~fehlt~~ behoben | **behoben** in PR #81 (#77); Wirkung gering, weil der Parser kaum ACTION/REACTION-Fähigkeiten mit Effekt erkennt (nur Azir) |
 | L6 | 719.5, 459.1 Ausrüstung bleibt beim Tod der Einheit | 1751 (`_kill`), 1198, 1486, 1496, 1513, 1619 | ~~falsch~~ behoben | **behoben** in #70 (Regel-Fix-PR) |
 | L7 | 468.3.a/d Kampf gewonnen nur bei alleinigem Überleben | 1904–1907 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
 | L8 | 467.2.c Schadensverteilung durch den Spieler | 1858–1868 (`_assign`) | vereinfacht | mittel: tötet immer möglichst viele, nie gezielt die wertvollste Einheit |
@@ -49,7 +49,7 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L30 | 819.1.b–d Quick-Draw im Showdown | 1892–1909, `effects.py:22` | ~~fehlt~~ behoben | **behoben** (auch Jax); Reaction-Timing außerhalb von Showdowns fehlt |
 | L31 | 321, 158.3 kein Cleanup während der Auflösung | 1105, 1221, 1705 | ~~falsch~~ behoben | **behoben**: Tode und Showdowns erst nach der vollständigen Auflösung |
 | L32 | 127, 182, 191.2 Besitzer ≠ Kontrolleur | `Unit.owner` (108) | fehlt | gering |
-| L33 | 487.5 Schlachtfeld zufällig aus drei | `meta.py:63`, 257 | falsch | mittel, sobald L4 wirkt |
+| L33 | 487.5 Schlachtfeld zufällig aus drei | `meta.py:63`, 257 | ~~falsch~~ behoben | **behoben** in PR #80 (#75) |
 | L34 | 811.1.d.2 verdeckter Zauber zielt nur am eigenen Schlachtfeld | 717–723, 1016–1023 | ~~falsch~~ behoben | **behoben** |
 | L35 | 187 Token-Eigenschaften (Bird DEFLECT, Tags) | 46–54, `effects.py:342–344` | ~~falsch~~ behoben | **behoben** |
 | L36 | 831 Disarm | `effects.py:23–24` | ~~fehlt~~ behoben | **behoben**; verliehenes DISARM ("Your Mechs have DISARM") fehlt (Parser) |
@@ -247,7 +247,18 @@ L8, L27, L28, L11, L36, L12–L14, L24, dann die geringen.
   Seeds), MAE 21,5 / 21,6 → 21,6 / 21,5, Feld-r +0,40 / +0,42 → +0,39 / +0,42, Spearman +0,45 / +0,45 → +0,42 / +0,46,
   Crossval-Skill Simulation +1,5 / +1,6 % → +3,7 / +2,3 %. Alte Übernahmeregel ebenfalls erfüllt.
 
-- **Regel-Fix-Paket 18.12. (L1 Teil, L5, L10, L13–L21, L23 Teil, L24 Teil, L27, L28, L30, L31, L34–L36):**
+- **L4 + L33 (#75, PR #80):** Schlachtfeld-Fähigkeiten für 22 Schlachtfelder über Haken in `engine.py`
+  (Beginning Phase, Halten, Erobern, Verteidigen, Zugende, Kampf-Might, Bewegung, Kosten, Zauber, Verdecken);
+  jedes Deck spielt ein zufälliges seiner drei Schlachtfelder (487.5). 30 Tests. Gemessen `7f23cce` → `10a0bd6`:
+  MAE 21,6 / 21,5 → 20,7 / 21,3, Feld-r +0,39 / +0,42 → +0,41 / +0,43, Spearman +0,42 / +0,46 → +0,38 / +0,51,
+  Matchup-r +0,23 unverändert, Crossval-Skill Simulation +3,7 / +2,3 % → +3,6 / +1,9 %. Alte Übernahmeregel verletzt
+  (Seed 1 Spearman −0,04), für Regel-Fixes kein Veto. Rest: Vilemaw's Lair sperrt nur die normale Bewegung zur Basis,
+  nicht Effekte; die übrigen Schlachtfelder haben noch keine Wirkung.
+
+- **Regel-Fix-Paket (#77, PR #81: L1 Teil, L5, L10, L13–L24 Teile, L27, L28, L30, L31, L34–L36):** gemessen
+  `10a0bd6` → `cb68c46`: Matchup-r +0,23 / +0,23 → +0,25 / +0,24, MAE 20,7 / 21,3 → 19,0 / 19,2, Feld-r +0,41 / +0,43 →
+  +0,44 / +0,45, Spearman +0,38 / +0,51 → +0,44 / +0,48, Crossval-Skill Simulation +3,6 / +1,9 % → +4,8 / +4,3 %.
+  Alte Übernahmeregel ebenfalls erfüllt. Gold-Set 12/40, 3/20 → 12/40, 4/20.
   je Lücke Tests in `tests/test_regel_verteidigung_might.py`, `tests/test_regel_showdown_faehigkeiten.py`,
   `tests/test_regel_kleine_luecken.py`, `tests/test_regel_chain.py` (schlagen auf altem Code fehl). Bekannte Reste:
   Might wird bei 0 abgeschnitten statt negativ geführt (143.2.c.1); QUICK-DRAW nur im Showdown,

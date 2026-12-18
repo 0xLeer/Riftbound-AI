@@ -17,6 +17,24 @@ Vorlage:
 
 ---
 
+## 2026-12-18 · #75 / PR #80 · Regel-Fix L4 + L33: Schlachtfeld-Fähigkeiten, Schlachtfeld zufällig aus drei
+
+- **Ziel:** Lücke L4 (170.8–170.10, 190.6: Schlachtfelder haben Fähigkeiten, `Battlefield.card` war wirkungslos)
+  und L33 (487.5: jeder Spieler spielt ein zufälliges seiner drei Schlachtfelder, vorher immer das erste).
+- **Versucht:** `riftbound/battlefields.py` mit 22 Schlachtfeldern (Kartentexte wörtlich hinterlegt) und Haken in
+  `engine.py`; `Deck.battlefields` aus den Turnierlisten. 30 Tests in `tests/test_regel_schlachtfelder.py`
+  (schlagen auf altem Code fehl). Zwei Code-Reviews eingearbeitet (u. a. Fortified Position beim Verteidigen und nur
+  "this combat", Zugende-Haken für beide Spieler).
+- **Nicht funktioniert:** Die erste Messung wurde vor der Kreuzvalidierung durch einen Neustart des Containers
+  abgebrochen (keine Datei geschrieben) und neu gestartet; die Seed-Werte waren identisch.
+- **Messwerte:** `7f23cce` → `10a0bd6` (LookaheadBot, 40 Partien): Matchup-r +0,23 / +0,23 unverändert, MAE 21,6 / 21,5 →
+  20,7 / 21,3, Feld-r +0,39 / +0,42 → +0,41 / +0,43, Spearman +0,42 / +0,46 → +0,38 / +0,51, Crossval-Skill Simulation
+  +3,7 / +2,3 % → +3,6 / +1,9 %. Gold-Set unverändert 12/40, 3/20. Alte Übernahmeregel verletzt (Seed 1 Spearman
+  −0,04), nach der Regel für Regel-Fixes kein Veto. L33 ändert die Schlachtfeld-Auswahl und damit auch den Zufall je
+  Seed; die Wirkung von L4 und L33 ist nicht getrennt gemessen. Die Simulation hat weiter keine belastbare
+  Vorhersagekraft für Matchups.
+- **Offene Fragen:** Die übrigen Schlachtfelder (ca. 1/3 der Plätze in Turnierlisten) haben noch keine Wirkung.
+
 ## 2026-12-18 · #74 / PR #79 · Regel-Fix L9: kein Spielfenster am Zugende
 
 - **Ziel:** Lücke L9 beheben: Im Neutral Open spielt nur der aktive Spieler (316.5.b), außerhalb der Main Phase
