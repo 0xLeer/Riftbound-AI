@@ -853,8 +853,15 @@ class Game:
             else:
                 self._kill(src)
         self.log(f"aktiviert {src.card.name}", p)
-        self._resolve(p, ab["effects"], source=src.card, combat_bf=combat_bf,
-                      me=src if isinstance(src, Unit) else None)
+        me = src if isinstance(src, Unit) else None
+        # Aktivierte Fähigkeiten kommen wie Zauber auf die Chain (328.1, 338.1.a, #82)
+        locked = self._reaction_window(p, src.card, ab["effects"], combat_bf, me=me)
+        prev = self._locked, self._lock_src
+        self._locked, self._lock_src = locked, src.card
+        try:
+            self._resolve(p, ab["effects"], source=src.card, combat_bf=combat_bf, me=me)
+        finally:
+            self._locked, self._lock_src = prev
         return True
 
     # Entfernung, die laut Text auch Einheiten in der Basis trifft (L3, Regel 191.3.a)
@@ -1125,7 +1132,7 @@ class Game:
             self._trigger(u, "spell_cast", loc=self.location(u))
         # 811.1.d.2: verdeckt gespielte Zauber wählen ihre Ziele am Schlachtfeld, an dem sie lagen (L34)
         ort = a.dest if a.from_hidden and combat_bf is None else combat_bf
-        locked = self._reaction_window(p, card, sc.on("resolve"), ort) if combat_bf is None else None
+        locked = self._reaction_window(p, card, sc.on("resolve"), ort)   # auch im Showdown (#82)
         prev = self._locked, self._lock_src
         self._locked, self._lock_src = locked, card
         mal = 1 + self._repeat_zahlen(p, card, sc.on("resolve"), ort)
@@ -1155,38 +1162,94 @@ class Game:
     # Schutz-Reaktionen, die der Gegner auf einen Entfernungszauber spielen kann (L1)
     PROTECT = {"pump", "prevent", "temp_kw", "save", "pump_if_alone"}
 
-    def _reaction_window(self, caster: int, spell: Card, effs: list, ort: int | None = None) -> set | None:
-        """Reaktionsfenster auf einen Zauber außerhalb des Showdowns (L1, #77; Chain 327–340, 813).
+    # Wirkungen, die eigene Einheiten stärken oder schützen: darauf kann der Gegner mit Entfernung antworten,
+    # die vor der Auflösung trifft (#82)
+    BOOST = PROTECT | {"ready", "pump_all", "base_might", "sac_pump", "buff"}
+    MAX_KETTE = 4      # Schutzgrenze für die Tiefe der Chain (jede Stufe kostet eine Karte)
 
-        Ziele werden beim Spielen gewählt (191.3.a): eine Probe-Auflösung auf einer Kopie zeigt, welche
-        gegnerischen Einheiten der Zauber trifft; diese uids gelten bei der echten Auflösung als feste
-        Ziele (Rückgabe). Bevor der Zauber auflöst, darf der Gegner eine REACTION spielen, die eine
-        getroffene Einheit rettet (Schutz, Pump, Prevent, zurück zur Basis). Darauf kann der Zaubernde
-        wie bei jedem Zauber kontern (`_offer_counter`). Mindestentscheidung (keine Bot-Logik): die
-        günstigste Reaktion, die laut Probe eine Einheit rettet, wenn die gerettete Einheit mindestens
-        so viel wert ist wie die Reaktion kostet."""
+    def _reaction_window(self, caster: int, spell: Card, effs: list, ort: int | None = None,
+                         me: Unit | None = None) -> set | None:
+        """Chain eines Zaubers oder einer aktivierten Fähigkeit (Regeln 327–340, 813; L1, #77/#82).
+
+        Gespielte Zauber und Fähigkeiten kommen auf die Chain; vor der Auflösung bekommt der Gegner Priorität
+        (337.4, 339) und darf eine REACTION spielen, die zuerst auflöst (340.1). Spielt er eine, ist sie
+        selbst ein Chain-Eintrag, auf den wieder der andere Spieler antworten darf: die Rekursion über
+        `play_card` bildet die Chain mit wechselnder Priorität ab. Einheiten und Ausrüstung lösen sofort
+        auf (337.2) und öffnen kein Fenster. Ziele werden beim Spielen gewählt (191.3.a): eine
+        Probe-Auflösung zeigt die betroffenen Einheiten; sie gelten bei der echten Auflösung als feste
+        Ziele (Rückgabe). Zwei Antworten (Mindestentscheidung, keine Bot-Logik):
+        - Schutz: gegen Entfernung die günstigste REACTION, die laut Probe eine Einheit rettet.
+        - Störung: gegen Stärkung/Schutz die günstigste REACTION-Entfernung, die eine betroffene Einheit
+          nur VOR der Auflösung tötet (danach nicht mehr), etwa Schaden vor dem Pump."""
         responder = 1 - caster
-        if not self.bots or self.bots[responder] is None or not ({k for k, _ in effs} & REMOVAL):
+        if not self.bots or self.bots[responder] is None or self._kette >= self.MAX_KETTE:
             return None
-        ps = self.players[responder]
-        opts = sorted({c.name: c for c in ps.hand
-                       if is_spell(c) and script_for(c).speed == "reaction" and self.can_pay(responder, c)
-                       and {k for k, _ in script_for(c).on("resolve")} & self.PROTECT}.values(),
+        arten = {k for k, _ in effs}
+        self._kette += 1
+        try:
+            if arten & REMOVAL:
+                return self._schutz_antwort(caster, spell, effs, ort, me)
+            if arten & self.BOOST:
+                return self._stoer_antwort(caster, spell, effs, ort, me)
+            return None
+        finally:
+            self._kette -= 1
+
+    @staticmethod
+    def _ich(g: "Game", me: Unit | None) -> Unit | None:
+        if me is None:
+            return None
+        try:
+            return g.find_unit(me.uid)[0]
+        except KeyError:
+            return None
+
+    def _reaktionen(self, p: int, arten: set) -> list:
+        """Bezahlbare REACTION-Zauber der Hand mit einer der Wirkungen, günstigste zuerst."""
+        return sorted({c.name: c for c in self.players[p].hand
+                       if is_spell(c) and script_for(c).speed == "reaction" and self.can_pay(p, c)
+                       and {k for k, _ in script_for(c).on("resolve")} & arten}.values(),
                       key=lambda c: c.energy + c.power)
+
+    @staticmethod
+    def _zustand(g: "Game", p: int) -> dict:
+        return {u.uid: (g.location(u), u.damage, u.stunned, u.temp, u.exhausted, u.buff, u.prevent,
+                         tuple(sorted(u.temp_kw.items())))
+                for u in g.all_units(p)}
+
+    def _probe(self, caster: int, spell: Card, effs: list, ort, me) -> "Game":
+        """Probe-Auflösung auf einer Kopie; merkt die dabei gewählten eigenen Einheiten (`_wahl`)."""
+        probe = self.clone()
+        probe._wahl = set()
+        probe._resolve(caster, effs, source=spell, combat_bf=ort, me=self._ich(probe, me))
+        return probe
+
+    def _alle_betroffenen(self, probe: "Game") -> set:
+        """Feste Ziele (191.3.a): uids aller Einheiten (beide Seiten), die die Probe-Auflösung verändert oder
+        entfernt hat, dazu eigene Einheiten, die nur gewählt wurden (z. B. als Quelle von "equal to its Might")."""
+        out = set(probe._wahl or ())
+        for q in (0, 1):
+            vor, nach = self._zustand(self, q), self._zustand(probe, q)
+            out |= {uid for uid, z in vor.items() if nach.get(uid) != z}
+        return out
+
+    def _antwort_spielen(self, responder: int, c: Card, spell: Card, loc: int) -> None:
+        self.log(f"P{responder} antwortet auf {spell.name} mit {c.name}")
+        self.stats["reactions"] = self.stats.get("reactions", 0) + 1
+        self.play_card(responder, PlayCard(c), combat_bf=loc if loc >= 0 else None)
+
+    def _schutz_antwort(self, caster, spell, effs, ort, me) -> set | None:
+        responder = 1 - caster
+        opts = self._reaktionen(responder, self.PROTECT)
         if not opts:
             return None                       # keine mögliche Antwort: Auflösung wie ohne Fenster
-
-        def zustand(g):
-            return {u.uid: (g.location(u), u.damage, u.stunned, u.temp, u.exhausted, u.buff)
-                    for u in g.all_units(responder)}
-        vorher = zustand(self)
-        probe = self.clone()
-        probe._resolve(caster, effs, source=spell, combat_bf=ort)
-        nachher = zustand(probe)
+        vorher = self._zustand(self, responder)
+        probe = self._probe(caster, spell, effs, ort, me)
+        nachher = self._zustand(probe, responder)
         weg = {uid for uid in vorher if uid not in nachher}
         if not weg:
             return None
-        getroffen = weg | {uid for uid, z in nachher.items() if uid in vorher and z != vorher[uid]}
+        getroffen = self._alle_betroffenen(probe)    # feste Ziele beider Seiten
         ziel = next(u for u in self.all_units(responder) if u.uid in weg)
         loc = self.location(ziel)
         for c in opts:
@@ -1194,13 +1257,44 @@ class Game:
             if not test.play_card(responder, PlayCard(c), combat_bf=loc if loc >= 0 else None):
                 continue
             test._locked, test._lock_src = getroffen, spell
-            test._resolve(caster, effs, source=spell, combat_bf=ort)
+            test._resolve(caster, effs, source=spell, combat_bf=ort, me=self._ich(test, me))
             gerettet = [u for u in test.all_units(responder) if u.uid in weg]
             if gerettet and sum(u.value for u in gerettet) >= c.energy + c.power:
-                self.log(f"P{responder} antwortet auf {spell.name} mit {c.name}")
-                self.stats["reactions"] = self.stats.get("reactions", 0) + 1
-                self.play_card(responder, PlayCard(c), combat_bf=loc if loc >= 0 else None)
+                self._antwort_spielen(responder, c, spell, loc)
                 return getroffen              # Ziele bleiben fest, auch wenn sie jetzt geschützt sind
+        return None
+
+    def _stoer_antwort(self, caster, spell, effs, ort, me) -> set | None:
+        responder = 1 - caster
+        opts = self._reaktionen(responder, REMOVAL)
+        if not opts:
+            return None
+        vorher = self._zustand(self, caster)
+        probe = self._probe(caster, spell, effs, ort, me)
+        nachher = self._zustand(probe, caster)
+        betroffen = {uid for uid, z in nachher.items() if uid in vorher and z != vorher[uid]}
+        if not betroffen:
+            return None
+        fest = self._alle_betroffenen(probe)     # feste Ziele beider Seiten
+        ziel = next(u for u in self.all_units(caster) if u.uid in betroffen)
+        loc = self.location(ziel)
+        bf = loc if loc >= 0 else None
+        for c in opts:
+            jetzt = self.clone()                 # Antwort zuerst (340.1), dann der Zauber mit festen Zielen
+            if not jetzt.play_card(responder, PlayCard(c), combat_bf=bf):
+                continue
+            jetzt._locked, jetzt._lock_src = fest, spell
+            jetzt._resolve(caster, effs, source=spell, combat_bf=ort, me=self._ich(jetzt, me))
+            spaeter = self.clone()               # Vergleich: dieselbe Karte erst nach der Auflösung
+            spaeter._resolve(caster, effs, source=spell, combat_bf=ort, me=self._ich(spaeter, me))
+            spaeter.play_card(responder, PlayCard(c), combat_bf=bf)
+            lebt_jetzt = {u.uid for u in jetzt.all_units(caster)}
+            lebt_spaeter = {u.uid for u in spaeter.all_units(caster)}
+            nur_jetzt = [u for u in self.all_units(caster)
+                         if u.uid in betroffen and u.uid not in lebt_jetzt and u.uid in lebt_spaeter]
+            if nur_jetzt and sum(u.value for u in nur_jetzt) >= c.energy + c.power:
+                self._antwort_spielen(responder, c, spell, loc)
+                return fest
         return None
 
     def _offer_counter(self, responder: int, caster: int, spell: Card) -> bool:
@@ -1345,9 +1439,14 @@ class Game:
 
     def _best_friendly(self, p: int, combat_bf: int | None) -> Unit | None:
         cands = self.battlefields[combat_bf].units_of(p) if combat_bf is not None else self.all_units(p)
+        if self._locked is not None:           # beim Spielen gewählte Ziele gelten auch für eigene Einheiten (191.3.a)
+            cands = [u for u in cands if u.uid in self._locked]
         if not cands:
             return None
-        return max(cands, key=lambda u: (not u.stunned, self.might(u), u.value))
+        u = max(cands, key=lambda u: (not u.stunned, self.might(u), u.value))
+        if self._wahl is not None:             # Probe-Auflösung: gewählte eigene Einheit merken (auch reine Quellen)
+            self._wahl.add(u.uid)
+        return u
 
     def _fx_draw(self, p, prm, bf, me): self._draw(p, prm["n"])
     def _fx_opp_draw(self, p, prm, bf, me): self._draw(1 - p, prm["n"])
@@ -1935,6 +2034,8 @@ class Game:
     _lock_src = None   # L1: der Zauber, für den die festen Ziele gelten
     _pruefung = 0             # L14: >0 während reiner Nutzbarkeitsprüfungen
     _aufloesung = 0           # L14: >0 während Effekte aufgelöst werden (dann wird DEFLECT bezahlt)
+    _wahl = None              # #82: in Probe-Auflösungen die gewählten eigenen Einheiten
+    _kette = 0                # #82: Tiefe der laufenden Chain (Reaktionsfenster)
     _kampf_bf = frozenset()   # L20: Schlachtfelder mit laufendem Showdown/Kampf (Kontrolle fest, 190.4.b)
 
     def _deploy_spot(self, p: int, wanted: int | None) -> int:
