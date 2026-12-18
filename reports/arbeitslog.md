@@ -17,6 +17,53 @@ Vorlage:
 
 ---
 
+## 2026-12-18 · #74 / PR #79 · Regel-Fix L9: kein Spielfenster am Zugende
+
+- **Ziel:** Lücke L9 beheben: Im Neutral Open spielt nur der aktive Spieler (316.5.b), außerhalb der Main Phase
+  läuft das Spiel ohne Chain weiter (335). Die Engine gab dem nicht aktiven Spieler am Zugende ein eigenes
+  Fenster, in dem er REACTION-Zauber (vor allem Ziehzauber) gratis spielen konnte.
+- **Versucht:** Fenster in `end_turn` entfernt, dazu die nur dafür genutzten `end_of_turn_options` und
+  `GreedyBot.end_of_turn`. Test `tests/test_regel_zugende.py` (schlägt auf altem Code fehl).
+- **Nicht funktioniert:** nichts.
+- **Messwerte:** `41b11bc` → `7f23cce` (LookaheadBot, 40 Partien): Matchup-r +0,20 / +0,20 → +0,23 / +0,23,
+  MAE 21,5 / 21,6 → 21,6 / 21,5, Feld-r +0,40 / +0,42 → +0,39 / +0,42, Spearman +0,45 / +0,45 → +0,42 / +0,46,
+  Crossval-Skill Simulation +1,5 / +1,6 % → +3,7 / +2,3 %, Stärke + Simulation +1,0 / +1,0 % → +3,1 / +1,7 %.
+  Gold-Set unverändert 12/40, 3/20. Alte Übernahmeregel ebenfalls erfüllt. Die Simulation hat weiter keine
+  belastbare Vorhersagekraft für Matchups.
+- **Offene Fragen:** keine.
+
+## 2026-12-18 · #63 · Abdeckungsprüfung der Lückenliste gegen das ganze Regelwerk
+
+- **Ziel:** Kemals Auftrag "die gesamten Riftbound-Regeln lernen und verstehen": prüfen, ob die Lückenliste
+  alle Kapitel der Core Rules abdeckt.
+- **Versucht:** `regel-pruefer` hat alle Kapitel (000–832) mit Liste und Code abgeglichen; Rules Hub zeigt
+  weiter die Fassung vom 2026-10-09.
+- **Nicht funktioniert:** nichts; Zeilennummern der alten Einträge sind veraltet (vermerkt).
+- **Messwerte:** keine (nur Doku).
+- **Offene Fragen:** Pflicht-Zusatzkosten (356.2.a) und Regelprüfung je Legende noch offen.
+
+## 2026-12-18 · #70 / PR #76 · Regel-Fix: Ausrüstung bleibt, Entfernung trifft Basis-Einheiten (L6 + L3)
+
+- **Ziel:** Lücken L6 und L3 aus `reports/regel-luecken.md` nach der Übernahmeregel für Regel-Fixes beheben.
+  L6: Verlässt eine Einheit das Spielfeld, lösen sich angehängte Karten und bleiben im Spiel (719.5), nicht-DEPLOY-
+  Ausrüstung geht zur Basis (459.1), Zustand bleibt (460). L3: "a unit" ist nicht auf Schlachtfelder beschränkt (191.3.a).
+- **Versucht:** `_detach_gear` in allen Wegen vom Spielfeld (Tod, Rückhand, Verbannen, ins Deck, Blink); DEATHKNELL-
+  Text angehängter Ausrüstung wirkt beim Tod der Einheit weiter (136). Entfernung ohne Ortsangabe (kill, damage,
+  bounce, banish, tuck, damage_split, might_damage) erreicht die Basis, wenn an Schlachtfeldern kein Ziel steht;
+  Parser setzt nur Ortsflags (`bf_only` für "at a battlefield"/"here"/"there", `base_only` für "in a base"),
+  Parser-Ausgabe sonst identisch (1164 Karten geprüft). 20 Tests, 17 davon schlagen auf dem alten Code fehl.
+  code-reviewer: "there" im Treffer, Angebotsprüfung mit Might-Grenze und DEATHKNELL nachgebessert.
+- **Nicht funktioniert:** erster Messlauf brach durch einen Neustart der Cloud-Umgebung ohne Ergebnis ab, neu
+  gestartet (keine Wiederholung einer fertigen Messung). `_fx_damage_all` bleibt auf Schlachtfeldern: alle Karten
+  mit "all enemy units" sind ortsbeschränkt.
+- **Messwerte:** Ausgang `7a10aeb` → `41b11bc` (LookaheadBot, 40 Partien): Seed 1 Matchup-r +0,19 → +0,20, MAE
+  22,5 → 21,5, Feld-r +0,39 → +0,40, Spearman +0,38 → +0,45; Seed 2 Matchup-r +0,19 → +0,20, MAE 22,5 → 21,6,
+  Feld-r +0,43 → +0,42, Spearman +0,44 → +0,45; Crossval-Skill Simulation +1,2 % / +1,2 % → +1,5 % / +1,6 %,
+  Stärke + Simulation +0,8 % / +0,7 % → +1,0 % / +1,0 %. Auch die alte Übernahmeregel wäre erfüllt.
+  Gold-Set unverändert 12/40 und 3/20.
+- **Offene Fragen:** Zielwahl bleibt Faustregel (Schlachtfeld zuerst, L11). Gelöste Ausrüstung kann mangels
+  Equip-Aktivierung kaum neu angelegt werden (nur WEAPONMASTER).
+
 ## 2026-12-17 · #65 / PR #73 · Eigene Übernahmeregel für Regel-Fixes
 
 - **Ziel:** Kemals Entscheidung festhalten: Regel-Fixes aus `reports/regel-luecken.md` werden nach Regeltreue
