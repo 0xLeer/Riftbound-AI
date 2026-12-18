@@ -771,7 +771,7 @@ class Game:
                     self._payment_plan(p, 0, 0, c.domains) is not None:
                 if (is_unit_card(c) and battlefields.darf_einheit_spielen(self, i)) or \
                         (is_gear(c) and bf.units_of(p)) or \
-                        (is_spell(c) and self._spell_has_use(p, c, combat_bf=None)):
+                        (is_spell(c) and self._spell_has_use(p, c, combat_bf=i)):   # 811.1.d (L34)
                     actions.append(PlayCard(c, dest=i, from_hidden=True))
         actions += self.ability_actions(p, combat_bf=None)
         for u in self.all_units(p):
@@ -1100,8 +1100,10 @@ class Game:
         locked = self._reaction_window(p, card, sc.on("resolve")) if combat_bf is None else None
         prev = self._locked, self._lock_src
         self._locked, self._lock_src = locked, card
+        # 811.1.d.2: verdeckt gespielte Zauber wählen ihre Ziele am Schlachtfeld, an dem sie lagen (L34)
+        ort = a.dest if a.from_hidden and combat_bf is None else combat_bf
         try:
-            self._resolve(p, sc.on("resolve"), source=card, combat_bf=combat_bf)
+            self._resolve(p, sc.on("resolve"), source=card, combat_bf=ort)
         finally:
             self._locked, self._lock_src = prev
         ps.trash.append(card)

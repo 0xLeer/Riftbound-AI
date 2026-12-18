@@ -302,3 +302,21 @@ def test_deflect_nur_gegen_zusatzkosten(cards, decks):
     g.players[p].runes = [Rune("Fury")]
     g._resolve(p, eff, source=cards["Frigid Touch"], combat_bf=None)
     assert g.might(ziel) == 6 and not g.players[p].runes              # Power: Rune recycelt
+
+
+# ---------- L34: verdeckter Zauber zielt nur an seinem Schlachtfeld (811.1.d.2) ----------
+
+def test_verdeckter_zauber_zielt_am_eigenen_schlachtfeld(cards, decks):
+    g, p, o = _spiel(decks)
+    hier = Unit(cards["Shipyard Skulker"], o, exhausted=False)
+    dort = Unit(cards["Mega-Mech"], o, exhausted=False)                 # stärker, wäre sonst das Ziel
+    g.battlefields[1].units.append(hier)
+    g.battlefields[0].units.append(dort)
+    g.battlefields[1].controller = p
+    g.battlefields[1].units.append(Unit(cards["Shipyard Skulker"], p, exhausted=False))
+    stun = cards["Facebreaker"]
+    g.battlefields[1].hidden[p] = stun
+    g.battlefields[1].hidden_turn[p] = g.turn - 1
+    g.bots = [None, None]
+    assert g.play_card(p, PlayCard(stun, dest=1, from_hidden=True))
+    assert hier.stunned and not dort.stunned
