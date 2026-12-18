@@ -273,3 +273,18 @@ def test_ohne_gegner_wird_erobert(cards, decks):
     bf.units.append(Unit(cards["Shipyard Skulker"], p, exhausted=False))   # z. B. Token "here"
     g._umkaempft_pruefen()
     assert bf.controller == p
+
+
+# ---------- L36: DISARM (831) ----------
+
+def test_disarm_beim_angriff(cards, decks):
+    g, p, o = _spiel(decks)
+    bf = g.battlefields[0]
+    bf.controller = o
+    feind = Unit(cards["Mega-Mech"], o, exhausted=False)                # 8 Might
+    woanders = Unit(cards["Mega-Mech"], o, exhausted=False)
+    g.battlefields[1].units.append(woanders)
+    bf.units += [Unit(cards["Disposal Expert"], p, exhausted=False), feind]   # DISARM 2
+    g._combat = lambda *a, **k: None
+    g._showdown(p, 0)
+    assert g.might(feind) == 6 and g.might(woanders) == 8

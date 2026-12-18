@@ -26,6 +26,7 @@ from __future__ import annotations
 import copy
 import itertools
 import random
+import re
 from dataclasses import dataclass, field
 
 from . import battlefields
@@ -61,6 +62,14 @@ def token_card(might: int, temporary: bool, name: str | None = None, tag: str | 
                                  keywords=dict(TOKEN_KW.get(art, {})),
                                  tags=TOKEN_TAGS.get(art, (tag,) if tag else ()))
     return _token_cache[key]
+
+
+_DISARM_RE = re.compile(r"^DISARM(?:\s+(\d+))?\b", re.M)
+
+
+def disarm_wert(c: Card) -> int:
+    """DISARM X auf der Karte (831.1.c; ohne Zahl 1). Mehrere Instanzen werden addiert (831.2)."""
+    return sum(int(n or 1) for n in _DISARM_RE.findall(c.text or ""))
 
 
 def is_unit_card(c: Card) -> bool:
@@ -2005,6 +2014,13 @@ class Game:
 
     # ---------- Showdown & Kampf ----------
 
+    def _disarm(self, u: Unit, i: int) -> None:
+        """DISARM X (831.1.d, L36): "When I attack, give an enemy unit here -X Might this turn." Ein Auslöser mit
+        dem Gesamtwert (831.1.d.1). Ziel wie bei anderen Verkleinerungen: die stärkste gegnerische Einheit."""
+        x = disarm_wert(u.card) + sum(disarm_wert(g.card) for g in u.gear)
+        if x:
+            self._fx_shrink(u.owner, {"n": x}, i, u)
+
     def _showdown(self, attacker: int, i: int) -> None:
         alt = self._kampf_bf
         self._kampf_bf = alt | {i}
@@ -2031,6 +2047,7 @@ class Game:
                 self._trigger(u, "defend", loc=i)
             for u in angreifer:
                 self._trigger(u, "attack", loc=i)
+                self._disarm(u, i)
             self._gear_trigger(attacker, "attack", i)
         for q in (attacker, defender):
             self.legends[q].on_showdown_start(i, attacker)
