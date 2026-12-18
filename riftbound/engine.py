@@ -1217,9 +1217,17 @@ class Game:
                          tuple(sorted(u.temp_kw.items())))
                 for u in g.all_units(p)}
 
+    def _probe(self, caster: int, spell: Card, effs: list, ort, me) -> "Game":
+        """Probe-Auflösung auf einer Kopie; merkt die dabei gewählten eigenen Einheiten (`_wahl`)."""
+        probe = self.clone()
+        probe._wahl = set()
+        probe._resolve(caster, effs, source=spell, combat_bf=ort, me=self._ich(probe, me))
+        return probe
+
     def _alle_betroffenen(self, probe: "Game") -> set:
-        """uids aller Einheiten (beide Seiten), die die Probe-Auflösung verändert oder entfernt hat."""
-        out = set()
+        """Feste Ziele (191.3.a): uids aller Einheiten (beide Seiten), die die Probe-Auflösung verändert oder
+        entfernt hat, dazu eigene Einheiten, die nur gewählt wurden (z. B. als Quelle von "equal to its Might")."""
+        out = set(probe._wahl or ())
         for q in (0, 1):
             vor, nach = self._zustand(self, q), self._zustand(probe, q)
             out |= {uid for uid, z in vor.items() if nach.get(uid) != z}
@@ -1236,8 +1244,7 @@ class Game:
         if not opts:
             return None                       # keine mögliche Antwort: Auflösung wie ohne Fenster
         vorher = self._zustand(self, responder)
-        probe = self.clone()
-        probe._resolve(caster, effs, source=spell, combat_bf=ort, me=self._ich(probe, me))
+        probe = self._probe(caster, spell, effs, ort, me)
         nachher = self._zustand(probe, responder)
         weg = {uid for uid in vorher if uid not in nachher}
         if not weg:
@@ -1263,8 +1270,7 @@ class Game:
         if not opts:
             return None
         vorher = self._zustand(self, caster)
-        probe = self.clone()
-        probe._resolve(caster, effs, source=spell, combat_bf=ort, me=self._ich(probe, me))
+        probe = self._probe(caster, spell, effs, ort, me)
         nachher = self._zustand(probe, caster)
         betroffen = {uid for uid, z in nachher.items() if uid in vorher and z != vorher[uid]}
         if not betroffen:
@@ -1437,7 +1443,10 @@ class Game:
             cands = [u for u in cands if u.uid in self._locked]
         if not cands:
             return None
-        return max(cands, key=lambda u: (not u.stunned, self.might(u), u.value))
+        u = max(cands, key=lambda u: (not u.stunned, self.might(u), u.value))
+        if self._wahl is not None:             # Probe-Auflösung: gewählte eigene Einheit merken (auch reine Quellen)
+            self._wahl.add(u.uid)
+        return u
 
     def _fx_draw(self, p, prm, bf, me): self._draw(p, prm["n"])
     def _fx_opp_draw(self, p, prm, bf, me): self._draw(1 - p, prm["n"])
@@ -2025,6 +2034,7 @@ class Game:
     _lock_src = None   # L1: der Zauber, für den die festen Ziele gelten
     _pruefung = 0             # L14: >0 während reiner Nutzbarkeitsprüfungen
     _aufloesung = 0           # L14: >0 während Effekte aufgelöst werden (dann wird DEFLECT bezahlt)
+    _wahl = None              # #82: in Probe-Auflösungen die gewählten eigenen Einheiten
     _kette = 0                # #82: Tiefe der laufenden Chain (Reaktionsfenster)
     _kampf_bf = frozenset()   # L20: Schlachtfelder mit laufendem Showdown/Kampf (Kontrolle fest, 190.4.b)
 

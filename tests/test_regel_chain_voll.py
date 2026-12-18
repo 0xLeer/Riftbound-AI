@@ -117,3 +117,59 @@ def test_einheiten_loesen_sofort_auf(cards, decks):
     g.players[p].hand.append(einheit)
     assert g.play_card(p, PlayCard(einheit))
     assert cards["Shakedown"] in g.players[o].hand
+
+
+# ---------- Ergänzungen aus dem Review ----------
+
+def test_quelle_bleibt_festes_ziel_nach_schutz(cards, decks):
+    # "Deal damage equal to its Might": die eigene Quelle ändert sich nicht, bleibt aber gewählt (191.3.a).
+    # Ki Barrier rettet das Ziel, der Zauber wirkt aber weiter mit der Quelle (Schaden wird gerechnet).
+    g, p, o = _spiel(decks, ("Body", "Calm", "Mind"), ("Order", "Calm", "Mind"))
+    g.battlefields[0].units.append(Unit(cards["Mega-Mech"], p, exhausted=False))        # 8 Might
+    ziel = Unit(cards["Vanguard Sergeant"], o, exhausted=False)
+    g.battlefields[1].units.append(ziel)
+    g.players[o].hand.append(cards["Ki Barrier"])
+    zauber = cards["Strike Down"]
+    g.players[p].hand.append(zauber)
+    assert g.play_card(p, PlayCard(zauber))
+    assert cards["Ki Barrier"] in g.players[o].trash
+    assert ziel in g.battlefields[1].units and ziel.damage > 0
+
+
+def test_keine_stoerung_wenn_entfernung_auch_danach_toetet(cards, decks):
+    # Shakedown (6) tötet den Skulker (3 + 3 = 6) auch nach dem Pump: kein Grund, vorher zu antworten.
+    g, p, o = _spiel(decks, ("Body", "Calm", "Order"), ("Fury", "Calm", "Order"))
+    meine = Unit(cards["Shipyard Skulker"], p, exhausted=False)
+    g.battlefields[0].units.append(meine)
+    g.players[o].hand.append(cards["Shakedown"])
+    pump = cards["Grim Resolve"]
+    g.players[p].hand.append(pump)
+    assert g.play_card(p, PlayCard(pump))
+    assert cards["Shakedown"] in g.players[o].hand
+    assert meine.temp == 3
+
+
+def test_keine_stoerung_wenn_entfernung_nie_toetet(cards, decks):
+    # Mega-Mech (8 Might) stirbt an 6 Schaden weder vor noch nach dem Pump.
+    g, p, o = _spiel(decks, ("Body", "Calm", "Order"), ("Fury", "Calm", "Order"))
+    meine = Unit(cards["Mega-Mech"], p, exhausted=False)
+    g.battlefields[0].units.append(meine)
+    g.players[o].hand.append(cards["Shakedown"])
+    pump = cards["Grim Resolve"]
+    g.players[p].hand.append(pump)
+    assert g.play_card(p, PlayCard(pump))
+    assert cards["Shakedown"] in g.players[o].hand
+
+
+def test_tiefengrenze_der_chain(cards, decks):
+    # Schutzgrenze: ab MAX_KETTE offenen Stufen wird kein weiteres Fenster geöffnet.
+    g, p, o = _spiel(decks, ("Mind", "Order", "Calm"), ("Order", "Calm", "Mind"))
+    ziel = Unit(cards["Vanguard Sergeant"], o, exhausted=False)
+    g.battlefields[0].units.append(ziel)
+    g.players[o].hand.append(cards["Ki Barrier"])
+    zauber = cards["Final Spark"]
+    g.players[p].hand.append(zauber)
+    g._kette = g.MAX_KETTE
+    assert g.play_card(p, PlayCard(zauber))
+    assert cards["Ki Barrier"] in g.players[o].hand
+    assert ziel not in g.all_units(o)
