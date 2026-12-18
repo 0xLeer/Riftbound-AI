@@ -17,6 +17,20 @@ Vorlage:
 
 ---
 
+## 2026-12-18 · #84 / PR #85 · L8: Kampfschaden auf die wertvollsten Einheiten
+
+- **Ziel:** Lücke L8 (467.2.c): Der Spieler verteilt Kampfschaden selbst. Die Engine tötete immer möglichst viele
+  Einheiten, nie gezielt die wertvollste.
+- **Versucht:** `_assign` hält die Regelreihenfolge (TANK zuerst, Backline/"last" zuletzt, volle tödliche Menge vor
+  der nächsten Einheit, 467.2.c.3/4) und wählt innerhalb einer Gruppe die Teilmenge mit dem größten Gesamtwert
+  (bis 8 Einheiten exakt, sonst wie bisher). 3 Tests in `tests/test_bot_schadensverteilung.py`. Alte Übernahmeregel.
+- **Nicht funktioniert:** nichts.
+- **Messwerte:** `ab45687` → `58f041f` (LookaheadBot, 40 Partien): Matchup-r +0,24 / +0,23 → +0,26 / +0,21, MAE 18,7 / 19,4 → 18,4 / 19,7,
+  Feld-r +0,45 / +0,44 → +0,46 / +0,45, Spearman +0,45 / +0,48 → +0,45 / +0,49, Crossval-Skill Simulation +4,4 % / +3,6 % → +5,3 % / +2,4 %,
+  Stärke + Simulation +3,7 % / +3,0 % → +4,5 % / +1,8 %. Alte Übernahmeregel erfüllt. Gold-Set unverändert 12/40, 4/20. Die Simulation hat weiter
+  keine belastbare Vorhersagekraft für Matchups.
+- **Offene Fragen:** keine.
+
 ## 2026-12-18 · #82 / PR #83 · Regel-Fix L1 Rest: volle Chain mit Priorität
 
 - **Ziel:** Lücke L1 schließen (327–340): Zauber und aktivierte Fähigkeiten kommen auf die Chain, der Gegner

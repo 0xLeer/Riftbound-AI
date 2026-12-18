@@ -132,8 +132,8 @@ python scripts/rueckwaertstest.py            # Parser-Stand vor einem Set gegen 
 
 ## Messbasis
 
-Einzige Referenz für Vergleiche: **Commit `ab45687`** (Regel-Fix volle Chain mit Priorität,
-#82 / PR #83, nach der Übernahmeregel für Regel-Fixes). Messdatei `results/messung_ab45687.json`; Vorgänger `cb68c46`
+Einzige Referenz für Vergleiche: **Commit `58f041f`** (Schadensverteilung L8, #84 / PR #85, alte Übernahmeregel erfüllt). Messdatei `results/messung_58f041f.json`; Vorgänger `ab45687`
+(#82 / PR #83), `cb68c46`
 (#77 / PR #81), `10a0bd6`
 (#75 / PR #80), `7f23cce`
 (#74 / PR #79), `41b11bc`
@@ -142,11 +142,11 @@ Einzige Referenz für Vergleiche: **Commit `ab45687`** (Regel-Fix volle Chain mi
 (neuer Hash, Messdatei `results/messung_<hash>.json`). `--schnell` (GreedyBot) ist nur Vorprüfung
 und entscheidet nichts.
 
-| Messung (LookaheadBot, 40 Partien, Commit `ab45687`) | Seed 1 | Seed 2 |
+| Messung (LookaheadBot, 40 Partien, Commit `58f041f`) | Seed 1 | Seed 2 |
 |---|---|---|
-| `matchups.py`: Matchup-r / MAE / Feld-r | +0,24 / 18,7 / +0,45 | +0,23 / 19,4 / +0,44 |
-| `validate.py`: Spearman vs. echte Siegquoten | +0,45 | +0,48 |
-| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +4,4 % / +0,7 % / +3,7 % | +3,6 % / +0,7 % / +3,0 % |
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,26 / 18,4 / +0,46 | +0,21 / 19,7 / +0,45 |
+| `validate.py`: Spearman vs. echte Siegquoten | +0,45 | +0,49 |
+| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +5,3 % / +0,7 % / +4,5 % | +2,4 % / +0,7 % / +1,8 % |
 | `gold_set.py` (Hauptkennzahl Stufe 2, #50): Gold-Karten korrekt, bekannte Sets / Radiance (zurückgehalten) | 12/40 (30 %) / 4/20 (20 %) | |
 | `parser_coverage.py` (Nebenwert, ehrliche Zählung): Turnierlisten / je Karte | 66,3 % / 44,5 % (alte Zählung 90,9 % / 63,5 %) | |
 

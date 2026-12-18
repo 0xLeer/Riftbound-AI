@@ -144,3 +144,5 @@ beantwortet werden kann, nicht nur Entfernungszauber. Danach offen: L8, L11, L12
 +4,4 / +3,6 %). **Nächster Schritt: #84**: die restlichen Lücken L8 (Schadensverteilung), L11 (Abwerfen), L12 (Bewegung
 von mehreren Orten), L29 (Phasen-Auslöser), L32 (Besitzer/Kontrolleur), je eigener PR mit Messung nach der alten
 Übernahmeregel (Branches liegen bereit).
+
+**Stand 18.12./19.12.:** L8 erledigt (PR #85), neue Messbasis `58f041f`. **Nächster Schritt: #84** (restliche Lücken).
