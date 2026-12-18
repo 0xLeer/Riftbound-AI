@@ -270,8 +270,72 @@ def test_fortified_position_schild_fuer_verteidiger(cards, decks):
     att = Unit(cards["Vanguard Sergeant"], p, exhausted=False)
     g.battlefields[0].controller = o
     g.battlefields[0].units += [dfn, att]
-    g._combat(p, 0)
+    g.bots = [None, None]
+    g._showdown(p, 0)
     assert dfn in g.battlefields[0].units and att not in g.battlefields[0].units
+    assert dfn.temp_kw.get("SHIELD", 0) == 0              # "this combat": danach wieder weg (468.7.c)
+
+
+def test_fortified_position_schild_waechst_nicht(cards, decks):
+    # zweiter Angriff im selben Zug: wieder genau SHIELD 2, nicht 4
+    g, p, o = _spiel(decks, cards, "Fortified Position")
+    dfn = Unit(cards["Mega-Mech"], o, exhausted=False)
+    g.battlefields[0].controller = o
+    g.bots = [None, None]
+    for _ in range(2):
+        g.battlefields[0].units.append(Unit(cards["Shipyard Skulker"], p, exhausted=False))
+        if dfn not in g.battlefields[0].units:
+            g.battlefields[0].units.append(dfn)
+        gesehen = []
+        alt = g._combat
+        g._combat = lambda a, i, _alt=alt, **k: (gesehen.append(dfn.temp_kw.get("SHIELD", 0)), _alt(a, i, **k))
+        g._showdown(p, 0)
+        g._combat = alt
+        assert gesehen == [2]
+
+
+def test_sunken_temple_zieht_mit_mighty(cards, decks):
+    from riftbound.engine import Rune
+    g, p, o = _spiel(decks, cards, "Sunken Temple")
+    g.players[p].runes = [Rune("Fury")]
+    g.battlefields[0].units.append(Unit(cards["Mega-Mech"], p, exhausted=False))   # 8 Might
+    hand = len(g.players[p].hand)
+    g._combat(p, 0)
+    assert len(g.players[p].hand) == hand + 1 and g.players[p].runes[0].exhausted
+
+
+def test_sunken_temple_ohne_mighty_nichts(cards, decks):
+    g, p, o = _spiel(decks, cards, "Sunken Temple")
+    g.battlefields[0].units.append(Unit(cards["Shipyard Skulker"], p, exhausted=False))
+    hand = len(g.players[p].hand)
+    g._combat(p, 0)
+    assert len(g.players[p].hand) == hand
+
+
+def test_zaun_warrens_abwerfen_und_ziehen(cards, decks):
+    g, p, o = _spiel(decks, cards, "Zaun Warrens")
+    g.battlefields[0].units.append(Unit(cards["Shipyard Skulker"], p, exhausted=False))
+    hand, abfall = len(g.players[p].hand), len(g.players[p].trash)
+    g._combat(p, 0)
+    assert len(g.players[p].hand) == hand and len(g.players[p].trash) == abfall + 1
+
+
+def test_ruined_monastery_rune_gegen_karte(cards, decks):
+    g, p, o = _spiel(decks, cards, "Ruined Monastery")
+    g.battlefields[0].units.append(Unit(cards["Shipyard Skulker"], p, exhausted=False))
+    ps = g.players[p]
+    hand, runen = len(ps.hand), len(ps.runes)
+    assert hand >= 2 and ps.rune_deck
+    g._combat(p, 0)
+    assert len(ps.hand) == hand - 1 and len(ps.runes) == runen + 1 and ps.runes[-1].exhausted
+
+
+def test_startipped_peak_rune_beim_halten(cards, decks):
+    g, p, o = _spiel(decks, cards, "Startipped Peak")
+    ps = g.players[p]
+    runen = len(ps.runes)
+    B.on_hold(g, p, 0)
+    assert len(ps.runes) == runen + 1 and ps.runes[-1].exhausted
 
 
 def test_sigil_of_the_storm_recycelt_rune(cards, decks):

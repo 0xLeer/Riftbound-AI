@@ -519,7 +519,8 @@ class Game:
         self._draw(p)
 
     def end_turn(self) -> None:
-        battlefields.end_of_turn(self, self.active)
+        for q in (0, 1):
+            battlefields.end_of_turn(self, q)
         # Kein Spielfenster für den nicht aktiven Spieler am Zugende (L9): Im Neutral Open spielt nur
         # der aktive Spieler (316.5.b), außerhalb der Main Phase geht es ohne Chain direkt weiter (335).
         for p in (0, 1):
@@ -1870,7 +1871,10 @@ class Game:
     def _showdown(self, attacker: int, i: int) -> None:
         bf = self.battlefields[i]
         defender = 1 - attacker
+        schild = None
         if bf.units_of(defender):
+            # "When you defend here" löst aus, sobald der Verteidiger die Bezeichnung erhält (383.4.f, 466.2.c.3)
+            schild = battlefields.on_defend(self, defender, i)
             for u in list(bf.units_of(attacker)):
                 self._trigger(u, "attack", loc=i)
             self._gear_trigger(attacker, "attack", i)
@@ -1893,6 +1897,8 @@ class Game:
             if self.winner is not None:
                 return
         self._combat(attacker, i)
+        if schild is not None:                    # "this combat": nach dem Kampf wieder weg
+            battlefields.schild_weg(schild)
 
     def showdown_options(self, p: int, i: int) -> list[PlayCard]:
         ps = self.players[p]
@@ -1963,7 +1969,6 @@ class Game:
                 self.legends[attacker].on_conquer(i)
                 battlefields.on_conquer(self, attacker, i)
             return
-        battlefields.on_defend(self, defender, i)
         a_pow = sum(self.combat_power(u, True) for u in att)
         d_pow = sum(self.combat_power(u, False) for u in dfn)
         self._assign(a_pow, dfn, attacking=False)

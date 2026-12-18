@@ -151,13 +151,24 @@ def darf_zur_basis(g: "Game", i: int) -> bool:
     return name(g, i) != "Vilemaw's Lair"
 
 
-def on_defend(g: "Game", defender: int, i: int) -> None:
-    """Fortified Position: der Verteidiger gibt einer Einheit dort SHIELD 2 für diesen Kampf (stärkste)."""
+def on_defend(g: "Game", defender: int, i: int):
+    """Fortified Position: der Verteidiger gibt einer Einheit dort SHIELD 2 für diesen Kampf (stärkste).
+    Gibt die Einheit zurück, damit die Engine das Schild nach dem Kampf wieder abzieht."""
     if name(g, i) == "Fortified Position":
         dfn = g.battlefields[i].units_of(defender)
         if dfn:
             u = max(dfn, key=lambda u: (g.might(u), u.value))
             u.temp_kw = {**u.temp_kw, "SHIELD": u.temp_kw.get("SHIELD", 0) + 2}
+            return u
+    return None
+
+
+def schild_weg(u) -> None:
+    """Ende des Kampfs (468.7.c): das SHIELD 2 von Fortified Position läuft ab."""
+    rest = u.temp_kw.get("SHIELD", 0) - 2
+    u.temp_kw = {k: v for k, v in u.temp_kw.items() if k != "SHIELD"}
+    if rest > 0:
+        u.temp_kw["SHIELD"] = rest
 
 
 def end_of_turn(g: "Game", p: int) -> None:
