@@ -132,7 +132,7 @@ class GearInst:
 @dataclass(eq=False)
 class Unit:
     card: Card
-    owner: int
+    owner: int                     # Kontrolleur (127/182); der Besitzer steht in `besitzer`, falls abweichend
     exhausted: bool = True
     damage: int = 0
     buff: int = 0
@@ -148,6 +148,13 @@ class Unit:
     empowered: int = 0
     temp_empower: int = 0          # nur bis Zugende Empowered (Tornado Warrior)
     prevent: int = 0               # verhinderter Schaden bis Zugende (Ki Barrier, Counter Strike)
+    besitzer: int | None = None    # L32: Besitzer, wenn ein anderer Spieler die Einheit kontrolliert (127, 182)
+    kontrolle_bis_zugende: bool = False   # L32: Hostile Takeover gibt die Kontrolle am Zugende zurück
+
+    @property
+    def eigner(self) -> int:
+        """Besitzer der Karte (127): bestimmt, in wessen Hand, Deck oder Abfall sie geht."""
+        return self.owner if self.besitzer is None else self.besitzer
     mighty: bool = False           # wird von Game.might() mitgeführt (5+ Might)
     gear: list = field(default_factory=list)       # GearInst
     uid: int = field(default_factory=lambda: next(_uid))
@@ -290,7 +297,7 @@ COMBAT_EFFECTS = {"prevent", "decree", "base_might", "temp_kw", "pump", "shrink"
                   "bounce", "bounce_both", "kill", "damage", "displace", "pump_self",
                   "might_damage", "might_damage_all", "banish", "tuck"}
 REMOVAL = {"kill", "bounce", "damage", "displace", "fight", "bounce_both", "damage_all",
-           "might_damage", "might_damage_all", "banish", "tuck"}
+           "might_damage", "might_damage_all", "banish", "tuck", "take_control"}
 
 
 class Game:
@@ -564,6 +571,7 @@ class Game:
         self._umkaempft_pruefen()                 # Ankünfte durch Auslöser der Beginning Phase (L28)
 
     def end_turn(self) -> None:
+        self._kontrolle_zurueck()                 # L32: "Lose control of that unit and recall it at end of turn"
         for q in (0, 1):
             battlefields.end_of_turn(self, q)
         # Kein Spielfenster für den nicht aktiven Spieler am Zugende (L9): Im Neutral Open spielt nur
@@ -895,7 +903,8 @@ class Game:
                 return True
             if kind in ("kill", "damage", "bounce", "displace", "fight", "bounce_both", "stun", "shrink",
                         "damage_all", "shrink_all", "might_damage", "might_damage_all", "banish", "tuck",
-                        "kill_all", "damage_everyone", "blink", "kill_total", "damage_split") and enemies_bf:
+                        "kill_all", "damage_everyone", "blink", "kill_total", "damage_split", "take_control") \
+                    and enemies_bf:
                 return True
             if kind in ("kill_gear", "bounce_gear", "cull_gear") and self.all_gear(1 - p):
                 return True
@@ -943,7 +952,8 @@ class Game:
                 return True
             if kind in ("kill", "damage", "bounce", "displace", "fight", "bounce_both", "stun", "shrink",
                         "damage_all", "shrink_all", "might_damage", "might_damage_all", "banish", "tuck",
-                        "kill_all", "damage_everyone", "blink", "kill_total", "damage_split") and enemies_bf:
+                        "kill_all", "damage_everyone", "blink", "kill_total", "damage_split", "take_control") \
+                    and enemies_bf:
                 return True
             if kind in ("kill_gear", "bounce_gear", "cull_gear") and self.all_gear(1 - p):
                 return True
@@ -1491,6 +1501,38 @@ class Game:
 
     def _fx_channel(self, p, prm, bf, me): self._channel(p, prm["n"], prm["exhausted"])
 
+    def _fx_take_control(self, p, prm, bf, me):
+        """Kontrolle über eine gegnerische Einheit an einem Schlachtfeld übernehmen (Possession, Hostile
+        Takeover; 127, 182, L32). recall: in die eigene Basis (kein Move). Sonst bleibt sie bereit am
+        Schlachtfeld; dort entscheidet das nächste Cleanup über Kampf oder Eroberung (L28)."""
+        ts = self._removal_targets(p, bf, {"bf_only": True})
+        if not ts:
+            return
+        t = max(ts, key=lambda u: (u.value, self.might(u)))
+        loc = self.location(t)
+        self._detach_gear(t, loc)                 # Ausrüstung bleibt beim bisherigen Kontrolleur
+        self._remove_from_board(t)
+        if t.besitzer is None:
+            t.besitzer = t.owner
+        t.owner = p
+        if t.besitzer == p:
+            t.besitzer = None
+        self.log(f"übernimmt {t.card.name}", p)
+        if prm.get("recall"):
+            self.players[p].base.append(t)
+        else:
+            t.exhausted = False
+            t.kontrolle_bis_zugende = bool(prm.get("bis_zugende"))
+            self.battlefields[loc].units.append(t)
+
+    def _kontrolle_zurueck(self) -> None:
+        """Hostile Takeover: am Zugende Kontrolle zurück an den Besitzer und in dessen Basis (L32)."""
+        for u in [u for q in (0, 1) for u in self.all_units(q) if u.kontrolle_bis_zugende]:
+            self._detach_gear(u, self.location(u))
+            self._remove_from_board(u)
+            u.owner, u.besitzer, u.kontrolle_bis_zugende = u.eigner, None, False
+            self.players[u.owner].base.append(u)
+
     def _fx_ready_runes(self, p, prm, bf, me):
         for r in [r for r in self.players[p].runes if r.exhausted][:prm["n"]]:
             r.exhausted = False
@@ -1555,7 +1597,7 @@ class Game:
             self._detach_gear(t)
             self._remove_from_board(t)
             if not t.token:
-                self.players[t.owner].hand.append(t.card)
+                self.players[t.eigner].hand.append(t.card)     # Hand des Besitzers (L32)
 
     def _fx_bounce_both(self, p, prm, bf, me):
         self._fx_bounce(p, {}, bf, me)
@@ -1864,7 +1906,7 @@ class Game:
             self._detach_gear(t)
             self._remove_from_board(t)
             if not t.token:
-                self.players[t.owner].library.insert(0, t.card)
+                self.players[t.eigner].library.insert(0, t.card)
 
     def _fx_kill_gear(self, p, prm, bf, me):
         gs = [g for g in self.all_gear(1 - p) if g.card.energy <= prm.get("max_energy", 99)]
@@ -2129,9 +2171,8 @@ class Game:
         attached = list(u.gear)       # DEATHKNELL einer Ausrüstung gilt für die Einheit, die stirbt (136)
         self._detach_gear(u, loc)
         self._remove_from_board(u)
-        ps = self.players[u.owner]
         if not u.token:
-            ps.trash.append(u.card)
+            self.players[u.eigner].trash.append(u.card)    # in den Abfall des Besitzers (127, L32)
         self._trigger(u, "death", loc=loc, gear=attached)
 
     def _lethal(self, u: Unit, attacking: bool | None = None) -> bool:
