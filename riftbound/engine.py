@@ -64,6 +64,7 @@ def token_card(might: int, temporary: bool, name: str | None = None, tag: str | 
     return _token_cache[key]
 
 
+_REPEAT_RE = re.compile(r"^REPEAT\s*\n\s*(\d*)(R*)\s*\(", re.M)
 _DISARM_RE = re.compile(r"^DISARM(?:\s+(\d+))?\b", re.M)
 
 
@@ -1102,13 +1103,29 @@ class Game:
         self._locked, self._lock_src = locked, card
         # 811.1.d.2: verdeckt gespielte Zauber wählen ihre Ziele am Schlachtfeld, an dem sie lagen (L34)
         ort = a.dest if a.from_hidden and combat_bf is None else combat_bf
+        mal = 1 + self._repeat_zahlen(p, card, sc.on("resolve"), ort)
         try:
-            self._resolve(p, sc.on("resolve"), source=card, combat_bf=ort)
+            for _ in range(mal):
+                self._resolve(p, sc.on("resolve"), source=card, combat_bf=ort)
         finally:
             self._locked, self._lock_src = prev
         ps.trash.append(card)
         self.legends[p].on_card_played(card, None, False)
         return True
+
+    def _repeat_zahlen(self, p: int, card: Card, effs: list, ort: int | None) -> int:
+        """REPEAT [Kosten] (820, L24): optionale Zusatzkosten beim Ausspielen, dann wirkt der Zauber ein
+        zweites Mal. Bezahlt wird, wenn es bezahlbar ist und die Wirkung ein Ziel hat (Standard-Entscheidung
+        ohne eigene Bot-Logik). Nur einfache Kosten aus Energie und Power."""
+        m = _REPEAT_RE.search(card.text or "")
+        if not m or not effs:
+            return 0
+        plan = self._payment_plan(p, int(m[1] or 0), len(m[2] or ""), card.domains)
+        if plan is None or not self._effects_have_use(p, effs, ort):
+            return 0
+        self._pay(p, plan)
+        self.log(f"REPEAT {card.name}", p)
+        return 1
 
     # Schutz-Reaktionen, die der Gegner auf einen Entfernungszauber spielen kann (L1)
     PROTECT = {"pump", "prevent", "temp_kw", "save", "pump_if_alone"}

@@ -320,3 +320,25 @@ def test_verdeckter_zauber_zielt_am_eigenen_schlachtfeld(cards, decks):
     g.bots = [None, None]
     assert g.play_card(p, PlayCard(stun, dest=1, from_hidden=True))
     assert hier.stunned and not dort.stunned
+
+
+# ---------- L24: REPEAT (820) ----------
+
+def test_repeat_wirkt_zweimal_wenn_bezahlt(cards, decks):
+    g, p, o = _spiel(decks)
+    ruf = cards["Desert's Call"]                       # REPEAT 2: Sand Soldier
+    g.players[p].runes = [Rune(ruf.domains[0]) for _ in range(ruf.energy + ruf.power + 2)]
+    g.players[p].hand.append(ruf)
+    g.bots = [None, None]
+    assert g.play_card(p, PlayCard(ruf))
+    assert sum(u.card.name == "Sand Soldier" for u in g.players[p].base) == 2
+
+
+def test_repeat_ohne_mittel_einmal(cards, decks):
+    g, p, o = _spiel(decks)
+    ruf = cards["Desert's Call"]
+    g.players[p].runes = [Rune(ruf.domains[0]) for _ in range(ruf.energy + ruf.power)]
+    g.players[p].hand.append(ruf)
+    g.bots = [None, None]
+    assert g.play_card(p, PlayCard(ruf))
+    assert sum(u.card.name == "Sand Soldier" for u in g.players[p].base) == 1
