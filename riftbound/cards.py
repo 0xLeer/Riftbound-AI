@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data" / "cards"
@@ -260,6 +260,23 @@ def card_key(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", n)
 
 
+def mit_effektdaten(card: Card) -> Card:
+    """Kartentyp und Keywords aus data/effekte/<set>.json (#86), wenn die Karte dort übersetzt ist.
+
+    "typ" korrigiert Galerie-Einträge, deren Typ dem Kartentext widerspricht (z. B. eine Karte mit
+    DEPLOY als "Unit"); "keywords" ersetzt die Regex-Erkennung aus parse_keywords."""
+    from .effektdaten import eintrag
+    e = eintrag(card.name, card.text)
+    if e is None or "behandelt_in" in e:
+        return card
+    neu = {}
+    if e.get("typ") and e["typ"] != card.card_type:
+        neu["card_type"] = e["typ"]
+    if "keywords" in e and e["keywords"] != card.keywords:
+        neu["keywords"] = dict(e["keywords"])
+    return replace(card, **neu) if neu else card
+
+
 def load_cards(data_dir: Path = DATA_DIR) -> dict[str, Card]:
     """Alle Karten, nach Name eindeutig.
 
@@ -283,7 +300,7 @@ def load_cards(data_dir: Path = DATA_DIR) -> dict[str, Card]:
                 k = card_key(name)  # "Sett, Kingpin" und "Sett - Kingpin" sind dieselbe Karte
                 if k not in seen:
                     seen.add(k)
-                    merged[name] = card
+                    merged[name] = mit_effektdaten(card)
         return merged
     return load_github(data_dir)
 

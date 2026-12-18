@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 
+from . import effektdaten
 from .cards import Card
 
 NUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
@@ -563,8 +564,58 @@ TRIGGERS = [
 ]
 
 
+def _tupel(x):
+    """JSON-Listen in die Tupel-Form der Engine bringen (Effekte, cond_might, self_discount ...)."""
+    return tuple(_tupel(v) if isinstance(v, list) else v for v in x) if isinstance(x, list) else x
+
+
+def script_aus_daten(e: dict) -> Script:
+    """Script aus einem Eintrag von data/effekte/<set>.json (#86, Format: data/effekte/schema.json)."""
+    sc = Script(speed=e.get("speed", "normal"))
+    for ev, effs in e.get("triggers", {}).items():
+        sc.triggers[ev] = [(k, dict(prm)) for k, prm in effs]
+    for k, v in e.get("static", {}).items():
+        if k in ("cond_might", "self_discount", "tribe_kw", "tribe_might"):
+            sc.static[k] = [_tupel(x) for x in v]
+        elif k == "tribe_discount":
+            sc.static[k] = _tupel(v)
+        elif k == "empower" and "reduce" in v:
+            sc.static[k] = {**v, "reduce": _tupel(v["reduce"])}
+        else:
+            sc.static[k] = v
+    sc.counter = dict(e["counter"]) if "counter" in e else None
+    for ab in e.get("abilities", []):
+        sc.abilities.append({**ab, "effects": [(k, dict(prm)) for k, prm in ab.get("effects", [])]})
+    # Sätze für die ehrliche Zählung (scripts/parser_coverage.py): je übersetzter Wirkung einer, je Lücke einer
+    for kw in e.get("keywords", {}):
+        sc.saetze.append({"satz": kw, "streng": True, "arten": [], "statisch": [], "keyword": kw})
+    for ev, effs in sc.triggers.items():
+        if effs:
+            sc.saetze.append({"satz": f"{ev}", "streng": True, "arten": [k for k, _ in effs], "statisch": []})
+    for k in sc.static:
+        sc.saetze.append({"satz": k, "streng": True, "arten": [], "statisch": [k]})
+    if sc.counter is not None:
+        sc.saetze.append({"satz": "counter", "streng": True, "arten": [], "statisch": []})
+    for ab in sc.abilities:
+        arten = [k for k, _ in ab["effects"]] + (["__add_resource__"] if ab.get("add_power") or ab.get("add_energy") else [])
+        sc.saetze.append({"satz": ab.get("line", "ability"), "streng": True, "arten": arten, "statisch": [], "ability": ab})
+    for lu in e.get("nicht_ausdrueckbar", []):
+        sc.unparsed.append(lu["satz"])
+        sc.saetze.append({"satz": lu["satz"], "streng": False, "arten": [], "statisch": []})
+    sc.sentences = len(sc.saetze)
+    sc.understood = sum(z["streng"] for z in sc.saetze)
+    return sc
+
+
 @lru_cache(maxsize=None)
 def script_for(card: Card) -> Script:
+    e = effektdaten.eintrag(card.name, card.text)
+    if e is not None and "behandelt_in" not in e:     # Legenden/Schlachtfelder: eigener Code, Regex unverändert
+        return script_aus_daten(e)
+    return _script_regex(card)
+
+
+def _script_regex(card: Card) -> Script:
     sc = Script()
     text = card.text or ""
     # "STUN\na unit." / "BUFF\na friendly unit" wieder zu einem Satz zusammenfügen

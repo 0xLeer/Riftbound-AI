@@ -22,6 +22,8 @@ jobs:
         run: python -m pytest -q
       - name: Turnierlisten vollständig und ehrliche Parser-Abdeckung nicht gesunken (#13, #50)
         run: python scripts/parser_coverage.py --check
+      - name: Effektdaten gültig (Schema, Kartentexte, Regelnummern; #86)
+        run: python scripts/effekte_pruefen.py --check
       - name: Gold-Kennzahl nicht gesunken (#50)
         run: python scripts/gold_set.py --check
       - name: Meta-Radar läuft durch (echte Daten)

@@ -216,8 +216,10 @@ def test_loesen_loest_keine_verlassen_effekte_aus(cards, decks):
 
 
 def test_there_im_treffer_bindet_an_schlachtfeld(cards):
-    # "return an enemy unit there to its owner's hand"
-    assert script_for(cards["Bedeviling Stranger"]).on("play")[0][1].get("bf_only") is True
+    # "return an enemy unit there to its owner's hand" (Regex-Parser; die Karte selbst kommt seit #86 aus
+    # data/effekte/rad.json, wo die Bedingung "4 or more units there" als nicht ausdrückbar steht)
+    from riftbound.effects import _script_regex
+    assert _script_regex(cards["Bedeviling Stranger"]).on("play")[0][1].get("bf_only") is True
 
 
 def test_angebot_beachtet_might_grenze_in_der_basis(cards, decks):

@@ -1,0 +1,3011 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "riftbound-ai/effekte/schema.json",
+ "title": "Riftbound-Effektdaten je Set (#86)",
+ "description": "Strukturierte Übersetzung der Kartentexte in das Script-Format von riftbound/effects.py. Die Engine nutzt diese Daten vor dem Regex-Parser. Prüfung: python scripts/effekte_pruefen.py",
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": 1
+  },
+  "set": {
+   "type": "string"
+  },
+  "quelle": {
+   "type": "string"
+  },
+  "karten": {
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/$defs/karte"
+   }
+  }
+ },
+ "required": [
+  "schema",
+  "set",
+  "karten"
+ ],
+ "additionalProperties": false,
+ "$defs": {
+  "p_draw": {
+   "description": "Ziehe n Karten.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_opp_draw": {
+   "description": "Der Gegner zieht n Karten.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_loot": {
+   "description": "Wirf discard ab, dann ziehe draw.",
+   "type": "object",
+   "properties": {
+    "discard": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "draw": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "discard",
+    "draw"
+   ],
+   "additionalProperties": false
+  },
+  "p_discard": {
+   "description": "Wirf n Karten ab (Engine: billigste).",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_opp_discard": {
+   "description": "Gegner wirft n zufällige Karten ab.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_opp_strip": {
+   "description": "Gegnerische Hand ansehen, eine Karte wählen; abwerfen oder recyceln.",
+   "type": "object",
+   "properties": {
+    "nonunit": {
+     "type": "boolean"
+    },
+    "recycle": {
+     "type": "boolean"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_pump_if_alone": {
+   "description": "Gewählte eigene Einheit zusätzlich +n, wenn sie allein an ihrem Ort ist.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_channel": {
+   "description": "Channel n Runen (161).",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "exhausted": {
+     "type": "boolean"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n",
+    "exhausted"
+   ],
+   "additionalProperties": false
+  },
+  "p_ready_runes": {
+   "description": "Mache bis zu n Runen bereit.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_temp_kw": {
+   "description": "Keywords bis Zugende: self = diese Einheit, all = eigene Einheiten am Ort, one = eine eigene Einheit.",
+   "type": "object",
+   "properties": {
+    "kws": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "who": {
+     "enum": [
+      "self",
+      "all",
+      "one"
+     ]
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "kws",
+    "who"
+   ],
+   "additionalProperties": false
+  },
+  "p_exhaust_own": {
+   "description": "Erschöpfe alle eigenen Einheiten.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_gold": {
+   "description": "Spiele count Gold-Ausrüstungstoken erschöpft (opp: der Gegner).",
+   "type": "object",
+   "properties": {
+    "count": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "opp": {
+     "type": "boolean"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_extra_turn": {
+   "description": "Zusätzlicher Zug.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_damage": {
+   "description": "Füge count-mal n Schaden einer Einheit zu (Engine wählt gegnerische Ziele).",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "count": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "who": {
+     "enum": [
+      "enemy"
+     ]
+    },
+    "bf_only": {
+     "type": "boolean"
+    },
+    "base_only": {
+     "type": "boolean"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_damage_all": {
+   "description": "n Schaden an jede gegnerische Einheit an Schlachtfeldern.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_kill": {
+   "description": "Töte eine (gegnerische) Einheit, optional höchstens max_might.",
+   "type": "object",
+   "properties": {
+    "max_might": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bf_only": {
+     "type": "boolean"
+    },
+    "base_only": {
+     "type": "boolean"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_cull": {
+   "description": "Jeder Spieler tötet eine seiner Einheiten.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_bounce": {
+   "description": "Gegnerische Einheit auf die Hand ihres Besitzers.",
+   "type": "object",
+   "properties": {
+    "max_might": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bf_only": {
+     "type": "boolean"
+    },
+    "base_only": {
+     "type": "boolean"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_bounce_both": {
+   "description": "Eigene und gegnerische Einheit auf die Hand.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_save": {
+   "description": "Eigene Einheit(en) aus dem Kampf in die Basis.",
+   "type": "object",
+   "properties": {
+    "count": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_displace": {
+   "description": "Gegnerische Einheit in ihre Basis bewegen.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_fight": {
+   "description": "Eigene und gegnerische Einheit fügen sich Schaden in Höhe ihrer Might zu.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_pump": {
+   "description": "count eigene Einheiten +n Might bis Zugende.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "count": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attack_only": {
+     "type": "boolean"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_prevent": {
+   "description": "Verhindere die nächsten n Schaden an einer eigenen Einheit.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_repeat_play": {
+   "description": "Wiederhole den Spiel-Effekt dieser Ausrüstung.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_empower_self": {
+   "description": "Empower diese Einheit.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_decree": {
+   "description": "Bis Zugende stirbt jede Einheit, die Schaden nimmt.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_base_might": {
+   "description": "Basis-Might einer eigenen Einheit wird n bis Zugende.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_pump_self": {
+   "description": "Diese Einheit +n Might bis Zugende.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_pump_all": {
+   "description": "Alle anderen eigenen Einheiten (optional nur Typ tag) +n bis Zugende.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "tag": {
+     "type": "string"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_pump_shrink": {
+   "description": "Eigene Einheit +n, gegnerische -m bis Zugende.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "m": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min1": {
+     "type": "boolean"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n",
+    "m"
+   ],
+   "additionalProperties": false
+  },
+  "p_shrink": {
+   "description": "Gegnerische Einheit -n Might bis Zugende (min1: nicht unter 1).",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min1": {
+     "type": "boolean"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_shrink_all": {
+   "description": "Alle gegnerischen Einheiten (here: nur am Ort) -n bis Zugende.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "here": {
+     "type": "boolean"
+    },
+    "min1": {
+     "type": "boolean"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_stun": {
+   "description": "Stunne eine gegnerische Einheit.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_buff": {
+   "description": "Buffe count andere eigene Einheiten (+1-Might-Buff, wenn keiner da ist).",
+   "type": "object",
+   "properties": {
+    "count": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_ready": {
+   "description": "Mache eine eigene Einheit (all: alle, self: diese) bereit.",
+   "type": "object",
+   "properties": {
+    "all": {
+     "type": "boolean"
+    },
+    "self": {
+     "type": "boolean"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_tokens": {
+   "description": "Spiele count Einheiten-Token mit might (here: an den Ort der Quelle, sonst Basis).",
+   "type": "object",
+   "properties": {
+    "count": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "might": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "ready": {
+     "type": "boolean"
+    },
+    "temporary": {
+     "type": "boolean"
+    },
+    "here": {
+     "type": "boolean"
+    },
+    "sand": {
+     "type": "boolean"
+    },
+    "tag": {
+     "type": "string"
+    },
+    "per": {
+     "enum": [
+      "equipment"
+     ]
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "count",
+    "might"
+   ],
+   "additionalProperties": false
+  },
+  "p_ready_tokens": {
+   "description": "Mache n der eben gespielten Token bereit.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_swap_might": {
+   "description": "Tausche die Might zweier Einheiten am selben Schlachtfeld bis Zugende.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_swap_places": {
+   "description": "Tausche Ort dieser Einheit mit einer eigenen Einheit.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_mirror": {
+   "description": "Bereite Kopie einer Einheit als Token mit TEMPORARY.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_might_damage": {
+   "description": "Schaden in Höhe der Might (me: dieser Einheit) an eine Einheit.",
+   "type": "object",
+   "properties": {
+    "src": {
+     "enum": [
+      "me",
+      "friendly"
+     ]
+    },
+    "bf_only": {
+     "type": "boolean"
+    },
+    "base_only": {
+     "type": "boolean"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "src"
+   ],
+   "additionalProperties": false
+  },
+  "p_might_damage_all": {
+   "description": "Schaden in Höhe meiner Might an alle gegnerischen Einheiten hier.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_damage_everyone": {
+   "description": "n Schaden an alle Einheiten (Basen, Schlachtfelder, hier).",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "where": {
+     "enum": [
+      "base",
+      "bf",
+      "here"
+     ]
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n",
+    "where"
+   ],
+   "additionalProperties": false
+  },
+  "p_kill_damaged": {
+   "description": "Töte alle beschädigten gegnerischen Einheiten hier.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_kill_all": {
+   "description": "Töte alle Einheiten.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_banish": {
+   "description": "Verbanne eine gegnerische Einheit.",
+   "type": "object",
+   "properties": {
+    "max_might": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bf_only": {
+     "type": "boolean"
+    },
+    "base_only": {
+     "type": "boolean"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_tuck": {
+   "description": "Einheit unter das Deck ihres Besitzers.",
+   "type": "object",
+   "properties": {
+    "bf_only": {
+     "type": "boolean"
+    },
+    "base_only": {
+     "type": "boolean"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_kill_gear": {
+   "description": "Töte eine gegnerische Ausrüstung (optional Energie höchstens max_energy).",
+   "type": "object",
+   "properties": {
+    "max_energy": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_bounce_gear": {
+   "description": "Gegnerische Ausrüstung auf die Hand.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_return_self": {
+   "description": "Diese Einheit auf die Hand.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_return_this": {
+   "description": "Diese Ausrüstung auf die Hand.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_score": {
+   "description": "Erhalte n Punkte.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_regrow": {
+   "description": "Karte dieses Typs aus dem Abfall auf die Hand.",
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "unit",
+      "gear",
+      "spell"
+     ]
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "additionalProperties": false
+  },
+  "p_reanimate": {
+   "description": "Einheit aus dem Abfall ohne Energiekosten in die Basis spielen.",
+   "type": "object",
+   "properties": {
+    "max_energy": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_cheat_unit": {
+   "description": "Einheit von der Hand ohne Energiekosten in die Basis spielen.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_recast": {
+   "description": "Zauber aus dem Abfall ohne Energiekosten wirken, dann recyceln.",
+   "type": "object",
+   "properties": {
+    "max_energy": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "max_energy"
+   ],
+   "additionalProperties": false
+  },
+  "p_move_friendly": {
+   "description": "Bewege eine eigene Einheit aus der Basis an ein Schlachtfeld.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_sac_pump": {
+   "description": "Töte eine eigene Einheit, gib ihre Might einer anderen.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_cull_gear": {
+   "description": "Jeder Spieler tötet eine seiner Ausrüstungen.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_bounce_all": {
+   "description": "Alle Einheiten und Ausrüstung auf die Hand.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_heal_here": {
+   "description": "Heile eigene Einheiten hier.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_kill_total": {
+   "description": "Töte gegnerische Einheiten an einem Schlachtfeld mit Gesamt-Might höchstens n.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_damage_split": {
+   "description": "n Schaden beliebig auf gegnerische Einheiten verteilt.",
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bf_only": {
+     "type": "boolean"
+    },
+    "base_only": {
+     "type": "boolean"
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "n"
+   ],
+   "additionalProperties": false
+  },
+  "p_pull": {
+   "description": "Gegnerische Einheit aus ihrer Basis an diesen Ort bewegen.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_empower_here": {
+   "description": "Empower eine eigene Einheit hier bis Zugende.",
+   "type": "object",
+   "properties": {
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "p_blink": {
+   "description": "Einheit verbannen und sofort neu spielen.",
+   "type": "object",
+   "properties": {
+    "friendly_only": {
+     "type": "boolean"
+    },
+    "where": {
+     "enum": [
+      "same",
+      "base"
+     ]
+    },
+    "if_paid": {
+     "type": "boolean",
+     "description": "nur, wenn die optionale Zusatzkosten bezahlt wurden"
+    }
+   },
+   "required": [
+    "where"
+   ],
+   "additionalProperties": false
+  },
+  "effekt": {
+   "description": "Ein Effekt: [Art, Parameter]. Art ist eine _fx_-Funktion der Engine.",
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 2,
+   "prefixItems": [
+    {
+     "enum": [
+      "draw",
+      "opp_draw",
+      "loot",
+      "discard",
+      "opp_discard",
+      "opp_strip",
+      "pump_if_alone",
+      "channel",
+      "ready_runes",
+      "temp_kw",
+      "exhaust_own",
+      "gold",
+      "extra_turn",
+      "damage",
+      "damage_all",
+      "kill",
+      "cull",
+      "bounce",
+      "bounce_both",
+      "save",
+      "displace",
+      "fight",
+      "pump",
+      "prevent",
+      "repeat_play",
+      "empower_self",
+      "decree",
+      "base_might",
+      "pump_self",
+      "pump_all",
+      "pump_shrink",
+      "shrink",
+      "shrink_all",
+      "stun",
+      "buff",
+      "ready",
+      "tokens",
+      "ready_tokens",
+      "swap_might",
+      "swap_places",
+      "mirror",
+      "might_damage",
+      "might_damage_all",
+      "damage_everyone",
+      "kill_damaged",
+      "kill_all",
+      "banish",
+      "tuck",
+      "kill_gear",
+      "bounce_gear",
+      "return_self",
+      "return_this",
+      "score",
+      "regrow",
+      "reanimate",
+      "cheat_unit",
+      "recast",
+      "move_friendly",
+      "sac_pump",
+      "cull_gear",
+      "bounce_all",
+      "heal_here",
+      "kill_total",
+      "damage_split",
+      "pull",
+      "empower_here",
+      "blink"
+     ]
+    },
+    {
+     "type": "object"
+    }
+   ],
+   "allOf": [
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "draw"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_draw"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "opp_draw"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_opp_draw"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "loot"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_loot"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "discard"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_discard"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "opp_discard"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_opp_discard"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "opp_strip"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_opp_strip"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "pump_if_alone"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_pump_if_alone"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "channel"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_channel"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "ready_runes"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_ready_runes"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "temp_kw"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_temp_kw"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "exhaust_own"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_exhaust_own"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "gold"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_gold"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "extra_turn"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_extra_turn"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "damage"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_damage"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "damage_all"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_damage_all"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "kill"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_kill"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "cull"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_cull"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "bounce"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_bounce"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "bounce_both"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_bounce_both"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "save"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_save"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "displace"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_displace"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "fight"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_fight"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "pump"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_pump"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "prevent"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_prevent"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "repeat_play"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_repeat_play"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "empower_self"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_empower_self"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "decree"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_decree"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "base_might"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_base_might"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "pump_self"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_pump_self"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "pump_all"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_pump_all"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "pump_shrink"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_pump_shrink"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "shrink"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_shrink"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "shrink_all"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_shrink_all"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "stun"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_stun"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "buff"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_buff"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "ready"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_ready"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "tokens"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_tokens"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "ready_tokens"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_ready_tokens"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "swap_might"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_swap_might"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "swap_places"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_swap_places"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "mirror"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_mirror"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "might_damage"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_might_damage"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "might_damage_all"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_might_damage_all"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "damage_everyone"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_damage_everyone"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "kill_damaged"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_kill_damaged"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "kill_all"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_kill_all"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "banish"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_banish"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "tuck"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_tuck"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "kill_gear"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_kill_gear"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "bounce_gear"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_bounce_gear"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "return_self"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_return_self"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "return_this"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_return_this"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "score"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_score"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "regrow"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_regrow"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "reanimate"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_reanimate"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "cheat_unit"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_cheat_unit"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "recast"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_recast"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "move_friendly"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_move_friendly"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "sac_pump"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_sac_pump"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "cull_gear"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_cull_gear"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "bounce_all"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_bounce_all"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "heal_here"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_heal_here"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "kill_total"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_kill_total"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "damage_split"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_damage_split"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "pull"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_pull"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "empower_here"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_empower_here"
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "prefixItems": [
+       {
+        "const": "blink"
+       }
+      ]
+     },
+     "then": {
+      "prefixItems": [
+       true,
+       {
+        "$ref": "#/$defs/p_blink"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "effekte": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/effekt"
+   }
+  },
+  "keywords": {
+   "type": "object",
+   "propertyNames": {
+    "enum": [
+     "ACCELERATE",
+     "ASSAULT",
+     "SHIELD",
+     "TANK",
+     "GANKING",
+     "DEFLECT",
+     "DISARM"
+    ]
+   },
+   "additionalProperties": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "description": "Keywords mit Zahlwert (ohne Zahl 1), die die Engine im Kampf liest (Card.keywords; DISARM: 831)."
+  },
+  "faehigkeit": {
+   "description": "Aktivierte Fähigkeit KOSTEN: EFFEKT (Regel 577 ff.).",
+   "type": "object",
+   "properties": {
+    "energy": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "power": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "exhaust": {
+     "type": "boolean"
+    },
+    "kill_self": {
+     "type": "boolean"
+    },
+    "speed": {
+     "enum": [
+      "normal",
+      "action",
+      "reaction"
+     ]
+    },
+    "effects": {
+     "$ref": "#/$defs/effekte"
+    },
+    "add_energy": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "add_power": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "sacrifice": {
+     "type": "boolean"
+    },
+    "line": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "energy",
+    "power",
+    "exhaust",
+    "kill_self",
+    "speed",
+    "effects"
+   ],
+   "additionalProperties": false
+  },
+  "static": {
+   "description": "Dauerhafte Eigenschaften (Script.static), die die Engine liest.",
+   "type": "object",
+   "properties": {
+    "hidden": {
+     "const": true
+    },
+    "deploy": {
+     "const": true
+    },
+    "equip": {
+     "const": true
+    },
+    "temporary": {
+     "const": true
+    },
+    "ambush": {
+     "const": true
+    },
+    "quick-draw": {
+     "const": true
+    },
+    "backline": {
+     "const": true
+    },
+    "accelerate": {
+     "const": true
+    },
+    "unique": {
+     "const": true
+    },
+    "vision": {
+     "const": true
+    },
+    "repeat": {
+     "const": true
+    },
+    "untargetable": {
+     "const": true
+    },
+    "death_shield": {
+     "const": true
+    },
+    "enter_ready": {
+     "const": true
+    },
+    "vex_stun": {
+     "const": true
+    },
+    "play_to_enemy_bf": {
+     "const": true
+    },
+    "opt_kill": {
+     "const": true
+    },
+    "no_combat": {
+     "const": true
+    },
+    "damage_last": {
+     "const": true
+    },
+    "play_to_open": {
+     "const": true
+    },
+    "play_to_open_all": {
+     "const": true
+    },
+    "deathtouch": {
+     "const": true
+    },
+    "enters_exhausted": {
+     "const": true
+    },
+    "buff_free": {
+     "const": true
+    },
+    "tank": {
+     "const": true
+    },
+    "assault": {
+     "const": true
+    },
+    "shield": {
+     "const": true
+    },
+    "ganking": {
+     "const": true
+    },
+    "deflect": {
+     "const": true
+    },
+    "legion_discount": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "aura": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "chosen_pump": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attach_bonus": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mighty_kw": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "opt_cost": {
+     "type": "object",
+     "properties": {
+      "energy": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "power": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "required": [
+      "energy",
+      "power"
+     ],
+     "additionalProperties": false
+    },
+    "next_card_discount": {
+     "type": "object",
+     "properties": {
+      "energy": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "power": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "required": [
+      "energy",
+      "power"
+     ],
+     "additionalProperties": false
+    },
+    "here_kw": {
+     "type": "object",
+     "propertyNames": {
+      "enum": [
+       "ACCELERATE",
+       "ASSAULT",
+       "SHIELD",
+       "TANK",
+       "GANKING",
+       "DEFLECT",
+       "DISARM"
+      ]
+     },
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "empowered_kw": {
+     "type": "object",
+     "properties": {
+      "times": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "kws": {
+       "type": "object",
+       "propertyNames": {
+        "enum": [
+         "ACCELERATE",
+         "ASSAULT",
+         "SHIELD",
+         "TANK",
+         "GANKING",
+         "DEFLECT",
+         "DISARM"
+        ]
+       },
+       "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+       }
+      }
+     },
+     "required": [
+      "times",
+      "kws"
+     ],
+     "additionalProperties": false
+    },
+    "tribe_kw": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "prefixItems": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "object",
+        "propertyNames": {
+         "enum": [
+          "ACCELERATE",
+          "ASSAULT",
+          "SHIELD",
+          "TANK",
+          "GANKING",
+          "DEFLECT",
+          "DISARM"
+         ]
+        },
+        "additionalProperties": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+     }
+    },
+    "tribe_might": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "prefixItems": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer",
+        "minimum": 0
+       }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+     }
+    },
+    "tribe_discount": {
+     "type": "array",
+     "prefixItems": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "integer",
+       "minimum": 0
+      }
+     ],
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "enter_ready_if": {
+     "type": "string"
+    },
+    "self_discount": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "prefixItems": [
+       {
+        "enum": [
+         "opp_near_win",
+         "own_empowered",
+         "played_to_bf",
+         "highest_might"
+        ]
+       },
+       {
+        "type": "integer",
+        "minimum": 0
+       },
+       {
+        "type": "integer",
+        "minimum": 0
+       }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+     }
+    },
+    "cond_might": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "prefixItems": [
+       {
+        "enum": [
+         "at_bf",
+         "other_here",
+         "exactly_one_other",
+         "stunned_enemy_here",
+         "per_token",
+         "per_gear",
+         "per_exhausted_other",
+         "buffed",
+         "alone_bf",
+         "crowd2",
+         "attacking"
+        ]
+       },
+       {
+        "type": "integer",
+        "minimum": 0
+       }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+     }
+    },
+    "empower": {
+     "type": "object",
+     "properties": {
+      "energy": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "power": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "bonus": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "max": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "alt": {
+       "enum": [
+        "sac",
+        "discard",
+        "discard_spell",
+        "trigger"
+       ]
+      },
+      "reduce": {
+       "type": "array",
+       "prefixItems": [
+        {
+         "type": "integer",
+         "minimum": 0
+        },
+        {
+         "type": [
+          "integer",
+          "null"
+         ]
+        }
+       ],
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "required": [
+      "energy",
+      "power",
+      "bonus",
+      "max"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "additionalProperties": false
+  },
+  "counter": {
+   "description": "Konter-Zauber (Regel 'Counter'): Grenzen für den gekonterten Zauber.",
+   "type": "object",
+   "properties": {
+    "max_energy": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_power": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_power": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "protect": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false
+  },
+  "luecke": {
+   "description": "Teil des Kartentexts, den Schema oder Engine nicht ausdrücken können.",
+   "type": "object",
+   "properties": {
+    "satz": {
+     "type": "string",
+     "minLength": 1
+    },
+    "regel": {
+     "type": "string",
+     "pattern": "^[0-9]{3}(\\.[0-9]+)*(\\.[a-z](\\.[0-9]+)?)?$"
+    },
+    "baustein": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "satz",
+    "regel",
+    "baustein"
+   ],
+   "additionalProperties": false
+  },
+  "karte": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "text": {
+     "type": "string",
+     "description": "Kartentext, aus dem übersetzt wurde (Abgleich mit den Kartendaten)"
+    },
+    "typ": {
+     "enum": [
+      "Unit",
+      "Champion Unit",
+      "Spell",
+      "Gear",
+      "Token Unit"
+     ],
+     "description": "Kartentyp laut Kartentext, wenn die Galerie einen anderen meldet"
+    },
+    "typ_grund": {
+     "type": "string"
+    },
+    "behandelt_in": {
+     "enum": [
+      "riftbound/legends.py",
+      "riftbound/battlefields.py",
+      "keine Wirkung"
+     ]
+    },
+    "speed": {
+     "enum": [
+      "normal",
+      "action",
+      "reaction"
+     ]
+    },
+    "keywords": {
+     "$ref": "#/$defs/keywords"
+    },
+    "triggers": {
+     "type": "object",
+     "propertyNames": {
+      "enum": [
+       "resolve",
+       "play",
+       "attack",
+       "defend",
+       "conquer",
+       "hold",
+       "move",
+       "move_from",
+       "spell_cast",
+       "win_combat",
+       "combat_end",
+       "empowered",
+       "death"
+      ]
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/effekte"
+     }
+    },
+    "static": {
+     "$ref": "#/$defs/static"
+    },
+    "counter": {
+     "$ref": "#/$defs/counter"
+    },
+    "abilities": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/faehigkeit"
+     }
+    },
+    "nicht_ausdrueckbar": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/luecke"
+     }
+    },
+    "anmerkung": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "text"
+   ],
+   "additionalProperties": false
+  }
+ }
+}

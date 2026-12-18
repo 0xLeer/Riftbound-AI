@@ -1,0 +1,2402 @@
+{
+ "schema": 1,
+ "set": "rad",
+ "quelle": "Einzelübersetzung aus Kartentext (data/playriftbound-cards.json) und docs/regeln/ (#86)",
+ "karten": {
+  "Amateur Demolitionist": {
+   "id": "rad-001-167",
+   "text": "When you play me, play a Bomb gear token to a battlefield. (It has DEPLOY. When it dies, deal 2 to an enemy there and kill your other Bombs there.)",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play me, play a Bomb gear token to a battlefield.",
+     "regel": "187.12",
+     "baustein": "Bomb-Token (187.12)"
+    }
+   ]
+  },
+  "Banner of Conquest": {
+   "id": "rad-002-167",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nFriendly units here have ASSAULT. (+1 Might while they're attackers.)",
+   "static": {
+    "deploy": true,
+    "here_kw": {
+     "ASSAULT": 1
+    }
+   }
+  },
+  "Bilgewater Tracker": {
+   "id": "rad-003-167",
+   "text": "When you play me, deal 1 to each of up to 2 units.",
+   "triggers": {
+    "play": [
+     [
+      "damage",
+      {
+       "n": 1,
+       "count": 2,
+       "who": "enemy"
+      }
+     ]
+    ]
+   }
+  },
+  "Brawl": {
+   "id": "rad-004-167",
+   "text": "ACTION (Play on your turn or in showdowns.)\nGive a unit ASSAULT this turn equal to its Might. (+1 Might for each instance of Assault while it's an attacker.)",
+   "speed": "action",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Give a unit ASSAULT this turn equal to its Might.",
+     "regel": "807.2",
+     "baustein": "Variabler Wert: Keyword-Wert = Might"
+    }
+   ]
+  },
+  "Lingering Animus": {
+   "id": "rad-005-167",
+   "text": "I enter ready if a friendly unit or gear died this turn.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "I enter ready if a friendly unit or gear died this turn.",
+     "regel": "143.4",
+     "baustein": "Bedingung im Effekt: in diesem Zug gestorben"
+    }
+   ]
+  },
+  "Rally for War": {
+   "id": "rad-007-167",
+   "text": "Choose an occupied enemy battlefield. Play three 1 Might Recruit unit tokens there.",
+   "typ": "Spell",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: einmalige Anweisung ohne Auslöser ist Zaubertext (153, 157); Galerie meldet Gear",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Choose an occupied enemy battlefield. Play three 1 Might Recruit unit tokens there.",
+     "regel": "440.2",
+     "baustein": "Token an ein gewähltes Schlachtfeld spielen"
+    }
+   ]
+  },
+  "War Scout": {
+   "id": "rad-008-167",
+   "text": "ACCELERATE (You may pay 1R as an additional cost to have me enter ready.)\nWhen you play me, give a unit +2 Might this turn.",
+   "keywords": {
+    "ACCELERATE": 1
+   },
+   "triggers": {
+    "play": [
+     [
+      "pump",
+      {
+       "n": 2
+      }
+     ]
+    ]
+   }
+  },
+  "Antagonistic Apparatus": {
+   "id": "rad-009-167",
+   "text": "I enter ready.\nWhen you play me, play a ready 3 Might Mech unit token here.",
+   "static": {
+    "enter_ready": true
+   },
+   "triggers": {
+    "play": [
+     [
+      "tokens",
+      {
+       "count": 1,
+       "might": 3,
+       "ready": true,
+       "here": true,
+       "tag": "Mech"
+      }
+     ]
+    ]
+   }
+  },
+  "Forbidden Technique": {
+   "id": "rad-010-167",
+   "text": "Ready a unit.\nWhen you play a card with Energy cost 7 or more, you may play this from your trash for 1RR. Banish this.",
+   "triggers": {
+    "resolve": [
+     [
+      "ready",
+      {}
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play a card with Energy cost 7 or more, you may play this from your trash for 1RR. Banish this.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: Karte mit Kosten ab 7 gespielt; aus dem Abfall spielen"
+    }
+   ]
+  },
+  "Incorrigible Construct": {
+   "id": "rad-011-167",
+   "text": "[Show Off] a Mech. (As you play me, you may reveal a Mech from hand or pick another friendly Mech.)\nI enter ready if you showed off.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "[Show Off] a Mech. I enter ready if you showed off.",
+     "regel": "832.1",
+     "baustein": "Show Off (832)"
+    }
+   ]
+  },
+  "Runeblade Anvil": {
+   "id": "rad-012-167",
+   "text": "When you play this or when this leaves the board, banish the top card of your Main Deck. Until your next Ending Phase, you may play that card. (You still pay its costs.)\n2R, exhaust: Kill this.",
+   "typ": "Gear",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: 'Kill this' (053.2), Might 0; Galerie meldet Unit",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play this or when this leaves the board, banish the top card of your Main Deck. Until your next Ending Phase, you may play that card.",
+     "regel": "428.1",
+     "baustein": "Verbannen und später spielen (428)"
+    },
+    {
+     "satz": "2R, exhaust: Kill this.",
+     "regel": "151.1",
+     "baustein": "Fähigkeit ohne Wirkung außer Verlassen (hängt am Baustein oben)"
+    }
+   ]
+  },
+  "Lost to the Sands": {
+   "id": "rad-013-167",
+   "text": "ACTION (Play on your turn or in showdowns.)\nChoose one —Deal 4 to a unit at a battlefield.Kill a gear.",
+   "speed": "action",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Choose one - Deal 4 to a unit at a battlefield. Kill a gear.",
+     "regel": "191.3.b",
+     "baustein": "Modus wählen: Choose one/two (191.3.b)"
+    }
+   ]
+  },
+  "Shimmering Swimmer": {
+   "id": "rad-014-167",
+   "text": "You may kill a friendly unit or gear as an additional cost to play me.\nWhen you play me, if you paid the additional cost, deal 2 to a unit.",
+   "static": {
+    "opt_kill": true
+   },
+   "triggers": {
+    "play": [
+     [
+      "damage",
+      {
+       "n": 2,
+       "count": 1,
+       "who": "enemy",
+       "if_paid": true
+      }
+     ]
+    ]
+   }
+  },
+  "Akali - Brash": {
+   "id": "rad-015-167",
+   "text": "The first time I move each turn, ADD 1R.\nThe second time I move each turn, banish the top card of your Main Deck. Until your next Ending Phase, you may play that card. (You still pay its costs.)",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "The first time I move each turn, ADD 1R.",
+     "regel": "383.3.e",
+     "baustein": "Neuer Auslöser: n-tes Bewegen im Zug; Ressourcen hinzufügen"
+    },
+    {
+     "satz": "The second time I move each turn, banish the top card of your Main Deck. Until your next Ending Phase, you may play that card.",
+     "regel": "428.1",
+     "baustein": "Verbannen und später spielen (428)"
+    }
+   ]
+  },
+  "Coalesced Energy": {
+   "id": "rad-016-167",
+   "text": "At the end of your turn, recycle all your runes, then channel 4 runes exhausted.",
+   "typ": "Unit",
+   "typ_grund": "Karte hat Might 4; Zauber haben keine Might (143, 153); Galerie meldet Spell",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "At the end of your turn, recycle all your runes, then channel 4 runes exhausted.",
+     "regel": "317.1.a",
+     "baustein": "Zugende-Auslöser; Runen recyceln"
+    }
+   ]
+  },
+  "Detonation Amplifier": {
+   "id": "rad-017-167",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, you may kill another friendly unit or gear to draw 1.\nFriendly DEATHKNELL effects here trigger an additional time.",
+   "static": {
+    "deploy": true
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play this, you may kill another friendly unit or gear to draw 1.",
+     "regel": "204.2",
+     "baustein": "Zusatzkosten (204.2): eigene Einheit/Ausrüstung töten als Kosten im Effekt"
+    },
+    {
+     "satz": "Friendly DEATHKNELL effects here trigger an additional time.",
+     "regel": "808.1",
+     "baustein": "DEATHKNELL zusätzlich auslösen"
+    }
+   ]
+  },
+  "Drakehound Packmaster": {
+   "id": "rad-018-167",
+   "text": "When you play me, reveal the top card of each opponent's Main Deck. Choose one and banish it, then play it, ignoring its cost. Recycle the rest.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play me, reveal the top card of each opponent's Main Deck. Choose one and banish it, then play it, ignoring its cost. Recycle the rest.",
+     "regel": "428.1",
+     "baustein": "Gegnerische Deckkarte spielen"
+    }
+   ]
+  },
+  "Firebrand Raider": {
+   "id": "rad-019-167",
+   "text": "I enter ready.\nWhen you play me, ready all enemy units.\nOther units enter ready.\nUnits don't ready during the Awaken Phase.",
+   "static": {
+    "enter_ready": true
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play me, ready all enemy units.",
+     "regel": "416.1",
+     "baustein": "Gegnerische Einheiten bereit machen"
+    },
+    {
+     "satz": "Other units enter ready.",
+     "regel": "143.4",
+     "baustein": "Dauereffekt: alle Einheiten kommen bereit"
+    },
+    {
+     "satz": "Units don't ready during the Awaken Phase.",
+     "regel": "315.1",
+     "baustein": "Dauereffekt: Awaken-Phase ändern"
+    }
+   ]
+  },
+  "Mordekaiser - Twice Slain": {
+   "id": "rad-020-167",
+   "text": "ACCELERATE (You may pay 1R as an additional cost to have me enter ready.)\nASSAULT 3 (+3 Might while I'm an attacker.)\nOnce each turn, if I would die, you may kill a friendly unit to heal me, exhaust me, and recall me instead.",
+   "keywords": {
+    "ACCELERATE": 1,
+    "ASSAULT": 3
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Once each turn, if I would die, you may kill a friendly unit to heal me, exhaust me, and recall me instead.",
+     "regel": "369",
+     "baustein": "Ersatzeffekt beim Sterben (Einheit)"
+    }
+   ]
+  },
+  "Ekko - Revolutionary": {
+   "id": "rad-021-167",
+   "text": "I enter ready.\nASSAULT (+1 Might while I'm an attacker.)\nACTION\n[>] Discard 1, 1R: Banish me, then play me to your base, ignoring my cost.",
+   "keywords": {
+    "ASSAULT": 1
+   },
+   "static": {
+    "enter_ready": true
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Discard 1, 1R: Banish me, then play me to your base, ignoring my cost.",
+     "regel": "145.1",
+     "baustein": "Fähigkeit mit Abwerf-Kosten; mich selbst neu spielen"
+    }
+   ]
+  },
+  "Ziggs - Short-Fused": {
+   "id": "rad-023-167",
+   "text": "When you play me, play a Bomb gear token to a battlefield. (It has DEPLOY. When it dies, deal 2 to an enemy there and kill your other Bombs there.)\nAbilities of friendly gear deal 1 Bonus Damage.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play me, play a Bomb gear token to a battlefield.",
+     "regel": "187.12",
+     "baustein": "Bomb-Token (187.12)"
+    },
+    {
+     "satz": "Abilities of friendly gear deal 1 Bonus Damage.",
+     "regel": "418.5",
+     "baustein": "Bonus Damage"
+    }
+   ]
+  },
+  "Blossoming Dreamroot": {
+   "id": "rad-024-167",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you win a combat here, draw 1.",
+   "static": {
+    "deploy": true
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you win a combat here, draw 1.",
+     "regel": "383.4",
+     "baustein": "Neuer Auslöser: Kampf gewonnen (Ausrüstung)"
+    }
+   ]
+  },
+  "Consult the Heavens": {
+   "id": "rad-025-167",
+   "text": "REACTION (Play any time, even before spells and abilities resolve.)\nGive a unit SHIELD 2 this turn. (+2 Might while it's a defender.)\nPREDICT\n. (Look at the top card of your Main Deck. You may recycle it.)",
+   "typ": "Spell",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: REACTION-Karte mit einmaligem Effekt (153, 157); Galerie meldet Unit",
+   "speed": "reaction",
+   "triggers": {
+    "resolve": [
+     [
+      "temp_kw",
+      {
+       "kws": {
+        "SHIELD": 2
+       },
+       "who": "one"
+      }
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "PREDICT.",
+     "regel": "437.1",
+     "baustein": "Predict (437)"
+    }
+   ]
+  },
+  "Iridescent Avian": {
+   "id": "rad-027-167",
+   "text": "exhaust: BUFF a unit. If it's already buffed, give it +2 Might this turn instead. (To buff a unit, give it a +1 Might buff if it doesn't have one.)",
+   "abilities": [
+    {
+     "energy": 0,
+     "power": 0,
+     "exhaust": true,
+     "kill_self": false,
+     "speed": "normal",
+     "effects": [
+      [
+       "buff",
+       {}
+      ]
+     ],
+     "line": "exhaust: BUFF a unit."
+    }
+   ],
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "If it's already buffed, give it +2 Might this turn instead.",
+     "regel": "427.1",
+     "baustein": "Bedingung im Effekt: schon gebufft"
+    }
+   ]
+  },
+  "Ki Burst": {
+   "id": "rad-028-167",
+   "text": "ACTION (Play on your turn or in showdowns.)\nAs an additional cost to play this, exhaust a friendly unit.\nSTUN\na unit. (It doesn't deal combat damage this turn.)",
+   "speed": "action",
+   "triggers": {
+    "resolve": [
+     [
+      "stun",
+      {}
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "As an additional cost to play this, exhaust a friendly unit.",
+     "regel": "204.2",
+     "baustein": "Zusatzkosten (204.2): eigene Einheit erschöpfen (fehlt, Karte wird ohne sie gespielt)"
+    }
+   ]
+  },
+  "Life from Stone": {
+   "id": "rad-029-167",
+   "text": "REACTION (Play any time, even before spells and abilities resolve.)\nAs an additional cost to play this, exhaust a friendly unit.\nDraw 1 and channel 1 rune exhausted.",
+   "speed": "reaction",
+   "triggers": {
+    "resolve": [
+     [
+      "draw",
+      {
+       "n": 1
+      }
+     ],
+     [
+      "channel",
+      {
+       "n": 1,
+       "exhausted": true
+      }
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "As an additional cost to play this, exhaust a friendly unit.",
+     "regel": "204.2",
+     "baustein": "Zusatzkosten (204.2): eigene Einheit erschöpfen (fehlt, Karte wird ohne sie gespielt)"
+    }
+   ]
+  },
+  "Sanctum Conservator": {
+   "id": "rad-030-167",
+   "text": "When you play a card with Energy cost 7 or more, ready me.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play a card with Energy cost 7 or more, ready me.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: Karte mit Kosten ab 7 gespielt"
+    }
+   ]
+  },
+  "Stoic Ferryman": {
+   "id": "rad-031-167",
+   "text": "SHIELD 3 (+3 Might while I'm a defender.)\nWhen you play me to a battlefield, you may move another unit you control here to your base.",
+   "keywords": {
+    "SHIELD": 3
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play me to a battlefield, you may move another unit you control here to your base.",
+     "regel": "421.1",
+     "baustein": "Eigene Einheit in die Basis bewegen"
+    }
+   ]
+  },
+  "Battle Preparations": {
+   "id": "rad-032-167",
+   "text": "REACTION (Play any time, even before spells and abilities resolve.)\n[Show Off] a gear. (As you play this, you may reveal a gear from hand or pick a friendly gear.)\nGive a unit +2 Might this turn. If you showed off, ready up to 2 runes.",
+   "speed": "reaction",
+   "triggers": {
+    "resolve": [
+     [
+      "pump",
+      {
+       "n": 2
+      }
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "[Show Off] a gear. If you showed off, ready up to 2 runes.",
+     "regel": "832.1",
+     "baustein": "Show Off (832)"
+    }
+   ]
+  },
+  "Command: Attack": {
+   "id": "rad-033-167",
+   "text": "Choose one —Move a friendly gear with DEPLOY to a battlefield.Look at the top 5 cards of your Main Deck. You may reveal a gear from among them and draw it. Recycle the rest.",
+   "typ": "Spell",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: einmalige Anweisung ohne Auslöser ist Zaubertext (153, 157); Galerie meldet Gear",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Choose one - Move a friendly gear with DEPLOY to a battlefield. Look at the top 5 cards of your Main Deck. You may reveal a gear from among them and draw it. Recycle the rest.",
+     "regel": "191.3.b",
+     "baustein": "Modus wählen: Choose one/two (191.3.b)"
+    }
+   ]
+  },
+  "Hunker Down": {
+   "id": "rad-034-167",
+   "text": "REACTION (Play any time, even before spells and abilities resolve.)\nReady a friendly unit. It can't move this turn. Draw 1.",
+   "speed": "reaction",
+   "triggers": {
+    "resolve": [
+     [
+      "ready",
+      {}
+     ],
+     [
+      "draw",
+      {
+       "n": 1
+      }
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "It can't move this turn.",
+     "regel": "421.1",
+     "baustein": "Bewegungsverbot bis Zugende"
+    }
+   ]
+  },
+  "Invigorating Bloom": {
+   "id": "rad-035-167",
+   "text": "When you play this, give a friendly unit +3 Might this turn.\nExhaust a friendly MIGHTY unit, exhaust: Draw 1. (A unit is Mighty while it has 5+ Might.)",
+   "typ": "Gear",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: 'When you play this' (053.2), Might 0; Galerie meldet Unit",
+   "triggers": {
+    "play": [
+     [
+      "pump",
+      {
+       "n": 3
+      }
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Exhaust a friendly MIGHTY unit, exhaust: Draw 1.",
+     "regel": "151.1",
+     "baustein": "Fähigkeit mit Kosten: eigene Einheit erschöpfen"
+    }
+   ]
+  },
+  "Storm Raptor": {
+   "id": "rad-036-167",
+   "text": "DEFLECT (Opponents must pay R to choose me with a spell or ability.)\nWhen a stunned enemy unit here dies, draw 1.",
+   "keywords": {
+    "DEFLECT": 1
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When a stunned enemy unit here dies, draw 1.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: gegnerische Einheit stirbt"
+    }
+   ]
+  },
+  "Watchful Curator": {
+   "id": "rad-037-167",
+   "text": "Your gear have DEFLECT. (Opponents must pay R to choose each with a spell or ability.)",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Your gear have DEFLECT.",
+     "regel": "809.1",
+     "baustein": "Keyword an eigene Ausrüstung vergeben"
+    }
+   ]
+  },
+  "Ahri - Confident": {
+   "id": "rad-038-167",
+   "text": "DISARM (When I attack, give an enemy unit here -1 Might this turn.)\nWhen you reduce the Might of an enemy unit here by 1 or more, give me +1 Might this turn.",
+   "keywords": {
+    "DISARM": 1
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you reduce the Might of an enemy unit here by 1 or more, give me +1 Might this turn.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: Might einer gegnerischen Einheit gesenkt"
+    }
+   ]
+  },
+  "Ephemeral Ward": {
+   "id": "rad-039-167",
+   "text": "Your units have +2 Might.\nWhen you play a unit, kill this.",
+   "typ": "Gear",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: 'kill this' (053.2), Might 0; Galerie meldet Unit",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Your units have +2 Might.",
+     "regel": "147",
+     "baustein": "Might-Aura von Ausrüstung"
+    },
+    {
+     "satz": "When you play a unit, kill this.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: eigene Einheit gespielt"
+    }
+   ]
+  },
+  "Heartening Soul": {
+   "id": "rad-040-167",
+   "text": "When you play me, ready a friendly legend.\nFriendly legends have \"exhaust: Give a unit +3 Might this turn.\"",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play me, ready a friendly legend.",
+     "regel": "416.1",
+     "baustein": "Legende bereit machen"
+    },
+    {
+     "satz": "Friendly legends have \"exhaust: Give a unit +3 Might this turn.\"",
+     "regel": "107.4",
+     "baustein": "Fähigkeit an Legende vergeben"
+    }
+   ]
+  },
+  "Hush": {
+   "id": "rad-041-167",
+   "text": "REACTION (Play any time, even before spells and abilities resolve.)\nCounter a spell with Power cost 2 or more.",
+   "speed": "reaction",
+   "counter": {
+    "min_power": 2
+   }
+  },
+  "Orianna - Exquisite": {
+   "id": "rad-042-167",
+   "text": "SHIELD (+1 Might while I'm a defender.)\nI don't deal combat damage unless there's a friendly gear here.",
+   "keywords": {
+    "SHIELD": 1
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "I don't deal combat damage unless there's a friendly gear here.",
+     "regel": "467.2",
+     "baustein": "Bedingung im Effekt: eigene Ausrüstung hier (Kampfschaden)"
+    }
+   ]
+  },
+  "Riven - Broken Blade": {
+   "id": "rad-043-167",
+   "text": "When I become exhausted, choose one that hasn't been chosen this turn —BUFF me. (Give me a +1 Might buff if I don't have one.)Spend my buff to STUN an enemy unit. (It doesn't deal combat damage this turn.)Spend my buff to ready me.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When I become exhausted, choose one that hasn't been chosen this turn - BUFF me. Spend my buff to STUN an enemy unit. Spend my buff to ready me.",
+     "regel": "191.3.b",
+     "baustein": "Modus wählen: Choose one/two (191.3.b); Auslöser: erschöpft werden"
+    }
+   ]
+  },
+  "Hunting Blind": {
+   "id": "rad-044-167",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, you may move an enemy unit to this battlefield.\nFriendly units here have SHIELD 2. (+2 Might while they're defenders.)",
+   "typ": "Gear",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: DEPLOY ist ein Ausrüstungs-Keyword (830.1), Might 0; Galerie meldet Unit",
+   "static": {
+    "deploy": true,
+    "here_kw": {
+     "SHIELD": 2
+    }
+   },
+   "triggers": {
+    "play": [
+     [
+      "pull",
+      {}
+     ]
+    ]
+   }
+  },
+  "K'Sante - Dauntless": {
+   "id": "rad-045-167",
+   "text": "SHIELD (+1 Might while I'm a defender.)\nWhen I attack or defend, double the SHIELD of a unit you control here this turn.",
+   "keywords": {
+    "SHIELD": 1
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When I attack or defend, double the SHIELD of a unit you control here this turn.",
+     "regel": "814.2",
+     "baustein": "Variabler Wert: SHIELD verdoppeln"
+    }
+   ]
+  },
+  "Resplendent Rostrum": {
+   "id": "rad-046-167",
+   "text": "exhaust: Draw 1 and channel 1 rune exhausted.\nWhen I become exhausted, give a friendly unit +3 Might this turn.",
+   "typ": "Gear",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: aktivierte Fähigkeit mit 'exhaust' (151.1), keine Might; Galerie meldet Spell",
+   "abilities": [
+    {
+     "energy": 0,
+     "power": 0,
+     "exhaust": true,
+     "kill_self": false,
+     "speed": "normal",
+     "effects": [
+      [
+       "draw",
+       {
+        "n": 1
+       }
+      ],
+      [
+       "channel",
+       {
+        "n": 1,
+        "exhausted": true
+       }
+      ]
+     ],
+     "line": "exhaust: Draw 1 and channel 1 rune exhausted."
+    }
+   ],
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When I become exhausted, give a friendly unit +3 Might this turn.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: erschöpft werden"
+    }
+   ]
+  },
+  "High Note": {
+   "id": "rad-048-167",
+   "text": "REACTION (Play any time, even before spells and abilities resolve.)\nGive a unit –Might this turn equal to the number of exhausted units you control.",
+   "speed": "reaction",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Give a unit -Might this turn equal to the number of exhausted units you control.",
+     "regel": "143.2",
+     "baustein": "Variabler Wert: Anzahl erschöpfter Einheiten"
+    }
+   ]
+  },
+  "Mysterious Chronomancer": {
+   "id": "rad-050-167",
+   "text": "When you play me, PREDICT 2. (Look at the top 2 cards of your Main Deck. Recycle any of them and put the rest back in any order.)\nDISARM 2 (When I attack, give an enemy unit here -2 Might this turn.)",
+   "keywords": {
+    "DISARM": 2
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play me, PREDICT 2.",
+     "regel": "437.1",
+     "baustein": "Predict (437)"
+    }
+   ]
+  },
+  "Parallel Convergence": {
+   "id": "rad-051-167",
+   "text": "As an additional cost to play this, return a friendly unit to its owner's hand.\nDeal 5 to a unit at a battlefield.",
+   "triggers": {
+    "resolve": [
+     [
+      "damage",
+      {
+       "n": 5,
+       "count": 1,
+       "who": "enemy",
+       "bf_only": true
+      }
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "As an additional cost to play this, return a friendly unit to its owner's hand.",
+     "regel": "204.2",
+     "baustein": "Zusatzkosten (204.2): eigene Einheit auf die Hand (fehlt, Karte wird ohne sie gespielt)"
+    }
+   ]
+  },
+  "Resource Extractor": {
+   "id": "rad-052-167",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nAt the end of your turn, if you control this battlefield, play a Gold gear token exhausted. (It has \"REACTION[>] Kill this, exhaust: ADD R.\")",
+   "static": {
+    "deploy": true
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "At the end of your turn, if you control this battlefield, play a Gold gear token exhausted.",
+     "regel": "317.1.a",
+     "baustein": "Zugende-Auslöser"
+    }
+   ]
+  },
+  "Strigian Oracle": {
+   "id": "rad-053-167",
+   "text": "When I become exhausted, PREDICT. (Look at the top card of your Main Deck. You may recycle it.)",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When I become exhausted, PREDICT.",
+     "regel": "437.1",
+     "baustein": "Predict (437); Auslöser: erschöpft werden"
+    }
+   ]
+  },
+  "Trinket Peddler": {
+   "id": "rad-054-167",
+   "text": "DISARM (When I attack, give an enemy unit here -1 Might this turn.)",
+   "keywords": {
+    "DISARM": 1
+   }
+  },
+  "Clanging Sentry": {
+   "id": "rad-055-167",
+   "text": "Your Mechs have DISARM. (When each of us attacks, give an enemy unit there -1 Might this turn.)",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Your Mechs have DISARM.",
+     "regel": "831.1",
+     "baustein": "DISARM an Stamm vergeben"
+    }
+   ]
+  },
+  "Improvised Projectile": {
+   "id": "rad-056-167",
+   "text": "ACTION (Play on your turn or in showdowns.)\nChoose a friendly gear. Deal damage equal to its Energy cost to a unit at a battlefield.",
+   "typ": "Spell",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: ACTION-Karte mit einmaligem Effekt (153, 157); Galerie meldet Gear",
+   "speed": "action",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Choose a friendly gear. Deal damage equal to its Energy cost to a unit at a battlefield.",
+     "regel": "418.1",
+     "baustein": "Variabler Wert: Energiekosten einer Ausrüstung"
+    }
+   ]
+  },
+  "Piltovan Guidebot": {
+   "id": "rad-057-167",
+   "text": "When you play a card, you may have my base Might become equal to that card's Energy cost this turn.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play a card, you may have my base Might become equal to that card's Energy cost this turn.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: Karte gespielt; Variabler Wert"
+    }
+   ]
+  },
+  "Riptide Mage": {
+   "id": "rad-058-167",
+   "text": "ACCELERATE (You may pay 1R as an additional cost to have me enter ready.)\nWhen you play me, give an enemy unit -3 Might this turn.",
+   "keywords": {
+    "ACCELERATE": 1
+   },
+   "triggers": {
+    "play": [
+     [
+      "shrink",
+      {
+       "n": 3
+      }
+     ]
+    ]
+   }
+  },
+  "Supernova": {
+   "id": "rad-059-167",
+   "text": "Deal 10 to a unit. Draw 2.",
+   "typ": "Spell",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: einmalige Anweisung ohne Auslöser, keine Might (153, 157); Galerie meldet Unit",
+   "triggers": {
+    "resolve": [
+     [
+      "damage",
+      {
+       "n": 10,
+       "count": 1,
+       "who": "enemy"
+      }
+     ],
+     [
+      "draw",
+      {
+       "n": 2
+      }
+     ]
+    ]
+   }
+  },
+  "The Empyrean": {
+   "id": "rad-060-167",
+   "text": "[Show Off] a card. (As you play me, you may reveal a card from hand or pick another friendly one.)\nWhen you play me, if you showed off a card, PREDICT equal to its Power cost, then draw 2. (Look at that many cards from your Main Deck. Recycle any of them and put the rest back in any order.)",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "[Show Off] a card. When you play me, if you showed off a card, PREDICT equal to its Power cost, then draw 2.",
+     "regel": "832.1",
+     "baustein": "Show Off (832)"
+    }
+   ]
+  },
+  "Ekko - Ingenious": {
+   "id": "rad-061-167",
+   "text": "As an additional cost to play me, return a friendly unit to its owner's hand.\nGANKING (I can move from battlefield to battlefield.)",
+   "keywords": {
+    "GANKING": 1
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "As an additional cost to play me, return a friendly unit to its owner's hand.",
+     "regel": "204.2",
+     "baustein": "Zusatzkosten (204.2): eigene Einheit auf die Hand (fehlt, Karte wird ohne sie gespielt)"
+    }
+   ]
+  },
+  "Gravity Field": {
+   "id": "rad-062-167",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nOpponents must pay 1R to move one or more units to this battlefield.\nDEATHKNELL\n[>] Draw 1. (When I die, get the effect.)",
+   "static": {
+    "deploy": true
+   },
+   "triggers": {
+    "death": [
+     [
+      "draw",
+      {
+       "n": 1
+      }
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Opponents must pay 1R to move one or more units to this battlefield.",
+     "regel": "421.1",
+     "baustein": "Bewegungskosten für Gegner"
+    }
+   ]
+  },
+  "Kai'Sa - Rebel": {
+   "id": "rad-063-167",
+   "text": "DISARM (When I attack, give an enemy unit here -1 Might this turn)\n.\nWhile I'm in a showdown, your spells have REACTION. (Play them any time, even before spells and abilities resolve.)",
+   "keywords": {
+    "DISARM": 1
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "While I'm in a showdown, your spells have REACTION.",
+     "regel": "155",
+     "baustein": "Zaubern Tempo REACTION geben"
+    }
+   ]
+  },
+  "Scrutinizing Scope": {
+   "id": "rad-064-167",
+   "text": "1, exhaust: Choose an opponent. They guess a card type. Reveal the top card of your Main Deck. If it has that type, recycle it. Otherwise, draw it. (Unit, gear, and spell are types.)",
+   "typ": "Gear",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: aktivierte Fähigkeit mit 'exhaust' (151.1); Galerie meldet Spell",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "1, exhaust: Choose an opponent. They guess a card type. Reveal the top card of your Main Deck. If it has that type, recycle it. Otherwise, draw it.",
+     "regel": "425.1",
+     "baustein": "Raten und Aufdecken"
+    }
+   ]
+  },
+  "Seraphine - Inspiring": {
+   "id": "rad-065-167",
+   "text": "DISARM 2 (When I attack, give an enemy unit here -2 Might this turn.)\nOnce each turn, when you exhaust three or more friendly units at the same time, you may draw 1.",
+   "keywords": {
+    "DISARM": 2
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Once each turn, when you exhaust three or more friendly units at the same time, you may draw 1.",
+     "regel": "383.3.e",
+     "baustein": "Neuer Auslöser: drei Einheiten gleichzeitig erschöpft"
+    }
+   ]
+  },
+  "Spirit of the Forge": {
+   "id": "rad-066-167",
+   "text": "You may return a friendly gear to its owner's hand as an additional cost to play me.\nWhen you play me, if you paid the additional cost, ready me and give me +Might this turn equal to the Energy cost of the gear you returned.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "You may return a friendly gear to its owner's hand as an additional cost to play me. When you play me, if you paid the additional cost, ready me and give me +Might this turn equal to the Energy cost of the gear you returned.",
+     "regel": "204.2",
+     "baustein": "Zusatzkosten (204.2): eigene Ausrüstung auf die Hand; Variabler Wert"
+    }
+   ]
+  },
+  "Clocktower Guardian": {
+   "id": "rad-067-167",
+   "text": "When you play me or when I hold, PREDICT 3.\nDEATHKNELL\n[>] Banish the top card of your Main Deck. You may play it, ignoring its Energy cost.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play me or when I hold, PREDICT 3.",
+     "regel": "437.1",
+     "baustein": "Predict (437)"
+    },
+    {
+     "satz": "DEATHKNELL - Banish the top card of your Main Deck. You may play it, ignoring its Energy cost.",
+     "regel": "428.1",
+     "baustein": "Verbannen und später spielen (428)"
+    }
+   ]
+  },
+  "Orianna - Mechanical Marvel": {
+   "id": "rad-068-167",
+   "text": "Once each turn, while I'm at a battlefield, you may pay 1R less to play a gear.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Once each turn, while I'm at a battlefield, you may pay 1R less to play a gear.",
+     "regel": "356.4",
+     "baustein": "Kostensenkung für andere Karten (einmal je Zug)"
+    }
+   ]
+  },
+  "Zero Point Inflection": {
+   "id": "rad-069-167",
+   "text": "When you play a card, draw 2.\nWhen you draw 1 or more cards with 9 or more other cards in your hand, discard your hand, kill this, and choose an opponent. They score 1 point.",
+   "typ": "Gear",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: 'kill this' (053.2), dauerhafte Auslöser; Galerie meldet Spell",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play a card, draw 2.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: Karte gespielt"
+    },
+    {
+     "satz": "When you draw 1 or more cards with 9 or more other cards in your hand, discard your hand, kill this, and choose an opponent. They score 1 point.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: Karten gezogen bei voller Hand"
+    }
+   ]
+  },
+  "Hold 'Em": {
+   "id": "rad-070-167",
+   "text": "ACTION (Play on your turn or in showdowns.)\nThis costs 2 less if you've played a unit or gear to a battlefield this turn.\nGive a unit +3 Might this turn.",
+   "speed": "action",
+   "static": {
+    "self_discount": [
+     [
+      "played_to_bf",
+      2,
+      0
+     ]
+    ]
+   },
+   "triggers": {
+    "resolve": [
+     [
+      "pump",
+      {
+       "n": 3
+      }
+     ]
+    ]
+   }
+  },
+  "Nazuman Ntofo": {
+   "id": "rad-071-167",
+   "text": "Equip 1 (1: Attach this to a unit you control.)\nSHIELD 2 (+2 Might while I'm a defender.)",
+   "keywords": {
+    "SHIELD": 2
+   },
+   "static": {
+    "equip": true
+   }
+  },
+  "Overloaded Traveler": {
+   "id": "rad-072-167",
+   "text": "While there's a friendly gear with DEPLOY at my battlefield, I have +1 Might.",
+   "typ": "Unit",
+   "typ_grund": "Karte sagt 'I/me' und hat Might: Einheit (053.1, 140); die Galerie meldet Spell",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "While there's a friendly gear with DEPLOY at my battlefield, I have +1 Might.",
+     "regel": "143.2",
+     "baustein": "Bedingung im Effekt: DEPLOY-Ausrüstung am Schlachtfeld (Might)"
+    }
+   ]
+  },
+  "Pillaged Armory": {
+   "id": "rad-073-167",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this or when you conquer here, BUFF a friendly unit. (Give it a +1 Might buff if it doesn't have one.)",
+   "static": {
+    "deploy": true
+   },
+   "triggers": {
+    "play": [
+     [
+      "buff",
+      {}
+     ]
+    ],
+    "conquer": [
+     [
+      "buff",
+      {}
+     ]
+    ]
+   }
+  },
+  "Raving Witness": {
+   "id": "rad-074-167",
+   "text": "When I move, reveal the top card of your Main Deck. If it's MIGHTY, draw it. Otherwise, recycle it. (A unit is Mighty while it has 5+ Might.)",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When I move, reveal the top card of your Main Deck. If it's MIGHTY, draw it. Otherwise, recycle it.",
+     "regel": "425.1",
+     "baustein": "Aufdecken mit Bedingung"
+    }
+   ]
+  },
+  "Skystrike Squadron": {
+   "id": "rad-075-167",
+   "text": "You may return a friendly gear to its owner's hand as an additional cost to play me. If you do, I cost 2 less.\nDEFLECT (Opponents must pay R to choose me with a spell or ability.)",
+   "keywords": {
+    "DEFLECT": 1
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "You may return a friendly gear to its owner's hand as an additional cost to play me. If you do, I cost 2 less.",
+     "regel": "204.2",
+     "baustein": "Zusatzkosten (204.2): eigene Ausrüstung auf die Hand"
+    }
+   ]
+  },
+  "Sneaky Zeebles": {
+   "id": "rad-076-167",
+   "text": "When I conquer, ADD R. (Abilities that add resources can't be reacted to.)",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When I conquer, ADD R.",
+     "regel": "163",
+     "baustein": "Ressourcen hinzufügen als Effekt"
+    }
+   ]
+  },
+  "Wrath of the Freljord": {
+   "id": "rad-077-167",
+   "text": "I enter ready.\nSHIELD 3 (+3 Might while I'm a defender.)",
+   "keywords": {
+    "SHIELD": 3
+   },
+   "static": {
+    "enter_ready": true
+   }
+  },
+  "Armored Tusker": {
+   "id": "rad-078-167",
+   "text": "SHIELD 3 (+3 Might while I'm a defender.)\nTANK (I must be assigned combat damage first.)\nWhen I move, you may deal damage equal to my SHIELD to a unit at a battlefield.",
+   "keywords": {
+    "SHIELD": 3,
+    "TANK": 1
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When I move, you may deal damage equal to my SHIELD to a unit at a battlefield.",
+     "regel": "814.2",
+     "baustein": "Variabler Wert: SHIELD-Wert"
+    }
+   ]
+  },
+  "Avalanche": {
+   "id": "rad-079-167",
+   "text": "Deal 3 to all units in bases.",
+   "triggers": {
+    "resolve": [
+     [
+      "damage_everyone",
+      {
+       "n": 3,
+       "where": "base"
+      }
+     ]
+    ]
+   }
+  },
+  "Bloodscent Swarm": {
+   "id": "rad-080-167",
+   "text": "I cost 2 less for each battlefield you've conquered this turn.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "I cost 2 less for each battlefield you've conquered this turn.",
+     "regel": "356.4",
+     "baustein": "Kostensenkung je erobertem Schlachtfeld"
+    }
+   ]
+  },
+  "Elnuk Herd": {
+   "id": "rad-081-167",
+   "text": "HIDDEN (Hide now for R to react with later for 0.)\nWhen you play me, give another friendly unit +3 Might this turn, then recycle me if I was played from face down.",
+   "static": {
+    "hidden": true
+   },
+   "triggers": {
+    "play": [
+     [
+      "pump",
+      {
+       "n": 3
+      }
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "then recycle me if I was played from face down.",
+     "regel": "811.1",
+     "baustein": "Bedingung im Effekt: verdeckt gespielt; mich recyceln"
+    }
+   ]
+  },
+  "Primordial Roar": {
+   "id": "rad-082-167",
+   "text": "[Show Off] a unit. (As you play this, you may reveal a unit from hand or pick a friendly unit.)\nIf you showed off a unit, deal damage equal to that unit's Might to a unit.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "[Show Off] a unit. If you showed off a unit, deal damage equal to that unit's Might to a unit.",
+     "regel": "832.1",
+     "baustein": "Show Off (832)"
+    }
+   ]
+  },
+  "Stalwart Goatherd": {
+   "id": "rad-083-167",
+   "text": "SHIELD 2 (+2 Might while I'm a defender.)\nWhen you play me, you may kill a gear with Energy cost 4 or less.",
+   "keywords": {
+    "SHIELD": 2
+   },
+   "triggers": {
+    "play": [
+     [
+      "kill_gear",
+      {
+       "max_energy": 4
+      }
+     ]
+    ]
+   }
+  },
+  "Cataclysm": {
+   "id": "rad-084-167",
+   "text": "Opponents can't play spells this turn.\nMove a friendly unit to an occupied enemy battlefield.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Opponents can't play spells this turn.",
+     "regel": "155",
+     "baustein": "Zauberverbot für Gegner"
+    },
+    {
+     "satz": "Move a friendly unit to an occupied enemy battlefield.",
+     "regel": "421.1",
+     "baustein": "Eigene Einheit an ein besetztes gegnerisches Schlachtfeld bewegen"
+    }
+   ]
+  },
+  "Graves - Blasting Through": {
+   "id": "rad-085-167",
+   "text": "When I attack or defend, deal damage equal to my Might to all enemy units here.\nI don't deal combat damage.",
+   "static": {
+    "no_combat": true
+   },
+   "triggers": {
+    "attack": [
+     [
+      "might_damage_all",
+      {}
+     ]
+    ],
+    "defend": [
+     [
+      "might_damage_all",
+      {}
+     ]
+    ]
+   }
+  },
+  "K'Sante - Courageous": {
+   "id": "rad-086-167",
+   "text": "ACCELERATE (You may pay 1R as an additional cost to have me enter ready.)\nSHIELD 2 (+2 Might while I'm a defender.)\nWhen I hold, channel 1 rune.",
+   "keywords": {
+    "ACCELERATE": 1,
+    "SHIELD": 2
+   },
+   "triggers": {
+    "hold": [
+     [
+      "channel",
+      {
+       "n": 1,
+       "exhausted": false
+      }
+     ]
+    ]
+   }
+  },
+  "Portable Portal": {
+   "id": "rad-087-167",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, you may pay R to ready a unit here.\nFriendly units here have GANKING. (They can move from battlefield to battlefield.)",
+   "typ": "Gear",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: DEPLOY ist ein Ausrüstungs-Keyword (830.1), keine Might; Galerie meldet Unit",
+   "static": {
+    "deploy": true,
+    "here_kw": {
+     "GANKING": 1
+    }
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play this, you may pay R to ready a unit here.",
+     "regel": "204.2",
+     "baustein": "Zusatzkosten (204.2): Power im Effekt zahlen"
+    }
+   ]
+  },
+  "Staunch Survivor": {
+   "id": "rad-088-167",
+   "text": "ASSAULT 2\n, SHIELD 2 (+2 Might while I'm an attacker or defender.)",
+   "keywords": {
+    "ASSAULT": 2,
+    "SHIELD": 2
+   }
+  },
+  "Titanic Shrine": {
+   "id": "rad-089-167",
+   "text": "When you play a unit with Might greater than each other unit on the board, exhaust me to draw 1.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play a unit with Might greater than each other unit on the board, exhaust me to draw 1.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: stärkste Einheit gespielt"
+    }
+   ]
+  },
+  "Evelynn - Consuming": {
+   "id": "rad-090-167",
+   "text": "AMBUSH (You may play me as a [Reaction] to a battlefield where you have units.)\nWhen you play a card from face down, ready me and give me +1 Might this turn.",
+   "static": {
+    "ambush": true
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play a card from face down, ready me and give me +1 Might this turn.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: Karte verdeckt gespielt"
+    }
+   ]
+  },
+  "Jarvan IV - Martial Paragon": {
+   "id": "rad-091-167",
+   "text": "Your gear with DEPLOY have ACTION. (They can be played on your turn or in showdowns.)\nWhen I conquer, if there is a friendly gear with DEPLOY here, channel 1 rune exhausted.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Your gear with DEPLOY have ACTION.",
+     "regel": "830.1",
+     "baustein": "Tempo an Ausrüstung vergeben"
+    },
+    {
+     "satz": "When I conquer, if there is a friendly gear with DEPLOY here, channel 1 rune exhausted.",
+     "regel": "383.4.c",
+     "baustein": "Bedingung im Effekt: DEPLOY-Ausrüstung hier"
+    }
+   ]
+  },
+  "Seraphic Wyvern": {
+   "id": "rad-092-167",
+   "text": "If you would channel runes, channel that many runes plus 1 exhausted rune instead.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "If you would channel runes, channel that many runes plus 1 exhausted rune instead.",
+     "regel": "369",
+     "baustein": "Ersatzeffekt beim Channeln"
+    }
+   ]
+  },
+  "Disposal Expert": {
+   "id": "rad-093-167",
+   "text": "I enter ready if you control no other units.\nDISARM 2 (When I attack, give an enemy unit here -2 Might this turn.)",
+   "keywords": {
+    "DISARM": 2
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "I enter ready if you control no other units.",
+     "regel": "143.4",
+     "baustein": "Bedingung im Effekt: keine anderen eigenen Einheiten"
+    }
+   ]
+  },
+  "Explosimian": {
+   "id": "rad-094-167",
+   "text": "When I hold, play three Bomb gear tokens to a single battlefield. (They have DEPLOY. When each dies, deal 2 to an enemy there and kill your other Bombs there.)",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When I hold, play three Bomb gear tokens to a single battlefield.",
+     "regel": "187.12",
+     "baustein": "Bomb-Token (187.12)"
+    }
+   ]
+  },
+  "Momentary Companion": {
+   "id": "rad-095-167",
+   "text": "HIDDEN (Hide now for R to react with later for 0.)\nWhen you play me, if it's not your turn, give me TEMPORARY. (Kill me at the start of my controller's Beginning Phase, before scoring.)",
+   "static": {
+    "hidden": true
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play me, if it's not your turn, give me TEMPORARY.",
+     "regel": "816.1",
+     "baustein": "Bedingung im Effekt: nicht dein Zug; TEMPORARY geben"
+    }
+   ]
+  },
+  "Satchel Charge": {
+   "id": "rad-096-167",
+   "text": "ACTION (Play on your turn or in showdowns.)\nMove a friendly unit, then play a Bomb gear token to a battlefield. (It has DEPLOY. When it dies, deal 2 to an enemy there and kill your other Bombs there.)",
+   "speed": "action",
+   "triggers": {
+    "resolve": [
+     [
+      "move_friendly",
+      {}
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "then play a Bomb gear token to a battlefield.",
+     "regel": "187.12",
+     "baustein": "Bomb-Token (187.12)"
+    }
+   ]
+  },
+  "Siren of the Shallows": {
+   "id": "rad-097-167",
+   "text": "DISARM (When I attack, give an enemy unit here -1 Might this turn.)\nGANKING (I can move from battlefield to battlefield.)",
+   "typ": "Unit",
+   "typ_grund": "Karte sagt 'I/me' und hat Might: Einheit (053.1, 140); die Galerie meldet Spell",
+   "keywords": {
+    "DISARM": 1,
+    "GANKING": 1
+   }
+  },
+  "Siren's Song": {
+   "id": "rad-098-167",
+   "text": "REACTION (Play any time, even before spells and abilities resolve.)\nMove an enemy unit that moved this turn.",
+   "speed": "reaction",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Move an enemy unit that moved this turn.",
+     "regel": "421.1",
+     "baustein": "Bedingung im Effekt: in diesem Zug bewegt; gegnerische Einheit bewegen"
+    }
+   ]
+  },
+  "Suave Negotiator": {
+   "id": "rad-099-167",
+   "text": "When you play me, choose an opponent. You and that player each draw 1.",
+   "triggers": {
+    "play": [
+     [
+      "draw",
+      {
+       "n": 1
+      }
+     ],
+     [
+      "opp_draw",
+      {
+       "n": 1
+      }
+     ]
+    ]
+   }
+  },
+  "The Waters' Wage": {
+   "id": "rad-100-167",
+   "text": "HIDDEN (Hide now for R to react with later for 0.)\nPlay a Gold gear token exhausted. If it's your turn and you played this from face down, play three ready Gold gear tokens instead. (Gold tokens have \"REACTION[>] Kill this, exhaust: ADD R.\")",
+   "static": {
+    "hidden": true
+   },
+   "triggers": {
+    "resolve": [
+     [
+      "gold",
+      {}
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "If it's your turn and you played this from face down, play three ready Gold gear tokens instead.",
+     "regel": "811.1",
+     "baustein": "Bedingung im Effekt: verdeckt im eigenen Zug gespielt"
+    }
+   ]
+  },
+  "An Offer You Can't Refuse": {
+   "id": "rad-101-167",
+   "text": "ACTION (Play on your turn or in showdowns.)\nKill a gear. Its controller plays a Gold gear token exhausted. (It has \"REACTION[>] Kill this, exhaust: ADD R.\")",
+   "typ": "Spell",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: ACTION-Karte mit einmaligem Effekt (153, 157); Galerie meldet Gear",
+   "speed": "action",
+   "triggers": {
+    "resolve": [
+     [
+      "kill_gear",
+      {}
+     ],
+     [
+      "gold",
+      {
+       "opp": true
+      }
+     ]
+    ]
+   }
+  },
+  "Demon Shade": {
+   "id": "rad-102-167",
+   "text": "HIDDEN (Hide now for R to react with later for 0.)\nChoose a friendly unit, then choose one —Move it to an open battlefield.Give it GANKING this turn if there are no open battlefields. (It can move from battlefield to battlefield.)",
+   "static": {
+    "hidden": true
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Choose a friendly unit, then choose one - Move it to an open battlefield. Give it GANKING this turn if there are no open battlefields.",
+     "regel": "191.3.b",
+     "baustein": "Modus wählen: Choose one/two (191.3.b)"
+    }
+   ]
+  },
+  "Gutter Guardian": {
+   "id": "rad-103-167",
+   "text": "HIDDEN (Hide now for R to react with later for 0.)\n[Show Off] a card with HIDDEN. (As you play me, you may reveal such a card from hand or pick another friendly one on the board.)\nWhen you play me, if you showed off, ADD R.",
+   "static": {
+    "hidden": true
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "[Show Off] a card with HIDDEN. When you play me, if you showed off, ADD R.",
+     "regel": "832.1",
+     "baustein": "Show Off (832)"
+    }
+   ]
+  },
+  "Reckless Innovator": {
+   "id": "rad-105-167",
+   "text": "ACCELERATE (You may pay 1R as an additional cost to have me enter ready.)\nWhen I become exhausted, choose one —Play a Gold gear token exhausted. (It has \"REACTION[>] Kill this, exhaust: ADD R.\")Pay R to draw 1.",
+   "keywords": {
+    "ACCELERATE": 1
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When I become exhausted, choose one - Play a Gold gear token exhausted. Pay R to draw 1.",
+     "regel": "191.3.b",
+     "baustein": "Modus wählen: Choose one/two (191.3.b); Auslöser: erschöpft werden"
+    }
+   ]
+  },
+  "The Good Stuff": {
+   "id": "rad-106-167",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, discard 1, then draw 3.\nWhen you hold here, return this to its owner's hand.",
+   "static": {
+    "deploy": true
+   },
+   "triggers": {
+    "play": [
+     [
+      "loot",
+      {
+       "discard": 1,
+       "draw": 3
+      }
+     ]
+    ],
+    "hold": [
+     [
+      "return_this",
+      {}
+     ]
+    ]
+   }
+  },
+  "Bedeviling Stranger": {
+   "id": "rad-107-167",
+   "text": "HIDDEN (Hide now for R to react with later for 0.)\nWhen you play me, choose a battlefield. If there are 4 or more units there, you may return an enemy unit there to its owner's hand.",
+   "static": {
+    "hidden": true
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play me, choose a battlefield. If there are 4 or more units there, you may return an enemy unit there to its owner's hand.",
+     "regel": "170.11",
+     "baustein": "Bedingung im Effekt: Anzahl Einheiten am Schlachtfeld"
+    }
+   ]
+  },
+  "Bushwhack Trap": {
+   "id": "rad-108-167",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhile you or an ally control this battlefield, that player may hide an additional card here.",
+   "typ": "Gear",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: DEPLOY ist ein Ausrüstungs-Keyword (830.1), Might 0; Galerie meldet Unit",
+   "static": {
+    "deploy": true
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "While you or an ally control this battlefield, that player may hide an additional card here.",
+     "regel": "107.3.b",
+     "baustein": "Zusätzliche verdeckte Karte"
+    }
+   ]
+  },
+  "Evelynn - In Control": {
+   "id": "rad-109-167",
+   "text": "DISARM (When I attack, give an enemy unit here -1 Might this turn.)\nWhen I hold, if you control a facedown card here, score 1 point.",
+   "keywords": {
+    "DISARM": 1
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When I hold, if you control a facedown card here, score 1 point.",
+     "regel": "383.4.d",
+     "baustein": "Bedingung im Effekt: verdeckte Karte hier"
+    }
+   ]
+  },
+  "Lulu - Whimsical": {
+   "id": "rad-110-167",
+   "text": "When I move, you may have another unit's base Might become 4 this turn.",
+   "triggers": {
+    "move": [
+     [
+      "base_might",
+      {
+       "n": 4
+      }
+     ]
+    ]
+   }
+  },
+  "Mechanical Bandit": {
+   "id": "rad-111-167",
+   "text": "At the start of your Beginning Phase, each player reveals the top card of their Main Deck. If you revealed a card with the lowest Energy cost, draw it. Recycle the rest.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "At the start of your Beginning Phase, each player reveals the top card of their Main Deck. If you revealed a card with the lowest Energy cost, draw it. Recycle the rest.",
+     "regel": "315.2",
+     "baustein": "Auslöser Beginn-Phase; Aufdecken mit Vergleich"
+    }
+   ]
+  },
+  "Ziggs - Explosive": {
+   "id": "rad-112-167",
+   "text": "1, exhaust: Play a Bomb gear token to a battlefield. (It has DEPLOY. When it dies, deal 2 to an enemy there and kill your other Bombs there.)\nWhen I defend, you may kill a friendly gear to give me +2 Might this turn.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "1, exhaust: Play a Bomb gear token to a battlefield.",
+     "regel": "187.12",
+     "baustein": "Bomb-Token (187.12)"
+    },
+    {
+     "satz": "When I defend, you may kill a friendly gear to give me +2 Might this turn.",
+     "regel": "204.2",
+     "baustein": "Zusatzkosten (204.2): eigene Ausrüstung töten im Effekt"
+    }
+   ]
+  },
+  "Angler Wyrm": {
+   "id": "rad-113-167",
+   "text": "DEFLECT (Opponents must pay R to choose me with a spell or ability.)\nexhaust: Choose an opponent. They must move a unit they control to my battlefield.",
+   "keywords": {
+    "DEFLECT": 1
+   },
+   "abilities": [
+    {
+     "energy": 0,
+     "power": 0,
+     "exhaust": true,
+     "kill_self": false,
+     "speed": "normal",
+     "effects": [
+      [
+       "pull",
+       {}
+      ]
+     ],
+     "line": "exhaust: Choose an opponent. They must move a unit they control to my battlefield."
+    }
+   ],
+   "anmerkung": "pull holt die schwächste gegnerische Einheit aus der Basis; laut Text wählt der Gegner auch Einheiten an anderen Schlachtfeldern"
+  },
+  "Riven - Deserter": {
+   "id": "rad-114-167",
+   "text": "When another friendly unit becomes exhausted, give me +1 Might this turn.\nExhaust a friendly unit: Ready a unit. Use this ability only once each turn.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When another friendly unit becomes exhausted, give me +1 Might this turn.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: eigene Einheit erschöpft"
+    },
+    {
+     "satz": "Exhaust a friendly unit: Ready a unit. Use this ability only once each turn.",
+     "regel": "151.1",
+     "baustein": "Fähigkeit mit Kosten: eigene Einheit erschöpfen"
+    }
+   ]
+  },
+  "Transpositionist": {
+   "id": "rad-115-167",
+   "text": "R, exhaust: Return a friendly unit to its owner's hand. You may play a unit with less Might than that unit had, ignoring its cost.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "R, exhaust: Return a friendly unit to its owner's hand. You may play a unit with less Might than that unit had, ignoring its cost.",
+     "regel": "356.1.b.1",
+     "baustein": "Einheit zurück und kleinere kostenlos spielen"
+    }
+   ]
+  },
+  "Concert Poster": {
+   "id": "rad-116-167",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this or when you conquer here, you may pay 1 to play a 1 Might Recruit unit token to your base.",
+   "static": {
+    "deploy": true
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play this or when you conquer here, you may pay 1 to play a 1 Might Recruit unit token to your base.",
+     "regel": "204.2",
+     "baustein": "Zusatzkosten (204.2): Energie im Effekt zahlen"
+    }
+   ]
+  },
+  "For Demacia!": {
+   "id": "rad-117-167",
+   "text": "REACTION (Play any time, even before spells and abilities resolve.)\nChoose a battlefield. Give friendly units there SHIELD 2 this turn. (+2 Might while they're defenders.)",
+   "speed": "reaction",
+   "triggers": {
+    "resolve": [
+     [
+      "temp_kw",
+      {
+       "kws": {
+        "SHIELD": 2
+       },
+       "who": "all"
+      }
+     ]
+    ]
+   }
+  },
+  "Herald of the Emperor": {
+   "id": "rad-118-167",
+   "text": "When you play me, choose a friendly unit. Its base Might becomes 5 this turn.",
+   "triggers": {
+    "play": [
+     [
+      "base_might",
+      {
+       "n": 5
+      }
+     ]
+    ]
+   }
+  },
+  "Hunting Dog": {
+   "id": "rad-119-167",
+   "text": "DEATHKNELL\n[>] Play a 1 Might Bird unit token with DEFLECT to your base. (When I die, get the effect. Opponents must pay R to choose a DEFLECT unit with a spell or ability.)",
+   "triggers": {
+    "death": [
+     [
+      "tokens",
+      {
+       "count": 1,
+       "might": 1,
+       "tag": "Bird"
+      }
+     ]
+    ]
+   }
+  },
+  "Meticulous Restorationist": {
+   "id": "rad-120-167",
+   "text": "When you play a card with Energy cost 7 or more, you may play me from your trash for R.",
+   "typ": "Unit",
+   "typ_grund": "Karte sagt 'I/me' und hat Might: Einheit (053.1, 140); die Galerie meldet Gear",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play a card with Energy cost 7 or more, you may play me from your trash for R.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: Karte mit Kosten ab 7 gespielt; aus dem Abfall spielen"
+    }
+   ]
+  },
+  "Party Crasher": {
+   "id": "rad-122-167",
+   "text": "I cost 1 less for each exhausted unit you control.\nTANK (I must be assigned combat damage first.)",
+   "keywords": {
+    "TANK": 1
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "I cost 1 less for each exhausted unit you control.",
+     "regel": "356.4",
+     "baustein": "Kostensenkung je erschöpfter Einheit"
+    }
+   ]
+  },
+  "Protector's Shield": {
+   "id": "rad-123-167",
+   "text": "QUICK-DRAW (This has REACTION. When you play it, attach it to a unit you control.)\nEQUIP 1",
+   "static": {
+    "equip": true,
+    "quick-draw": true
+   }
+  },
+  "Burn Away": {
+   "id": "rad-124-167",
+   "text": "Banish a unit with 3 Might or less or a gear. BURN 2. (Put the top 2 cards of your Main Deck into your trash.)",
+   "typ": "Spell",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: einmalige Anweisung ohne Auslöser (153, 157); Galerie meldet Gear",
+   "triggers": {
+    "resolve": [
+     [
+      "banish",
+      {
+       "max_might": 3
+      }
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "or a gear",
+     "regel": "191.3",
+     "baustein": "Ziel Einheit oder Ausrüstung wählen"
+    },
+    {
+     "satz": "BURN 2.",
+     "regel": "441.1",
+     "baustein": "Burn (441)"
+    }
+   ]
+  },
+  "Dune Devourer": {
+   "id": "rad-125-167",
+   "text": "You may kill a friendly unit as an additional cost to play me. If you do, I cost 2 less.\nDEFLECT (Opponents must pay R to choose me with a spell or ability.)",
+   "keywords": {
+    "DEFLECT": 1
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "You may kill a friendly unit as an additional cost to play me. If you do, I cost 2 less.",
+     "regel": "204.2",
+     "baustein": "Zusatzkosten (204.2): eigene Einheit töten für Rabatt"
+    }
+   ]
+  },
+  "Mournful Spirit": {
+   "id": "rad-126-167",
+   "text": "DEATHKNELL\n[>] You may kill a unit or gear here. (When I die, get the effect.)",
+   "triggers": {
+    "death": [
+     [
+      "kill",
+      {
+       "bf_only": true
+      }
+     ]
+    ]
+   },
+   "anmerkung": "'a unit or gear here': Engine wählt eine gegnerische Einheit an meinem Schlachtfeld; Ausrüstung als Ziel fehlt"
+  },
+  "Rousing Display": {
+   "id": "rad-127-167",
+   "text": "SHOW OFF a card with Energy cost 7 or more.\nPlay two 1 Might Recruit unit tokens to your base. If you showed off, play four to your base instead.",
+   "triggers": {
+    "resolve": [
+     [
+      "tokens",
+      {
+       "count": 2,
+       "might": 1,
+       "tag": "Recruit"
+      }
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "SHOW OFF a card with Energy cost 7 or more. If you showed off, play four to your base instead.",
+     "regel": "832.1",
+     "baustein": "Show Off (832)"
+    }
+   ]
+  },
+  "Steadfast Outrider": {
+   "id": "rad-128-167",
+   "text": "TANK (I must be assigned combat damage first.)\nWhile there are 2 or more other friendly units and/or gear at my battlefield, I have +2 Might.",
+   "keywords": {
+    "TANK": 1
+   },
+   "static": {
+    "cond_might": [
+     [
+      "crowd2",
+      2
+     ]
+    ]
+   }
+  },
+  "Trifarian Captain": {
+   "id": "rad-129-167",
+   "text": "When you play me, look at the top 4 cards of your Main Deck. You may reveal from among them a unit or gear with Energy cost no more than 3 and with Power cost no more than R and draw it. Recycle the rest.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play me, look at the top 4 cards of your Main Deck. You may reveal from among them a unit or gear with Energy cost no more than 3 and with Power cost no more than R and draw it. Recycle the rest.",
+     "regel": "425.1",
+     "baustein": "Deck oben durchsuchen"
+    }
+   ]
+  },
+  "Battlefield Armorer": {
+   "id": "rad-130-167",
+   "text": "When a friendly gear at a battlefield dies, you may pay 1 to return it to its owner's hand.",
+   "typ": "Unit",
+   "typ_grund": "Karte hat Might 3; Zauber haben keine Might (143, 153); Galerie meldet Spell",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When a friendly gear at a battlefield dies, you may pay 1 to return it to its owner's hand.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: eigene Ausrüstung stirbt"
+    }
+   ]
+  },
+  "Demacian Illuminators": {
+   "id": "rad-131-167",
+   "text": "When one or more friendly units die, BUFF a friendly unit. (Give it a +1 Might buff if it doesn't have one.)",
+   "typ": "Unit",
+   "typ_grund": "Karte hat Might 3; Zauber haben keine Might (143, 153); Galerie meldet Spell",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When one or more friendly units die, BUFF a friendly unit.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: eigene Einheit stirbt"
+    }
+   ]
+  },
+  "Heimerdinger - Academy Instructor": {
+   "id": "rad-132-167",
+   "text": "If you would play a unit token to a location while I'm at a battlefield, you may play a 3 Might Mech unit token to that same location instead.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "If you would play a unit token to a location while I'm at a battlefield, you may play a 3 Might Mech unit token to that same location instead.",
+     "regel": "369",
+     "baustein": "Ersatzeffekt für Token"
+    }
+   ]
+  },
+  "Jarvan IV - Royal Heir": {
+   "id": "rad-133-167",
+   "text": "ASSAULT (+1 Might while I'm attacking.)\nTANK (I must be assigned combat damage first.)\nWhen I attack, you may move a unit you control to my battlefield.",
+   "keywords": {
+    "ASSAULT": 1,
+    "TANK": 1
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When I attack, you may move a unit you control to my battlefield.",
+     "regel": "421.1",
+     "baustein": "Eigene Einheit an mein Schlachtfeld bewegen"
+    }
+   ]
+  },
+  "Raucous Anthem": {
+   "id": "rad-134-167",
+   "text": "Ready your units and give them +3 Might this turn.",
+   "triggers": {
+    "resolve": [
+     [
+      "ready",
+      {
+       "all": true
+      }
+     ],
+     [
+      "pump_all",
+      {
+       "n": 3
+      }
+     ]
+    ]
+   }
+  },
+  "Remember the Fallen": {
+   "id": "rad-135-167",
+   "text": "Play up to 3 units and/or gear from your trash, each with Energy cost no more than 3 and Power cost no more than R, ignoring their costs.",
+   "triggers": {
+    "resolve": [
+     [
+      "reanimate",
+      {
+       "max_energy": 3
+      }
+     ],
+     [
+      "reanimate",
+      {
+       "max_energy": 3
+      }
+     ],
+     [
+      "reanimate",
+      {
+       "max_energy": 3
+      }
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "units and/or gear ... and Power cost no more than R, ignoring their costs",
+     "regel": "356.1.b.1",
+     "baustein": "Ausrüstung aus dem Abfall spielen; Power-Grenze (reanimate zahlt Power)"
+    }
+   ]
+  },
+  "Dockside Lock-Up": {
+   "id": "rad-136-167",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, banish a unit here.\nWhen you hold here, kill this to play the banished card, ignoring its cost. (Tokens aren't cards.)",
+   "typ": "Gear",
+   "typ_grund": "Karte sagt 'this' und hat keine Might: DEPLOY ist ein Ausrüstungs-Keyword (830.1), Might 0; Galerie meldet Unit",
+   "static": {
+    "deploy": true
+   },
+   "triggers": {
+    "play": [
+     [
+      "banish",
+      {
+       "bf_only": true
+      }
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you hold here, kill this to play the banished card, ignoring its cost.",
+     "regel": "428.1",
+     "baustein": "Verbannen und später spielen (428)"
+    }
+   ]
+  },
+  "Mordekaiser - Dominating": {
+   "id": "rad-137-167",
+   "text": "When you play me or when I attack, you may discard 1 to kill a unit or gear.",
+   "triggers": {
+    "play": [
+     [
+      "discard",
+      {
+       "n": 1
+      }
+     ],
+     [
+      "kill",
+      {}
+     ]
+    ],
+    "attack": [
+     [
+      "discard",
+      {
+       "n": 1
+      }
+     ],
+     [
+      "kill",
+      {}
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "you may discard 1 to kill a unit or gear",
+     "regel": "204.2",
+     "baustein": "Zusatzkosten (204.2): Abwerfen als Bedingung (Engine tötet auch mit leerer Hand); Ausrüstung als Ziel fehlt"
+    }
+   ]
+  },
+  "Seraphine - Not Alone": {
+   "id": "rad-138-167",
+   "text": "When you play me or when I become exhausted, play a 1 Might Recruit unit token to your base.\nI have +1 Might for each other exhausted unit you control.",
+   "triggers": {
+    "play": [
+     [
+      "tokens",
+      {
+       "count": 1,
+       "might": 1,
+       "tag": "Recruit"
+      }
+     ]
+    ]
+   },
+   "static": {
+    "cond_might": [
+     [
+      "per_exhausted_other",
+      1
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "or when I become exhausted, play a 1 Might Recruit unit token to your base.",
+     "regel": "383.1",
+     "baustein": "Neuer Auslöser: erschöpft werden"
+    }
+   ]
+  },
+  "Ekko - Boy Who Shattered Time": {
+   "id": "rad-139-167",
+   "text": "EMPOWER\n—  1, exhaust (Use only if not Empowered.)\nDisempower me, exhaust: Reduce the cost of the next unit you play this turn by 2R and give it \"Kill me at end of turn.\"",
+   "behandelt_in": "riftbound/legends.py"
+  },
+  "Chronobreak": {
+   "id": "rad-140-167",
+   "text": "As an additional cost to play this, pay any amount of Power.\nBanish that many units you control, then for each, its owner plays that unit back to the same location or to their base, ignoring its cost. (You choose the order.)",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "As an additional cost to play this, pay any amount of Power. Banish that many units you control, then for each, its owner plays that unit back to the same location or to their base, ignoring its cost.",
+     "regel": "204.2",
+     "baustein": "Zusatzkosten (204.2): beliebig viel Power; Variabler Wert"
+    }
+   ]
+  },
+  "Yordle - Hexplosives Expert": {
+   "id": "rad-141-167",
+   "text": "1R, exhaust: Play a Bomb gear token to a battlefield. (It has DEPLOY. When it dies, deal 2 to an enemy there and kill your other Bombs there.)",
+   "behandelt_in": "riftbound/legends.py"
+  },
+  "Ziggs - Hexplosives Expert": {
+   "id": "rad-141-167",
+   "text": "1, exhaust: Play a Bomb gear token.",
+   "behandelt_in": "riftbound/legends.py"
+  },
+  "Hexplosive Minefield": {
+   "id": "rad-142-167",
+   "text": "ACTION (Play on your turn or in showdowns.)\nKill any number of friendly Bomb tokens. At end of turn, play that many Bomb tokens to a single battlefield.",
+   "speed": "action",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Kill any number of friendly Bomb tokens. At end of turn, play that many Bomb tokens to a single battlefield.",
+     "regel": "187.12",
+     "baustein": "Bomb-Token (187.12)"
+    }
+   ]
+  },
+  "Mordekaiser - Iron Revenant": {
+   "id": "rad-143-167",
+   "text": "REACTION\n[>] Banish a unit or gear from your trash, exhaust: ADD R. Spend this Power only to play units or gear. (Abilities that add resources can't be reacted to.)",
+   "behandelt_in": "riftbound/legends.py"
+  },
+  "Realm of Death": {
+   "id": "rad-144-167",
+   "text": "Give an enemy unit -2 Might this turn and a friendly unit +2 Might this turn. They deal damage equal to their Mights to each other.",
+   "triggers": {
+    "resolve": [
+     [
+      "shrink",
+      {
+       "n": 2
+      }
+     ],
+     [
+      "pump",
+      {
+       "n": 2
+      }
+     ],
+     [
+      "fight",
+      {}
+     ]
+    ]
+   }
+  },
+  "Orianna - Lady of Clockwork": {
+   "id": "rad-145-167",
+   "text": "At the start of your Main Phase, you may pay 1 to choose a friendly gear. It becomes a unit gear with Might equal to its Energy cost until you choose another gear with me.",
+   "behandelt_in": "riftbound/legends.py"
+  },
+  "The Ball": {
+   "id": "rad-146-167",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nGANKING (While this is a unit, it can move from battlefield to battlefield.)\nWhen you play or move this, choose one —Draw 1.Deal 2 to enemy units here.",
+   "keywords": {
+    "GANKING": 1
+   },
+   "static": {
+    "deploy": true
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you play or move this, choose one - Draw 1. Deal 2 to enemy units here.",
+     "regel": "191.3.b",
+     "baustein": "Modus wählen: Choose one/two (191.3.b)"
+    }
+   ]
+  },
+  "K'Sante - Pride of Nazumah": {
+   "id": "rad-147-167",
+   "text": "1, exhaust: Give a friendly unit \"I have ASSAULT equal to my SHIELD\" this turn. (+1 Might for each instance of Assault while it's an attacker.)",
+   "behandelt_in": "riftbound/legends.py"
+  },
+  "Ntofo Strikes": {
+   "id": "rad-148-167",
+   "text": "ACTION (Play on your turn or in showdowns.)\nGive a friendly unit SHIELD 2 this turn, then deal damage equal to its SHIELD to an enemy unit. (A unit with Shield has +1 Might for each instance of Shield while it's a defender.)",
+   "speed": "action",
+   "triggers": {
+    "resolve": [
+     [
+      "temp_kw",
+      {
+       "kws": {
+        "SHIELD": 2
+       },
+       "who": "one"
+      }
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "then deal damage equal to its SHIELD to an enemy unit.",
+     "regel": "814.2",
+     "baustein": "Variabler Wert: SHIELD-Wert"
+    }
+   ]
+  },
+  "Riven - The Exile": {
+   "id": "rad-149-167",
+   "text": "Units you play to battlefields you control enter ready.",
+   "behandelt_in": "riftbound/legends.py"
+  },
+  "Blade of the Exile": {
+   "id": "rad-150-167",
+   "text": "EQUIP\n— R or exhaust a friendly unit. (Pay the cost: Attach this to a unit you control.)\nGANKING (I can move from battlefield to battlefield.)",
+   "keywords": {
+    "GANKING": 1
+   },
+   "static": {
+    "equip": true
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "EQUIP - R or exhaust a friendly unit.",
+     "regel": "150.3",
+     "baustein": "Equip-Kosten (Engine legt ohne Kosten an)"
+    }
+   ]
+  },
+  "Seraphine - Starry-Eyed Songstress": {
+   "id": "rad-151-167",
+   "text": "As an additional cost to play a spell, you may exhaust me and three friendly units to reduce the cost of that spell by 2.",
+   "behandelt_in": "riftbound/legends.py"
+  },
+  "Encore": {
+   "id": "rad-152-167",
+   "text": "Choose two —Deal 2 to a unit.Play two 1 Might Recruit unit tokens.Give up to two units each +1 Might this turn.Look at the top 2 cards of your Main Deck, draw 1 and recycle the other.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "Choose two - Deal 2 to a unit. Play two 1 Might Recruit unit tokens. Give up to two units each +1 Might this turn. Look at the top 2 cards of your Main Deck, draw 1 and recycle the other.",
+     "regel": "191.3.b",
+     "baustein": "Modus wählen: Choose one/two (191.3.b)"
+    }
+   ]
+  },
+  "Evelynn - Agony's Embrace": {
+   "id": "rad-153-167",
+   "text": "Once each turn, when you play a card from face down, draw 1. Then, if it's not your turn, discard 1.",
+   "behandelt_in": "riftbound/legends.py"
+  },
+  "Last Caress": {
+   "id": "rad-154-167",
+   "text": "REACTION (Play any time, even before spells and abilities resolve.)\nThe next unit you play this turn (even from face down) can be played to any battlefield. When you play it, BUFF it. (Give it a +1 Might buff if it doesn't have one.)",
+   "speed": "reaction",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "The next unit you play this turn (even from face down) can be played to any battlefield. When you play it, BUFF it.",
+     "regel": "383.1",
+     "baustein": "Wirkung auf die nächste gespielte Einheit"
+    }
+   ]
+  },
+  "Jarvan IV - Exemplar of Demacia": {
+   "id": "rad-155-167",
+   "text": "When you play a gear with DEPLOY, you may exhaust me and pay R to move a friendly unit to that battlefield.",
+   "behandelt_in": "riftbound/legends.py"
+  },
+  "Demacian Standard": {
+   "id": "rad-156-167",
+   "text": "DEPLOY (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen one or more friendly units attack here, give one of them +2 Might this turn.\nWhen you hold here, you may return this to its owner's hand.",
+   "static": {
+    "deploy": true
+   },
+   "triggers": {
+    "attack": [
+     [
+      "pump",
+      {
+       "n": 2
+      }
+     ]
+    ]
+   },
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "When you hold here, you may return this to its owner's hand.",
+     "regel": "383.4.d",
+     "baustein": "Optionale Wirkung (Bot-Entscheidung fehlt)"
+    }
+   ]
+  },
+  "Bandle Scouts' Academy": {
+   "id": "rad-157-167",
+   "text": "When you hide a card here, play a Gold gear token exhausted. (It has \"REACTION[>] Kill this, exhaust: ADD R.\")",
+   "behandelt_in": "riftbound/battlefields.py"
+  },
+  "Black Market": {
+   "id": "rad-158-167",
+   "text": "RR: Draw 1. Each player may use this ability once on their turn (even if they don't control this battlefield).",
+   "behandelt_in": "riftbound/battlefields.py"
+  },
+  "Black Rose Sanctum": {
+   "id": "rad-159-167",
+   "text": "For each player, the first time each turn a non-token unit they control dies here, they play a 1 Might Recruit unit token to their base.",
+   "behandelt_in": "riftbound/battlefields.py"
+  },
+  "Cosmic Vista": {
+   "id": "rad-160-167",
+   "text": "When you hold here, if your Rune Deck is empty, you score 1 point.",
+   "behandelt_in": "riftbound/battlefields.py"
+  },
+  "Durand Memorial": {
+   "id": "rad-161-167",
+   "text": "When you defend here, choose a unit you control here. Give it TANK this combat. (It must be assigned combat damage first.)",
+   "behandelt_in": "riftbound/battlefields.py"
+  },
+  "Firelights' Hideout": {
+   "id": "rad-162-167",
+   "text": "When you conquer here, the next unit you play this turn has ACCELERATE. (You may pay 1 and a Power of its Domain as an additional cost to have it enter ready.)",
+   "behandelt_in": "riftbound/battlefields.py"
+  },
+  "Hunters' Circle": {
+   "id": "rad-163-167",
+   "text": "For each player, the first unit or gear they play here on their turn costs 1 less.",
+   "behandelt_in": "riftbound/battlefields.py"
+  },
+  "Packed Amphitheater": {
+   "id": "rad-164-167",
+   "text": "Champion units here have +1 Might.",
+   "behandelt_in": "riftbound/battlefields.py"
+  },
+  "Rakelstake": {
+   "id": "rad-165-167",
+   "text": "For each player, the first time they play a unit or gear here each turn, they PREDICT. (They look at the top card of their Main Deck. They may recycle it.)",
+   "behandelt_in": "riftbound/battlefields.py"
+  },
+  "Ruined Monastery": {
+   "id": "rad-166-167",
+   "text": "When you conquer here, you may discard 1 and channel 1 rune exhausted.",
+   "behandelt_in": "riftbound/battlefields.py"
+  },
+  "Neeko - Blending In": {
+   "id": "rad-167-167",
+   "text": "(Neutral cards can go in decks of any Domain.)\nIf Neeko is in your deck, choose 3 different legends in addition to your starting legend. (Different means none match names.)\nWhen you play me, choose one of those legends and add it to your Legend Zone while I'm on the board.",
+   "nicht_ausdrueckbar": [
+    {
+     "satz": "If Neeko is in your deck, choose 3 different legends in addition to your starting legend. When you play me, choose one of those legends and add it to your Legend Zone while I'm on the board.",
+     "regel": "107.4.d.1",
+     "baustein": "Zusätzliche Legende"
+    }
+   ]
+  },
+  "Chaos Rune": {
+   "id": "rad-r05",
+   "text": "",
+   "behandelt_in": "keine Wirkung"
+  },
+  "Order Rune": {
+   "id": "rad-r06",
+   "text": "",
+   "behandelt_in": "keine Wirkung"
+  }
+ }
+}

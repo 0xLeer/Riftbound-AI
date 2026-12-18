@@ -70,6 +70,8 @@ _DISARM_RE = re.compile(r"^DISARM(?:\s+(\d+))?\b", re.M)
 
 def disarm_wert(c: Card) -> int:
     """DISARM X auf der Karte (831.1.c; ohne Zahl 1). Mehrere Instanzen werden addiert (831.2)."""
+    if "DISARM" in c.keywords:                 # aus data/effekte/<set>.json (#86)
+        return c.keywords["DISARM"]
     return sum(int(n or 1) for n in _DISARM_RE.findall(c.text or ""))
 
 
