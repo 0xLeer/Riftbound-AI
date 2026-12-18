@@ -408,3 +408,8 @@ def test_kein_sieg_bei_punktgleichstand(cards, decks):
     assert g.winner is None
     g._gain_points(p, 1)
     assert g.winner == p
+
+
+def test_verliehene_shield_werden_addiert():
+    from riftbound.engine import _kw_mischen
+    assert _kw_mischen({"SHIELD": 1, "TANK": 1}, {"SHIELD": 2, "TANK": 1}) == {"SHIELD": 3, "TANK": 1}

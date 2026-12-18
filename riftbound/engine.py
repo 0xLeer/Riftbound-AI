@@ -73,6 +73,14 @@ def disarm_wert(c: Card) -> int:
     return sum(int(n or 1) for n in _DISARM_RE.findall(c.text or ""))
 
 
+def _kw_mischen(a: dict, b: dict) -> dict:
+    """Verliehene Keywords zusammenführen: SHIELD/ASSAULT werden addiert (807.2, 814.2), sonst genügt eines."""
+    out = dict(a)
+    for k, v in b.items():
+        out[k] = out.get(k, 0) + v if k in ("SHIELD", "ASSAULT") and k in out else v
+    return out
+
+
 def is_unit_card(c: Card) -> bool:
     return c.card_type in ("Unit", "Champion Unit", "Signature Unit", "Token Unit")
 
@@ -442,13 +450,13 @@ class Game:
         if loc >= 0:
             for g in self.players[u.owner].gear:
                 if g.loc == loc and g.script.static.get("here_kw"):
-                    aura = {**aura, **g.script.static["here_kw"]}
+                    aura = _kw_mischen(aura, g.script.static["here_kw"])
         tribe_m = 0
         for v in self.all_units(u.owner):      # Stammes-Effekte: "Your Mechs have ..." (inkl. der Quelle selbst)
             st = v.script.static
             for tag, kws in st.get("tribe_kw", ()):
                 if tag in u.card.tags:
-                    aura = {**aura, **kws}
+                    aura = _kw_mischen(aura, kws)
             for tag, n in st.get("tribe_might", ()):
                 if tag in u.card.tags or (tag == "__token__" and u.token):
                     tribe_m += n
