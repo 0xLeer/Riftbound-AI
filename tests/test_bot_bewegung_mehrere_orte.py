@@ -2,6 +2,8 @@
 ausgehen. Vorher gab es nur Bewegungen von einem Ort (Basis oder ein Schlachtfeld)."""
 import pytest
 
+from riftbound import battlefields
+
 from riftbound.cards import load_cards
 from riftbound.decks import auto_deck, legends
 from riftbound.engine import MIXED, Game, Move, Unit
@@ -37,3 +39,15 @@ def test_basis_und_ganking_einheit_gemeinsam(cards):
     g.apply(zug[0])
     assert basis in g.battlefields[1].units and ganker in g.battlefields[1].units
     assert basis.exhausted and ganker.exhausted
+
+
+def test_einheit_ohne_ganking_bleibt_draussen(cards):
+    g, p = _spiel(cards)
+    basis = Unit(cards["Vanguard Sergeant"], p, exhausted=False)
+    normal = Unit(cards["Shipyard Skulker"], p, exhausted=False)       # ohne GANKING
+    g.players[p].base.append(basis)
+    g.battlefields[0].units.append(normal)
+    if battlefields.ganking(g, 0):
+        pytest.skip("Schlachtfeld 0 verleiht GANKING")
+    gemischt = [a for a in g.legal_actions() if isinstance(a, Move) and a.src == MIXED]
+    assert not gemischt
