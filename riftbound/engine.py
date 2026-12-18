@@ -1048,7 +1048,7 @@ class Game:
     PROTECT = {"pump", "prevent", "temp_kw", "save", "pump_if_alone"}
 
     def _reaction_window(self, caster: int, spell: Card, effs: list) -> set | None:
-        """Reaktionsfenster auf einen Zauber außerhalb des Showdowns (L1, #75; Chain 327–340, 813).
+        """Reaktionsfenster auf einen Zauber außerhalb des Showdowns (L1, #77; Chain 327–340, 813).
 
         Ziele werden beim Spielen gewählt (191.3.a): eine Probe-Auflösung auf einer Kopie zeigt, welche
         gegnerischen Einheiten der Zauber trifft; diese uids gelten bei der echten Auflösung als feste

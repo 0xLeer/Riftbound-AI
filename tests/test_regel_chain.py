@@ -1,4 +1,4 @@
-"""Regel-Fix L1 aus reports/regel-luecken.md (#75): Reaktionen auf Zauber (Chain).
+"""Regel-Fix L1 aus reports/regel-luecken.md (#77): Reaktionen auf Zauber (Chain).
 
 327–340, 813: Gespielte Zauber kommen auf die Chain; vor ihrer Auflösung dürfen die Spieler reihum
 REACTION-Karten spielen, aufgelöst wird von oben. 191.3.a: Ziele werden beim Spielen gewählt.
