@@ -342,3 +342,20 @@ def test_repeat_ohne_mittel_einmal(cards, decks):
     g.bots = [None, None]
     assert g.play_card(p, PlayCard(ruf))
     assert sum(u.card.name == "Sand Soldier" for u in g.players[p].base) == 1
+
+
+# ---------- L31: kein Cleanup während der Auflösung (321, 158.3) ----------
+
+def test_tod_erst_nach_vollstaendiger_aufloesung(cards, decks):
+    g, p, o = _spiel(decks)
+    opfer = Unit(cards["Shipyard Skulker"], o, exhausted=False)        # 3 Might
+    bf = g.battlefields[0]
+    bf.units.append(opfer)
+    g.players[p].library = [cards["Shipyard Skulker"]] * 3
+    gesehen = []
+    alt = g._fx_draw
+    g._fx_draw = lambda *a: (gesehen.append(opfer in bf.units), alt(*a))
+    g._resolve(p, [("damage", {"n": 3, "count": 1, "who": "enemy"}), ("draw", {"n": 1})],
+               source=cards["Frigid Touch"], combat_bf=None)
+    assert gesehen == [True]                          # während der Auflösung noch da
+    assert opfer not in bf.units                      # im Cleanup danach gestorben

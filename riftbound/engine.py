@@ -1268,9 +1268,9 @@ class Game:
                 fn = getattr(self, f"_fx_{kind}", None)
                 if fn:
                     fn(p, prm, combat_bf, me)
-                self._check_deaths()
         finally:
             self._aufloesung -= 1
+        self._check_deaths()                      # Cleanup nach der vollständigen Auflösung (321.1)
 
     def _enemy_targets(self, p: int, combat_bf: int | None, at_bf_only: bool = True, ok=None) -> list[Unit]:
         """Gegnerische Ziele. Regel 191.3.a: "a unit" ist nicht auf Schlachtfelder beschränkt, Einheiten
@@ -1292,6 +1292,9 @@ class Game:
     def _waehlbar(self, p: int, us: list) -> list:
         """Wählbare gegnerische Einheiten: ohne DEFLECT bevorzugt; DEFLECT X nur gegen X Power als
         Zusatzkosten (809.1.c, L14), bezahlt beim Auflösen (vorher nur geprüft, ob bezahlbar)."""
+        # Einheiten mit tödlichem Schaden sterben erst im Cleanup nach der Auflösung (L31); als Ziel nur,
+        # wenn nichts anderes bleibt (wie vorher, als sie schon entfernt waren)
+        us = [u for u in us if not self._lethal(u)] or us
         frei = [u for u in us if not u.has("untargetable") and not u.kw("DEFLECT")]
         if frei:
             return frei
@@ -2038,6 +2041,8 @@ class Game:
         return False                 # "trigger": nur über den Auslöser
 
     def _check_deaths(self) -> None:
+        if self._aufloesung:
+            return              # 321, 158.3 (L31): kein Cleanup, solange ein Effekt auflöst; folgt danach
         for p in (0, 1):
             for u in list(self.all_units(p)):
                 if self._lethal(u):
