@@ -38,7 +38,8 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | Regel-Fix L9: kein Spielfenster am Zugende (Matchup-r +0,20 → +0,23 beide Seeds, Crossval Simulation +3,7 / +2,3 %) | erledigt (PR #79) | #74 |
 | Regel-Fix L4 + L33: Schlachtfeld-Fähigkeiten (22 Schlachtfelder), Schlachtfeld zufällig aus drei (MAE 21,6 / 21,5 → 20,7 / 21,3) | erledigt (PR #80) | #75 |
 | Regel-Fix L1 (Teil) + kleine Lücken L5, L10, L13–L24, L27, L28, L30, L31, L34–L36 | erledigt (PR #81) | #77 |
-| Regel-Fix L1 Rest: volle Chain mit Priorität | offen | #82 |
+| Regel-Fix L1 Rest: volle Chain mit Priorität | erledigt (PR #83) | #82 |
+| Restliche Lücken L8, L11, L12 (Bot), L29, L32 (Parser), alte Übernahmeregel | in Arbeit | #84 |
 | Simulator-Diagnose: 95 % der messbaren Text-Auslöser rufen einen Effekt auf; "Sim zählt nur Might" liegt nicht an fehlenden Auslösern (Lücke: DEATHKNELL, z. B. Scuttle Crab) | erledigt (PR #57) | #56 |
 
 ## Stufe 2: Neue Sets automatisch einlesen
@@ -138,3 +139,10 @@ Danach #77 (L1 Chain) und die kleinen Lücken.
 (MAE 20,7 / 21,3 → 19,0 / 19,2, Crossval-Skill Simulation +3,6 / +1,9 % → +4,8 / +4,3 %), Gold-Set Radiance 3/20 → 4/20.
 **Nächster Schritt: #82 (L1 Rest)**: volle Chain mit Priorität (325–340), damit jeder Zauber und jede Fähigkeit
 beantwortet werden kann, nicht nur Entfernungszauber. Danach offen: L8, L11, L12 (Bot-Entscheidungen), L29, L32 (Parser).
+
+**Stand 18.12. abends:** #82 erledigt (PR #83), neue Messbasis `ab45687` (MAE 18,7 / 19,4, Crossval-Skill Simulation
++4,4 / +3,6 %). **Nächster Schritt: #84**: die restlichen Lücken L8 (Schadensverteilung), L11 (Abwerfen), L12 (Bewegung
+von mehreren Orten), L29 (Phasen-Auslöser), L32 (Besitzer/Kontrolleur), je eigener PR mit Messung nach der alten
+Übernahmeregel (Branches liegen bereit).
+
+**Stand 18.12./19.12.:** L8 erledigt (PR #85), neue Messbasis `58f041f`. **Nächster Schritt: #84** (restliche Lücken).

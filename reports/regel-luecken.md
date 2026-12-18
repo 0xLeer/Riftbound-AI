@@ -17,14 +17,14 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 
 | # | Regel | engine.py | Art | Auswirkung (vermutet) |
 |---|---|---|---|---|
-| L1 | 325–340 Chains, Priorität | 986–1030 (`_offer_counter`), 991, 1057–1062 | ~~fehlt~~ Teil behoben | **teilweise behoben** (#77): Reaktionsfenster auf Entfernungszauber, Ziele beim Spielen fest; volle Chain mit Priorität fehlt weiter |
+| L1 | 325–340 Chains, Priorität | 986–1030 (`_offer_counter`), 991, 1057–1062 | ~~fehlt~~ behoben | **behoben** (#77 PR #81, #82 PR #83): Chain für Zauber und aktivierte Fähigkeiten, auch im Showdown, Antworten in mehreren Stufen, Ziele fest. Rest: ausgelöste Fähigkeiten nicht auf der Chain, Antwortwahl als Mindestentscheidung |
 | L2 | 814.1.c Shield / 807.1.c Assault bei der Tödlichkeit | 1754–1759 (`_lethal`), 1858–1868 (`_assign`), 1870–1877 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
 | L3 | 191.3.a Zielwahl; Ziele auch in der Basis | 1075–1083 (`_enemy_targets`), 1176–1178, 806–825 | ~~falsch~~ behoben | **behoben** in #70 (Regel-Fix-PR) |
 | L4 | 170.8–170.10, 190.6 Schlachtfeld-Fähigkeiten | 166–172, 257, 291 (`Battlefield.card` nie gelesen) | ~~fehlt~~ Teil behoben | **teilweise behoben** in PR #80 (#75): 22 Schlachtfelder (ca. 2/3 der Schlachtfeld-Plätze in Turnierlisten) in `riftbound/battlefields.py`; übrige ohne Wirkung |
 | L5 | 806.1.c.2 / 813.1.c.2 Fähigkeiten mit ACTION/REACTION im Showdown | 739–754 (`ability_actions`), 1839–1856 | ~~fehlt~~ behoben | **behoben** in PR #81 (#77); Wirkung gering, weil der Parser kaum ACTION/REACTION-Fähigkeiten mit Effekt erkennt (nur Azir) |
 | L6 | 719.5, 459.1 Ausrüstung bleibt beim Tod der Einheit | 1751 (`_kill`), 1198, 1486, 1496, 1513, 1619 | ~~falsch~~ behoben | **behoben** in #70 (Regel-Fix-PR) |
 | L7 | 468.3.a/d Kampf gewonnen nur bei alleinigem Überleben | 1904–1907 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
-| L8 | 467.2.c Schadensverteilung durch den Spieler | 1858–1868 (`_assign`) | vereinfacht | mittel: tötet immer möglichst viele, nie gezielt die wertvollste Einheit |
+| L8 | 467.2.c Schadensverteilung durch den Spieler | 1858–1868 (`_assign`) | ~~vereinfacht~~ behoben | **behoben: Teilmenge mit größtem Wert innerhalb der Regelreihenfolge** (PR #85, #84) |
 | L9 | 316.5.b, 335 kein Spielfenster am Zugende | 499–508 (`end_turn`), 1829–1837 | ~~falsch~~ behoben | **behoben** in PR #79 (#74) |
 | L10 | Verteidigungs-Auslöser ("when I defend") | 1805–1808; `effects.py:501` | ~~fehlt~~ behoben | **behoben**: "When I (attack or) defend" lösen aus, Verteidiger-Auslöser vor Angreifer-Auslösern (466.2.d.1, 340.1) |
 | L11 | 191.3.a / 191.5.c übrige Zielwahl per Faustregel | 1085–1089, 1110, 1171–1194, 1238, 1310, 1489 | vereinfacht | unklar: Kontrolle und Pump-Tricks eher geschwächt |
@@ -264,6 +264,12 @@ L8, L27, L28, L11, L36, L12–L14, L24, dann die geringen.
   Might wird bei 0 abgeschnitten statt negativ geführt (143.2.c.1); QUICK-DRAW nur im Showdown,
   nicht in anderen Reaktionsfenstern; verliehenes DISARM; DEFLECT wird nicht addiert (809.2);
   Vilemaw's Lair sperrt nur die normale Bewegung, nicht Effekte, die zur Basis bewegen.
+- **L1 Rest (#82, PR #83):** Chain mit Priorität (327–340): Fenster auch im Showdown (335.1) und für aktivierte
+  Fähigkeiten (328.1, 338.1.a); Stör-Antwort (Entfernung vor einer Stärkung, 340.1); Antwort auf die Antwort über
+  `play_card` (340.4, Schutzgrenze 4 Stufen); Einheiten und Ausrüstung ohne Fenster (337.2); feste Ziele auch für
+  eigene Einheiten (191.3.a). Gemessen `cb68c46` → `ab45687`: MAE 19,0 / 19,2 → 18,7 / 19,4, Crossval-Skill Simulation
+  +4,8 / +4,3 % → +4,4 / +3,6 %. Reste: Zauber mit Entfernung und Stärkung bekommen nur die Schutz-Antwort; ausgelöste
+  Fähigkeiten gehen nicht auf die Chain.
 - **Noch offen (Entscheidungen statt Regeln):** L8 (Schadensverteilung), L11 (Zielwahl), L12 (Bewegung von
   mehreren Orten) brauchen Spieler-Entscheidungen und damit Bot-Arbeit; L25, L26, L32, L37 gering.
   L29 und L32 hängen am Parser: die betroffenen Karten (Phasen-Auslöser, Kontrollwechsel wie Hostile Takeover,
