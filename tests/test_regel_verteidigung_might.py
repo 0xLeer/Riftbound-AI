@@ -114,3 +114,35 @@ def test_minimum_1_haelt_bei_eins(cards, decks):
 
 def test_frigid_touch_ohne_untergrenze(cards):
     assert script_for(cards["Frigid Touch"]).on("resolve") == [("shrink", {"n": 2})]
+
+
+def test_ambush_verteidiger_loest_defend_aus(cards, decks):
+    from riftbound.engine import PlayCard, Rune
+    g, p, o = _spiel(decks)
+    bf = g.battlefields[0]
+    bf.controller = o
+    bf.units += [Unit(cards["Shipyard Skulker"], o, exhausted=False),
+                 Unit(cards["Shipyard Skulker"], p, exhausted=False)]
+    ereignisse = []
+    alt = g._trigger
+    g._trigger = lambda u, ev, loc, gear=None: (ereignisse.append((u.card.name, ev)), alt(u, ev, loc, gear))
+    ezreal = cards["Ezreal - Dashing"]
+
+    class Verteidiger:
+        def __init__(self):
+            self.gespielt = False
+
+        def showdown(self, game, q, i, options):
+            if q == o and not self.gespielt:
+                self.gespielt = True
+                return PlayCard(ezreal, dest=i)
+            return None
+
+    g.players[o].hand.append(ezreal)
+    g.players[o].runes = [Rune(d) for d in ezreal.domains for _ in range(ezreal.energy + ezreal.power)]
+    g.play_card = (lambda alt_play: (lambda q, a, combat_bf=None: (
+        bf.units.append(Unit(a.card, q, exhausted=False)) or True) if a.card is ezreal else alt_play(q, a, combat_bf)))(g.play_card)
+    g.bots = [Verteidiger(), Verteidiger()]
+    g._combat = lambda *a, **k: None
+    g._showdown(p, 0)
+    assert ("Ezreal - Dashing", "defend") in ereignisse       # 466.2.c.3.a: kommt im Kampf dazu

@@ -250,8 +250,7 @@ L8, L27, L28, L11, L36, L12–L14, L24, dann die geringen.
 - **Regel-Fix-Paket 18.12. (L1 Teil, L5, L10, L13–L21, L23 Teil, L24 Teil, L27, L28, L30, L31, L34–L36):**
   je Lücke Tests in `tests/test_regel_verteidigung_might.py`, `tests/test_regel_showdown_faehigkeiten.py`,
   `tests/test_regel_kleine_luecken.py`, `tests/test_regel_chain.py` (schlagen auf altem Code fehl). Bekannte Reste:
-  "defend"-Auslöser für Einheiten, die erst im Kampf dazukommen (466.2.c.3.a), und für DEPLOY-Ausrüstung des
-  Verteidigers; Might wird bei 0 abgeschnitten statt negativ geführt (143.2.c.1); QUICK-DRAW nur im Showdown,
+  Might wird bei 0 abgeschnitten statt negativ geführt (143.2.c.1); QUICK-DRAW nur im Showdown,
   nicht in anderen Reaktionsfenstern; verliehenes DISARM; `aura_kw` und DEFLECT werden nicht addiert (807.2, 809.2);
   Vilemaw's Lair sperrt nur die normale Bewegung, nicht Effekte, die zur Basis bewegen.
 - **Noch offen (Entscheidungen statt Regeln):** L8 (Schadensverteilung), L11 (Zielwahl), L12 (Bewegung von

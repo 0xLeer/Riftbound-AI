@@ -2112,6 +2112,7 @@ class Game:
             # Alle Auslöser werden im selben Moment ausstehend (466.2.d): auch wer zwischendurch stirbt, löst aus.
             for u in verteidiger:
                 self._trigger(u, "defend", loc=i)
+            self._gear_trigger(defender, "defend", i)     # DEPLOY-Ausrüstung des Verteidigers (L10)
             for u in angreifer:
                 self._trigger(u, "attack", loc=i)
                 self._disarm(u, i)
@@ -2119,6 +2120,7 @@ class Game:
         for q in (attacker, defender):
             self.legends[q].on_showdown_start(i, attacker)
         passes, turn, steps = 0, attacker, 0
+        schon = {u.uid for u in bf.units}
         while passes < 2 and steps < MAX_SHOWDOWN_STEPS and bf.units_of(attacker):
             bot = self.bots[turn]
             choice = bot.showdown(self, turn, i, self.showdown_options(turn, i)) if bot else None
@@ -2131,8 +2133,11 @@ class Game:
                     self.activate(turn, choice, combat_bf=i)
                 else:
                     self.play_card(turn, choice, combat_bf=i)
-                if isinstance(choice, PlayCard) and choice.dest == i and is_unit_card(choice.card):
-                    pass  # Ambush-Einheit ist jetzt Teil des Kampfes
+                if kampf and isinstance(choice, PlayCard) and choice.dest == i and is_unit_card(choice.card):
+                    # Ambush-Einheit erhält die Bezeichnung im Cleanup danach (466.2.c.3.a) -> Auslöser (L10)
+                    neu = [u for u in bf.units_of(turn) if u.card is choice.card and u.uid not in schon]
+                    for u in neu[-1:]:
+                        self._trigger(u, "defend" if turn == defender else "attack", loc=i)
             turn = 1 - turn
             steps += 1
             if self.winner is not None:
