@@ -924,9 +924,26 @@ class Game:
     # ---------- Aktionen ausführen ----------
 
     def apply(self, action: Action) -> None:
-        p = self.active
         if isinstance(action, Pass):
             return
+        self._apply(action)
+        if self.winner is None:
+            self._umkaempft_pruefen()
+
+    def _umkaempft_pruefen(self) -> None:
+        """190.3.a, 452 (L28): Kommt eine Einheit durch einen Effekt (Heranziehen, Token "here", Tausch, Blink)
+        an ein Schlachtfeld, das ihr Kontrolleur nicht kontrolliert, wird es umkämpft; im folgenden Cleanup
+        beginnt Showdown bzw. Kampf (323). Bewegen und Ausspielen lösen das schon selbst aus."""
+        for _ in range(len(self.battlefields)):
+            offen = [(q, i) for i, bf in enumerate(self.battlefields) if i not in self._kampf_bf
+                     for q in (self.active, 1 - self.active) if bf.units_of(q) and bf.controller != q]
+            if not offen or self.winner is not None:
+                return
+            q, i = offen[0]
+            self._showdown(q, i)
+
+    def _apply(self, action: Action) -> None:
+        p = self.active
         if isinstance(action, PlayCard):
             self.play_card(p, action)
             return

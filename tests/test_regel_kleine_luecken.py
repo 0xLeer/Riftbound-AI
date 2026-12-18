@@ -246,3 +246,30 @@ def test_gestunnte_einheit_darf_bewegt_werden(cards, decks):
     g.players[p].base.append(u)
     g._fx_move_friendly(p, {}, None, None)
     assert u not in g.players[p].base
+
+
+# ---------- L28: Kampf auch nach Ankunft durch Effekte (190.3.a, 452) ----------
+
+def test_ankunft_durch_effekt_loest_kampf_aus(cards, decks):
+    from riftbound.engine import Activate
+    g, p, o = _spiel(decks)
+    bf = g.battlefields[0]
+    bf.controller = o
+    verteidiger = Unit(cards["Shipyard Skulker"], o, exhausted=False)
+    bf.units.append(verteidiger)
+    mech = Unit(cards["Mega-Mech"], p, exhausted=False)
+
+    def effekt(action):                               # z. B. Tausch/Blink: Einheit erscheint am Schlachtfeld
+        bf.units.append(mech)
+
+    g._apply = effekt
+    g.apply(Activate(0, 0))
+    assert verteidiger not in bf.units and bf.controller == p
+
+
+def test_ohne_gegner_wird_erobert(cards, decks):
+    g, p, o = _spiel(decks)
+    bf = g.battlefields[1]
+    bf.units.append(Unit(cards["Shipyard Skulker"], p, exhausted=False))   # z. B. Token "here"
+    g._umkaempft_pruefen()
+    assert bf.controller == p
