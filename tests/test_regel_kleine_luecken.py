@@ -237,3 +237,12 @@ def test_angehaengte_temporary_ausruestung_bleibt(cards, decks):
     g.start_turn()
     assert axt in u.gear                              # 722.2: angehängt, TEMPORARY inaktiv
     assert lose not in g.players[p].gear              # unangehängt: stirbt
+
+
+def test_gestunnte_einheit_darf_bewegt_werden(cards, decks):
+    g, p, o = _spiel(decks)
+    u = Unit(cards["Mega-Mech"], p, exhausted=False)
+    u.stunned = True                                  # 424.1: Stun verbietet das Bewegen nicht
+    g.players[p].base.append(u)
+    g._fx_move_friendly(p, {}, None, None)
+    assert u not in g.players[p].base

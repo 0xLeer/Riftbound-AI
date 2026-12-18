@@ -1749,10 +1749,11 @@ class Game:
         aus der Basis auf ein Schlachtfeld, das sie erobern oder halten kann."""
         if bf is not None or p != self.active:
             return
-        base = [u for u in self.players[p].base if not u.stunned]
+        # Stun verbietet das Bewegen nicht (424.1), nur "can't move" (Vex) (L23)
+        base = [u for u in self.players[p].base if not u.cant_move]
         if not base:
             return
-        u = max(base, key=lambda u: (u.exhausted, self.might(u)))
+        u = max(base, key=lambda u: (not u.stunned, u.exhausted, self.might(u)))
         best, score = None, 0.0
         for i, b in enumerate(self.battlefields):
             enemy = sum(self.might(e) for e in b.units_of(1 - p))
