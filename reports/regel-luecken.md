@@ -19,10 +19,10 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 |---|---|---|---|---|
 | L1 | 325–340 Chains, Priorität | 986–1030 (`_offer_counter`), 991, 1057–1062 | fehlt | **hoch**: reaktive Decks unterschätzt, Aggro relativ überschätzt |
 | L2 | 814.1.c Shield / 807.1.c Assault bei der Tödlichkeit | 1754–1759 (`_lethal`), 1858–1868 (`_assign`), 1870–1877 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
-| L3 | 191.3.a Zielwahl; Ziele auch in der Basis | 1075–1083 (`_enemy_targets`), 1176–1178, 806–825 | falsch | **hoch**: Einheiten in der Basis sind praktisch immun gegen Entfernung |
+| L3 | 191.3.a Zielwahl; Ziele auch in der Basis | 1075–1083 (`_enemy_targets`), 1176–1178, 806–825 | ~~falsch~~ behoben | **behoben** in #70 (Regel-Fix-PR) |
 | L4 | 170.8–170.10, 190.6 Schlachtfeld-Fähigkeiten | 166–172, 257, 291 (`Battlefield.card` nie gelesen) | fehlt | **hoch**: kein Schlachtfeldtext wirkt, alle Matchups verrauscht |
 | L5 | 806.1.c.2 / 813.1.c.2 Fähigkeiten mit ACTION/REACTION im Showdown | 739–754 (`ability_actions`), 1839–1856 | fehlt | mittel: Ausrüstungs- und Fähigkeitsdecks (Ornn) unterschätzt |
-| L6 | 719.5, 459.1 Ausrüstung bleibt beim Tod der Einheit | 1751 (`_kill`), 1198, 1486, 1496, 1513, 1619 | falsch | mittel–hoch: Ausrüstungsdecks verlieren je Tod eine Karte |
+| L6 | 719.5, 459.1 Ausrüstung bleibt beim Tod der Einheit | 1751 (`_kill`), 1198, 1486, 1496, 1513, 1619 | ~~falsch~~ behoben | **behoben** in #70 (Regel-Fix-PR) |
 | L7 | 468.3.a/d Kampf gewonnen nur bei alleinigem Überleben | 1904–1907 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
 | L8 | 467.2.c Schadensverteilung durch den Spieler | 1858–1868 (`_assign`) | vereinfacht | mittel: tötet immer möglichst viele, nie gezielt die wertvollste Einheit |
 | L9 | 316.5.b, 335 kein Spielfenster am Zugende | 499–508 (`end_turn`), 1829–1837 | falsch | mittel: REACTION-Ziehzauber bekommen Gratis-Kartenvorteil |
@@ -189,10 +189,20 @@ Abwerfen immer die billigste Karte 1098–1104, Tuck immer unten 1489, "you may"
   Die regelrichtige Engine passt hier schlechter zu den echten Daten, vermutlich weil andere Fehler
   (z. B. L1, L3) die SHIELD-Lücke bisher ausgleichen.
 
+- **L6 + L3 (#70):** Angehängte Ausrüstung löst sich, wenn die Einheit das Spielfeld verlässt (Tod,
+  Rückhand, Verbannen, ins Deck, Blink), bleibt im Spiel und liegt danach in der Basis, Zustand
+  unverändert (719.5, 459.1, 460); DEATHKNELL-Text der Ausrüstung wirkt beim Tod der Einheit weiter.
+  Entfernung ohne Ortsangabe ("a unit", "an enemy unit") darf Einheiten in der Basis treffen (191.3.a);
+  "at a battlefield", "at battlefields", "here", "there" bleiben auf Schlachtfelder bzw. den Ort der Quelle
+  beschränkt, "in a base"/"at a base" trifft nur die Basis (Parser-Flags `bf_only`/`base_only`, sonst
+  identische Parser-Ausgabe). Tests: `tests/test_regel_ziele_ausruestung.py`. Messwerte im PR.
+
 ## Dokumentierte, bewusste Vereinfachungen (keine Lücken im Sinne dieser Liste)
 EQUIP ohne Kosten (962–972, PROJEKT #8, gemessen und verworfen); WEAPONMASTER kostenlos (1420–1423);
 Kopieren als TEMPORARY-Token (1410–1418, PROJEKT #7); Deathtouch ohne Quellenverfolgung (1762–1763);
 Predict/Vision, Flow, Show Off, XP/Level/Hunt nicht umgesetzt (Docstring 21–22, PROJEKT Abschnitt 5).
+Gelöste Ausrüstung wird sofort statt im nächsten Cleanup zur Basis zurückgerufen (459.1, `_detach_gear`, #70).
+Zielwahl bei Entfernung ohne Ortsangabe: Schlachtfeld-Einheiten zuerst, Basis nur ohne Ziel dort (Teil von L11).
 
 ## Korrekt umgesetzt (geprüft)
 Aufbau und Mulligan; Runen (Erschöpfen, Recyceln, Kanalisieren); Zugablauf (Awaken, Halten vor

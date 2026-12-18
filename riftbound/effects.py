@@ -56,6 +56,20 @@ def _n(word: str) -> int:
 PATTERNS: list[tuple[re.Pattern, callable]] = []
 
 
+def _bf(m) -> dict:
+    """Wo das Ziel stehen darf (L3, #70, Regel 191.3.a). Ohne Ortsangabe überall, auch in der Basis: {}.
+    "at a battlefield", "at battlefields", "here", "there": nur Schlachtfelder bzw. der Ort der Quelle
+    ({"bf_only": True}). "in a base", "at a base": nur die Basis ({"base_only": True})."""
+    rest = m.string[m.end():].lower().lstrip()
+    hit = m[0].lower()
+    if "at a battlefield" in hit or re.search(r"\b(?:here|there)\b", hit) or \
+            rest.startswith(("at a battlefield", "at battlefields", "here", "there")):
+        return {"bf_only": True}
+    if rest.startswith(("in a base", "at a base")):
+        return {"base_only": True}
+    return {}
+
+
 def pat(rx: str):
     def deco(fn):
         PATTERNS.append((re.compile(rx, re.I), fn))
@@ -96,8 +110,8 @@ def _p(m): return ("channel", {"n": int(m[1]), "exhausted": False})
 @pat(r"ready up to (\d+) runes")
 def _p(m): return ("ready_runes", {"n": int(m[1])})
 
-@pat(r"do\s+this (\d+) times?: deal (\d+) to a unit")
-def _p(m): return ("damage", {"n": int(m[2]), "count": int(m[1]), "who": "enemy"})
+@pat(r"do\s+this (\d+) times?: deal (\d+) to a unit(?: at a battlefield)?")
+def _p(m): return ("damage", {"n": int(m[2]), "count": int(m[1]), "who": "enemy", **_bf(m)})
 
 @pat(r"deal (\d+) to (?:each of )?up to (\w+) units")
 def _p(m): return ("damage", {"n": int(m[1]), "count": _n(m[2]), "who": "enemy"})
@@ -105,8 +119,8 @@ def _p(m): return ("damage", {"n": int(m[1]), "count": _n(m[2]), "who": "enemy"}
 @pat(r"deal (\d+) to each enemy unit|deal (\d+) to all enemy units")
 def _p(m): return ("damage_all", {"n": int(m[1] or m[2])})
 
-@pat(r"deal (\d+) to (?:up to one (?:other |enemy )?unit|an enemy unit|a unit|it|an enemy|them|that unit)")
-def _p(m): return ("damage", {"n": int(m[1]), "count": 1, "who": "enemy"})
+@pat(r"deal (\d+) to (?:up to one (?:other |enemy )?unit|an enemy unit|a unit|it|an enemy|them|that unit)(?: at a battlefield)?")
+def _p(m): return ("damage", {"n": int(m[1]), "count": 1, "who": "enemy", **_bf(m)})
 
 @pat(r"deal (\d+) to all units (at battlefields|in bases|at my battlefield)")
 def _p(m): return ("damage_everyone", {"n": int(m[1]), "where": "here" if "my battlefield" in m[2].lower()
@@ -118,8 +132,8 @@ def _p(m): return ("kill_damaged", {})
 @pat(r"deal damage equal to my might to all enemy units here")
 def _p(m): return ("might_damage_all", {})
 
-@pat(r"(?:deal|it deals) damage equal to (my|its) might to (?:an enemy unit|a unit)")
-def _p(m): return ("might_damage", {"src": "me" if m[1].lower() == "my" else "friendly"})
+@pat(r"(?:deal|it deals) damage equal to (my|its) might to (?:an enemy unit|a unit)(?: at a battlefield)?")
+def _p(m): return ("might_damage", {"src": "me" if m[1].lower() == "my" else "friendly", **_bf(m)})
 
 @pat(r"they deal damage equal to their mights to each other")
 def _p(m): return ("fight", {})
@@ -211,7 +225,7 @@ def _p(m): return ("heal_here", {})
 def _p(m): return ("kill_total", {"n": int(m[1])})
 
 @pat(r"deal (\d+) damage split among any number of enemy units")
-def _p(m): return ("damage_split", {"n": int(m[1])})
+def _p(m): return ("damage_split", {"n": int(m[1]), **_bf(m)})
 
 @pat(r"^banish a unit with (\d+) might or less or a gear$")
 def _p(m): return ("banish", {"max_might": int(m[1])})
@@ -226,7 +240,7 @@ def _p(m): return ("kill", {})
 def _p(m): return ("kill_all", {})
 
 @pat(r"banish an enemy unit(?: at a battlefield)?(?: with (\d+) might or less)?")
-def _p(m): return ("banish", {"max_might": int(m[1]) if m[1] else 99})
+def _p(m): return ("banish", {"max_might": int(m[1]) if m[1] else 99, **_bf(m)})
 
 @pat(r"its owner places it on the top or bottom of their main deck")
 def _p(m): return ("tuck", {})
@@ -235,16 +249,16 @@ def _p(m): return ("tuck", {})
 def _p(m): return ("cull", {})
 
 @pat(r"kill a unit(?: or gear)?(?: at a battlefield)?|kill an enemy unit")
-def _p(m): return ("kill", {})
+def _p(m): return ("kill", _bf(m))
 
 @pat(r"return (?:another|a) friendly unit and an enemy unit to their owners' hands")
 def _p(m): return ("bounce_both", {})
 
 @pat(r"return (?:another|a) unit at a battlefield with (\d+) might or less to its owner's hand")
-def _p(m): return ("bounce", {"max_might": int(m[1])})
+def _p(m): return ("bounce", {"max_might": int(m[1]), "bf_only": True})
 
 @pat(r"return (?:(?:a|another) unit at a battlefield|an enemy unit(?: there| here)?|a unit|a non-dragon unit) to its owner's hand")
-def _p(m): return ("bounce", {})
+def _p(m): return ("bounce", _bf(m))
 
 @pat(r"return me to my owner's hand")
 def _p(m): return ("return_self", {})
@@ -304,7 +318,7 @@ def _p(m): return ("save", {"count": 9})
 def _p(m): return ("sac_pump", {})
 
 @pat(r"it deals damage equal to its might split among enemy units")
-def _p(m): return ("might_damage", {"src": "friendly"})
+def _p(m): return ("might_damage", {"src": "friendly", **_bf(m)})
 
 @pat(r"move (?:an|up to one) enemy unit to (?:this battlefield|here|that battlefield)")
 def _p(m): return ("pull", {})

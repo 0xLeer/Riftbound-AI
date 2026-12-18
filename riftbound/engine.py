@@ -368,6 +368,19 @@ class Game:
             self._resolve(p, effs, source=g.card, combat_bf=g.loc if g.loc >= 0 else None)
             self._src_gear = prev
 
+    def _detach_gear(self, u: Unit, loc: int | None = None) -> None:
+        """Einheit verlässt das Spielfeld: angehängte Ausrüstung löst sich und bleibt im Spiel (719.5),
+        nicht-DEPLOY-Ausrüstung wird zur Basis zurückgerufen (459.1), ohne Zustandsänderung (460).
+        Vorher landete sie im Abfall (L6, #70). Aufrufen, bevor die Einheit vom Spielfeld genommen wird."""
+        if not u.gear:
+            return
+        if loc is None:
+            loc = self.location(u)
+        for g in u.gear:
+            g.loc = loc if (g.script.static.get("deploy") and loc >= 0) else -1
+        self.players[u.owner].gear.extend(u.gear)
+        u.gear = []
+
     def location(self, u: Unit) -> int:
         for i, bf in enumerate(self.battlefields):
             if u in bf.units:
@@ -775,10 +788,25 @@ class Game:
                       me=src if isinstance(src, Unit) else None)
         return True
 
+    # Entfernung, die laut Text auch Einheiten in der Basis trifft (L3, Regel 191.3.a)
+    REMOVAL_ANYWHERE = ("kill", "damage", "bounce", "banish", "tuck", "damage_split", "might_damage")
+
+    def _base_removal_use(self, p: int, kind: str, prm: dict, combat_bf: int | None) -> bool:
+        """Außerhalb des Kampfes lohnt Entfernung auch, wenn nur in der gegnerischen Basis Ziele stehen."""
+        prm = prm or {}
+        if kind not in self.REMOVAL_ANYWHERE or prm.get("bf_only") or (combat_bf is not None and not prm.get("base_only")):
+            return False
+        mm = prm.get("max_might", 99)
+        return bool(self._removal_targets(p, None, {"base_only": True}, ok=lambda u: self.might(u) <= mm))
+
     def _effects_have_use(self, p: int, effs: list, combat_bf: int | None) -> bool:
         enemies_bf = ([u for bf in self.battlefields for u in bf.units_of(1 - p)] if combat_bf is None
                       else self.battlefields[combat_bf].units_of(1 - p))
-        for kind, _ in effs:
+        for kind, prm in effs:
+            if self._base_removal_use(p, kind, prm, combat_bf):
+                return True
+            if (prm or {}).get("base_only"):
+                continue
             if kind in ("draw", "channel", "tokens", "extra_turn", "gold", "ready_runes", "loot", "opp_discard", "opp_strip",
                         "score", "regrow", "reanimate", "cheat_unit", "recast"):
                 return True
@@ -815,7 +843,11 @@ class Game:
             return False
         enemies = self.all_units(1 - p) if combat_bf is None else self.battlefields[combat_bf].units_of(1 - p)
         enemies_bf = [u for bf in self.battlefields for u in bf.units_of(1 - p)] if combat_bf is None else enemies
-        for kind, _ in effs:
+        for kind, prm in effs:
+            if self._base_removal_use(p, kind, prm, combat_bf):
+                return True
+            if (prm or {}).get("base_only"):
+                continue
             if kind in ("draw", "channel", "tokens", "extra_turn", "gold", "ready_runes", "loot", "opp_discard", "opp_strip",
                         "score", "regrow", "reanimate", "cheat_unit", "recast"):
                 return True
@@ -1054,9 +1086,9 @@ class Game:
 
     # ---------- Auslöser & Effekte ----------
 
-    def _trigger(self, u: Unit, event: str, loc: int) -> None:
+    def _trigger(self, u: Unit, event: str, loc: int, gear=None) -> None:
         effs = u.script.on(event)
-        for g in u.gear:
+        for g in (u.gear if gear is None else gear):
             effs = effs + g.script.on(event)
         if effs:
             self._resolve(u.owner, effs, source=u.card, combat_bf=loc if loc >= 0 else None, me=u)
@@ -1072,15 +1104,30 @@ class Game:
                 fn(p, prm, combat_bf, me)
             self._check_deaths()
 
-    def _enemy_targets(self, p: int, combat_bf: int | None, at_bf_only: bool = True) -> list[Unit]:
+    def _enemy_targets(self, p: int, combat_bf: int | None, at_bf_only: bool = True, ok=None) -> list[Unit]:
+        """Gegnerische Ziele. Regel 191.3.a: "a unit" ist nicht auf Schlachtfelder beschränkt, Einheiten
+        in der Basis sind legale Ziele (L3, #70). Zielwahl-Heuristik unverändert (L11): im Kampf die
+        Einheiten des Kampf-Schlachtfelds, sonst Schlachtfeld-Einheiten zuerst und die Basis nur, wenn
+        dort kein passendes Ziel steht. at_bf_only=True für Texte mit "at a battlefield"."""
+        def legal(us):
+            us = [u for u in us if ok is None or ok(u)]
+            return [u for u in us if not u.has("untargetable") and not u.kw("DEFLECT")] or \
+                   [u for u in us if not u.has("untargetable")]
         if combat_bf is not None:
-            us = self.battlefields[combat_bf].units_of(1 - p)
-        else:
-            us = [u for bf in self.battlefields for u in bf.units_of(1 - p)]
-            if not at_bf_only and not us:
-                us = self.players[1 - p].base
-        return [u for u in us if not u.has("untargetable") and not u.kw("DEFLECT")] or \
-               [u for u in us if not u.has("untargetable")]
+            return legal(self.battlefields[combat_bf].units_of(1 - p))
+        ts = legal([u for bf in self.battlefields for u in bf.units_of(1 - p)])
+        if not ts and not at_bf_only:
+            ts = legal(self.players[1 - p].base)
+        return ts
+
+    def _removal_targets(self, p: int, combat_bf: int | None, prm: dict, ok=None) -> list[Unit]:
+        """Ziele für Entfernung nach Ortsangabe im Text (L3, #70, Regel 191.3.a): ohne Angabe auch die
+        Basis, "at a battlefield"/"here"/"there" nur Schlachtfelder, "in a base" nur die Basis."""
+        if prm.get("base_only"):
+            us = [u for u in self.players[1 - p].base if ok is None or ok(u)]
+            return [u for u in us if not u.has("untargetable") and not u.kw("DEFLECT")] or \
+                   [u for u in us if not u.has("untargetable")]
+        return self._enemy_targets(p, combat_bf, at_bf_only=bool(prm.get("bf_only")), ok=ok)
 
     def _best_friendly(self, p: int, combat_bf: int | None) -> Unit | None:
         cands = self.battlefields[combat_bf].units_of(p) if combat_bf is not None else self.all_units(p)
@@ -1165,7 +1212,7 @@ class Game:
 
     def _fx_damage(self, p, prm, bf, me):
         for _ in range(prm.get("count", 1)):
-            ts = self._enemy_targets(p, bf)
+            ts = self._removal_targets(p, bf, prm)
             if not ts:
                 return
             killable = [u for u in ts if self.might(u) - u.damage + u.prevent <= prm["n"] or self._deathtouch(p)]
@@ -1178,7 +1225,7 @@ class Game:
             u.damage += prm["n"]
 
     def _fx_kill(self, p, prm, bf, me):
-        ts = [u for u in self._enemy_targets(p, bf) if self.might(u) <= prm.get("max_might", 99)]
+        ts = self._removal_targets(p, bf, prm, ok=lambda u: self.might(u) <= prm.get("max_might", 99))
         if ts:
             self._kill(max(ts, key=lambda u: (u.value, self.might(u))))
 
@@ -1189,13 +1236,13 @@ class Game:
                 self._kill(min(us, key=lambda u: u.value))
 
     def _fx_bounce(self, p, prm, bf, me):
-        ts = [u for u in self._enemy_targets(p, bf) if self.might(u) <= prm.get("max_might", 99)]
+        ts = self._removal_targets(p, bf, prm, ok=lambda u: self.might(u) <= prm.get("max_might", 99))
         if ts:
             t = max(ts, key=lambda u: (u.value, self.might(u)))
+            self._detach_gear(t)
             self._remove_from_board(t)
             if not t.token:
                 self.players[t.owner].hand.append(t.card)
-            self.players[t.owner].trash.extend(g.card for g in t.gear)
 
     def _fx_bounce_both(self, p, prm, bf, me):
         self._fx_bounce(p, {}, bf, me)
@@ -1443,8 +1490,11 @@ class Game:
         src = me if prm.get("src") == "me" else self._best_friendly(p, bf)
         if src is None:
             return
-        self._fx_damage(p, {"n": self.might(src), "count": 1}, bf if bf is not None else
-                        (self.location(src) if self.location(src) >= 0 else None), me)
+        # Ohne Ortsangabe darf das Ziel überall stehen (L3, 191.3.a); "here"/"at a battlefield" bindet
+        # an den Ort der Quelle bzw. an Schlachtfelder.
+        loc = bf if bf is not None else (self.location(src) if prm.get("bf_only") and self.location(src) >= 0 else None)
+        self._fx_damage(p, {"n": self.might(src), "count": 1, **{k: prm[k] for k in ("bf_only", "base_only") if k in prm}},
+                        loc, me)
 
     def _fx_might_damage_all(self, p, prm, bf, me):
         if me is None:
@@ -1479,21 +1529,21 @@ class Game:
 
     def _fx_banish(self, p, prm, bf, me):
         """Einheit verbannen: aus dem Spiel, ohne DEATHKNELL."""
-        ts = [u for u in self._enemy_targets(p, bf) if self.might(u) <= prm.get("max_might", 99)]
+        ts = self._removal_targets(p, bf, prm, ok=lambda u: self.might(u) <= prm.get("max_might", 99))
         if ts:
             t = max(ts, key=lambda u: (u.value, self.might(u)))
+            self._detach_gear(t)
             self._remove_from_board(t)
-            self.players[t.owner].trash.extend(g.card for g in t.gear)
 
     def _fx_tuck(self, p, prm, bf, me):
         """'Its owner places it on the top or bottom of their Main Deck' (wir nehmen: unten)."""
-        ts = self._enemy_targets(p, bf)
+        ts = self._removal_targets(p, bf, prm)
         if ts:
             t = max(ts, key=lambda u: (u.value, self.might(u)))
+            self._detach_gear(t)
             self._remove_from_board(t)
             if not t.token:
                 self.players[t.owner].library.insert(0, t.card)
-            self.players[t.owner].trash.extend(g.card for g in t.gear)
 
     def _fx_kill_gear(self, p, prm, bf, me):
         gs = [g for g in self.all_gear(1 - p) if g.card.energy <= prm.get("max_energy", 99)]
@@ -1509,8 +1559,8 @@ class Game:
 
     def _fx_return_self(self, p, prm, bf, me):
         if me is not None and me in self.all_units(p):
+            self._detach_gear(me)
             self._remove_from_board(me)
-            self.players[p].trash.extend(g.card for g in me.gear)
             if not me.token:
                 self.players[p].hand.append(me.card)
 
@@ -1616,7 +1666,7 @@ class Game:
                 self._remove_from_board(u)
                 if not u.token:
                     self.players[q].hand.append(u.card)
-                self.players[q].hand.extend(g.card for g in u.gear)
+                self.players[q].hand.extend(g.card for g in u.gear)   # Text: "units and gear" -> Hand
             for g in list(self.players[q].gear):
                 self._remove_gear(q, g, to="hand")
 
@@ -1644,7 +1694,7 @@ class Game:
 
     def _fx_damage_split(self, p, prm, bf, me):
         left = prm["n"]
-        ts = sorted(self._enemy_targets(p, bf), key=lambda u: -u.value)
+        ts = sorted(self._removal_targets(p, bf, prm), key=lambda u: -u.value)
         for u in ts:
             need = max(0, self.might(u) - u.damage)
             if 0 < need <= left:
@@ -1717,9 +1767,9 @@ class Game:
         else:
             return
         loc = -1 if prm.get("where") == "base" else self.location(u)
+        self._detach_gear(u)
         self._remove_from_board(u)
         q = u.owner
-        self.players[q].gear.extend(GearInst(g.card, exhausted=True) for g in u.gear)
         if u.token:
             return
         n = Unit(u.card, q, exhausted=True)
@@ -1744,12 +1794,13 @@ class Game:
             self.log(f"{shield.card.name} rettet {u.card.name}", u.owner)
             return
         loc = self.location(u)
+        attached = list(u.gear)       # DEATHKNELL einer Ausrüstung gilt für die Einheit, die stirbt (136)
+        self._detach_gear(u, loc)
         self._remove_from_board(u)
         ps = self.players[u.owner]
         if not u.token:
             ps.trash.append(u.card)
-        ps.trash.extend(g.card for g in u.gear if g.card is not gold_card())
-        self._trigger(u, "death", loc=loc)
+        self._trigger(u, "death", loc=loc, gear=attached)
 
     def _lethal(self, u: Unit, attacking: bool | None = None) -> bool:
         """Tödlicher Schaden: verhinderter Schaden zählt nicht, Imperial Decree tötet bei jedem Schaden.
