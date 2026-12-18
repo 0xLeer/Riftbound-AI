@@ -25,7 +25,7 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L6 | 719.5, 459.1 Ausrüstung bleibt beim Tod der Einheit | 1751 (`_kill`), 1198, 1486, 1496, 1513, 1619 | ~~falsch~~ behoben | **behoben** in #70 (Regel-Fix-PR) |
 | L7 | 468.3.a/d Kampf gewonnen nur bei alleinigem Überleben | 1904–1907 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
 | L8 | 467.2.c Schadensverteilung durch den Spieler | 1858–1868 (`_assign`) | vereinfacht | mittel: tötet immer möglichst viele, nie gezielt die wertvollste Einheit |
-| L9 | 316.5.b, 335 kein Spielfenster am Zugende | 499–508 (`end_turn`), 1829–1837 | falsch | mittel: REACTION-Ziehzauber bekommen Gratis-Kartenvorteil |
+| L9 | 316.5.b, 335 kein Spielfenster am Zugende | 499–508 (`end_turn`), 1829–1837 | ~~falsch~~ behoben | **behoben** in PR #79 (#74) |
 | L10 | Verteidigungs-Auslöser ("when I defend") | 1805–1808; `effects.py:501` | fehlt | mittel: Verteidiger-Karten wirken nie |
 | L11 | 191.3.a / 191.5.c übrige Zielwahl per Faustregel | 1085–1089, 1110, 1171–1194, 1238, 1310, 1489 | vereinfacht | unklar: Kontrolle und Pump-Tricks eher geschwächt |
 | L12 | 144.3.b Bewegung mehrerer Einheiten von verschiedenen Orten | 716–729 | vereinfacht | gering–mittel: Ganking- und Breitdecks |
@@ -241,6 +241,11 @@ L8, L27, L28, L11, L36, L12–L14, L24, dann die geringen.
   "at a battlefield", "at battlefields", "here", "there" bleiben auf Schlachtfelder bzw. den Ort der Quelle
   beschränkt, "in a base"/"at a base" trifft nur die Basis (Parser-Flags `bf_only`/`base_only`, sonst
   identische Parser-Ausgabe). Tests: `tests/test_regel_ziele_ausruestung.py`. Messwerte im PR.
+
+- **L9 (#74, PR #79):** Spielfenster des nicht aktiven Spielers am Zugende entfernt (`end_turn`,
+  `end_of_turn_options`, `GreedyBot.end_of_turn`). Gemessen `41b11bc` → `7f23cce`: Matchup-r +0,20 → +0,23 (beide
+  Seeds), MAE 21,5 / 21,6 → 21,6 / 21,5, Feld-r +0,40 / +0,42 → +0,39 / +0,42, Spearman +0,45 / +0,45 → +0,42 / +0,46,
+  Crossval-Skill Simulation +1,5 / +1,6 % → +3,7 / +2,3 %. Alte Übernahmeregel ebenfalls erfüllt.
 
 ## Dokumentierte, bewusste Vereinfachungen (keine Lücken im Sinne dieser Liste)
 EQUIP ohne Kosten (962–972, PROJEKT #8, gemessen und verworfen); WEAPONMASTER kostenlos (1420–1423);

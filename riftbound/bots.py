@@ -222,12 +222,6 @@ class GreedyBot:
 
     SHOWDOWN_THRESHOLD = 0.8
 
-    def end_of_turn(self, game: Game, p: int, options):
-        """Übrige Ressourcen am Ende des gegnerischen Zugs: Karten ziehen statt verfallen lassen."""
-        if not options:
-            return None
-        return min(options, key=lambda a: a.card.energy + a.card.power)
-
     def showdown(self, game: Game, p: int, i: int, options):
         if not options:
             return None
