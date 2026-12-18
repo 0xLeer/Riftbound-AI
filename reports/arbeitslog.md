@@ -17,6 +17,16 @@ Vorlage:
 
 ---
 
+## 2026-12-18 · #63 · Abdeckungsprüfung der Lückenliste gegen das ganze Regelwerk
+
+- **Ziel:** Kemals Auftrag "die gesamten Riftbound-Regeln lernen und verstehen": prüfen, ob die Lückenliste
+  alle Kapitel der Core Rules abdeckt.
+- **Versucht:** `regel-pruefer` hat alle Kapitel (000–832) mit Liste und Code abgeglichen; Rules Hub zeigt
+  weiter die Fassung vom 2026-10-09.
+- **Nicht funktioniert:** nichts; Zeilennummern der alten Einträge sind veraltet (vermerkt).
+- **Messwerte:** keine (nur Doku).
+- **Offene Fragen:** Pflicht-Zusatzkosten (356.2.a) und Regelprüfung je Legende noch offen.
+
 ## 2026-12-18 · #70 / PR #76 · Regel-Fix: Ausrüstung bleibt, Entfernung trifft Basis-Einheiten (L6 + L3)
 
 - **Ziel:** Lücken L6 und L3 aus `reports/regel-luecken.md` nach der Übernahmeregel für Regel-Fixes beheben.

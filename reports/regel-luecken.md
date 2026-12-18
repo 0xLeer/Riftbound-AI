@@ -1,6 +1,6 @@
 # Regel-Lücken: engine.py gegen die Core Rules
 
-Stand: 2026-12-17 · Issue #63 · Regelfassung: `docs/regeln/riftbound-core-rules-2026-10-09.txt`
+Stand: 2026-12-17, Abdeckungsprüfung 2026-12-18 · Issue #63 · Regelfassung: `docs/regeln/riftbound-core-rules-2026-10-09.txt`
 (offizielle Core Rules, "Last Updated: 2026-10-09") · Code: `riftbound/engine.py` auf `13f4ffe`
 
 Geprüft vom Subagenten `regel-pruefer` in zwei Durchgängen (A: Aufbau, Runen, Zug, Chain/Showdown,
@@ -43,6 +43,17 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L24 | 712–715 Bonus Damage, 820 Repeat | nicht vorhanden | fehlt | unklar (Repeat z. B. Azir) |
 | L25 | 347.2.a Showdown endet erst nach allen Pässen | 39, 1812 (`MAX_SHOWDOWN_STEPS = 8`) | vereinfacht | gering (Schutzgrenze) |
 | L26 | 356.4.e Spieler wählt Reihenfolge der Rabatte | 622–657 (`cost`) | vereinfacht | gering |
+| L27 | 143.2.c Might darf auf 0 fallen (Verkleinern ohne Untergrenze 1) | 1343–1352 (`_fx_shrink`, `_fx_shrink_all`) | falsch | gering–mittel: reaktive Mind-Decks (Frigid Touch u. a.) |
+| L28 | 190.3.a, 452 Kampf auch durch Ziehen, Token "here", Tausch, Blink | 1727–1736, 1391–1407, 1437–1455, 1769–1777 | fehlt | gering–mittel |
+| L29 | 315.2.a, 316.4, 317.1.a, 390 Phasen- und verzögerte Auslöser | 476–536, `effects.py:540–556` | fehlt | mittel: ~30 Karten, Voraussetzung für Teile von L4 |
+| L30 | 819.1.b–d Quick-Draw im Showdown | 1892–1909, `effects.py:22` | fehlt | gering–mittel: Ausrüstungsdecks |
+| L31 | 321, 158.3 kein Cleanup während der Auflösung | 1105, 1221, 1705 | falsch | gering |
+| L32 | 127, 182, 191.2 Besitzer ≠ Kontrolleur | `Unit.owner` (108) | fehlt | gering |
+| L33 | 487.5 Schlachtfeld zufällig aus drei | `meta.py:63`, 257 | falsch | mittel, sobald L4 wirkt |
+| L34 | 811.1.d.2 verdeckter Zauber zielt nur am eigenen Schlachtfeld | 717–723, 1016–1023 | falsch | gering |
+| L35 | 187 Token-Eigenschaften (Bird DEFLECT, Tags) | 46–54, `effects.py:342–344` | falsch | gering |
+| L36 | 831 Disarm | `effects.py:23–24` | fehlt | gering–mittel (nur Radiance) |
+| L37 | 107.3.f, 128 verdeckte Karten privat (Bot-Ebene) | `determinize` 306–313 | falsch | gering |
 
 ## Details
 
@@ -179,6 +190,40 @@ Abwerfen immer die billigste Karte 1098–1104, Tuck immer unten 1489, "you may"
 - **L26** (356.4.e): Rabatte in fester Reihenfolge (622–657). Offen (unklar): `_rune_plan` (595) lässt
   jede Rune einer Kartendomäne für jedes Power-Symbol zählen; bei Zwei-Domänen-Kosten evtl. zu großzügig,
   Datenlage ungeprüft.
+
+## Abdeckungsprüfung (18.12.2026, regel-pruefer)
+
+Auftrag Kemal: das ganze Regelwerk abbilden. `regel-pruefer` hat alle Kapitel der Core Rules (000–056,
+101–206, 301–491, 701–764, 805–832) gegen die Liste und den Code abgeglichen. Bisher nie geprüft waren
+u. a. Golden/Silver Rules, Game Objects, Tokens, Kontrolle, Passive/Ersatzeffekte, Layers, Spielmodi,
+Quick-Draw, Disarm. Ergebnis: 11 neue Lücken L27–L37 (unten), alle übrigen Abschnitte abgedeckt oder
+ohne Befund. Rules Hub am 18.12.2026: Core Rules weiter vom 2026-10-09, aktuell.
+Nicht als Lücke gezählt (unklar): Pflicht-Zusatzkosten (356.2.a), Regelprüfung je Legende.
+Die Zeilennummern in L5, L9, L13–L25 stammen vom Stand `13f4ffe` und haben sich verschoben.
+
+- **L27** (143.2.c, 142.4.b): `_fx_shrink`/`_fx_shrink_all` begrenzen auf Might 1; Karten ohne "to a minimum
+  of 1" (Frigid Touch, Eclipse, Riptide Mage, Moonfall, Defiant Dance, Decree of Insight) drücken auf 0.
+  Test: 2er bekommt −2, Might 0, `combat_power` 0.
+- **L28** (190.3.a.1, 452, 323.7–323.12): Showdown/Kampf nur nach `_move`, `play_card`, `_fx_move_friendly`;
+  `_fx_pull`, Token "here", `_fx_swap_places`, `_fx_blink` lösen keinen aus, `start_turn` wertet dann Halten
+  trotz Gegnern. Test: `_fx_pull` holt gegnerischen 2er zu eigenem 3er, Kampf folgt sofort.
+- **L29** (315.2.a.1, 316.4, 317.1.a, 390): keine Auslöser "at the start of your Beginning/Main Phase",
+  "at the end of turn", "at end of this turn" (Sona, Dr. Mundo, Sprite Queen, Schlachtfelder wie Obelisk of
+  Power, Targon's Peak, Dusk Rose Lab). Test: Einheit mit "At the start of your Beginning Phase, draw 1".
+- **L30** (819.1.b–d): Quick-Draw hat Reaction-Timing; `showdown_options` bietet nur Zauber und AMBUSH an.
+  Mit L5 zusammen beheben. Test: Long Sword im Showdown anbietbar.
+- **L31** (321, 158.3): `_resolve` prüft Tode nach jedem Teileffekt, `_fx_damage` nach jeder Instanz.
+  Test: "deal 2, then give it +2" auf einen 2er, Einheit überlebt.
+- **L32** (127, 182, 191.2): nur `owner`, kein Kontrolleur (Hostile Takeover, Glowstone).
+- **L33** (487.5): jeder Spieler wählt zufällig eines seiner drei Schlachtfelder; `meta.py:63` nimmt immer das
+  erste. Gehört zu L4.
+- **L34** (811.1.d.2): verdeckt gespielte Zauber dürfen nur am eigenen Schlachtfeld zielen.
+- **L35** (187.7 u. a.): Bird-Token ohne DEFLECT, Sprite mit falschem Tag, Sand Soldier ohne Shurima.
+- **L36** (831.1.d): DISARM ("When I attack, give an enemy unit here −X") fehlt (Radiance-Karten).
+- **L37** (107.3.f, 128): `determinize` mischt verdeckte Karten nicht neu; der LookaheadBot sieht sie.
+
+**Reihenfolge danach (nach vermuteter Wirkung):** L1 und L4 (in Arbeit, mit L29 und L33), L5 + L30, L10,
+L8, L27, L28, L11, L36, L12–L14, L24, dann die geringen.
 
 ## Stand der Behebung
 
