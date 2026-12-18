@@ -17,6 +17,20 @@ Vorlage:
 
 ---
 
+## 2026-12-19 · #84 / PR #86 · L11 (Teil): Abwerfen wählt der Abwerfende
+
+- **Ziel:** Lücke L11 teilweise schließen: Nach 423.1.a wählt der Spieler, der abwirft, die Karten selbst.
+  "Each opponent discards" warf bisher eine zufällige Karte des Gegners ab.
+- **Versucht:** `_fx_opp_discard` wirft die günstigste Karte des Gegners ab, wie `_fx_discard` beim eigenen
+  Abwerfen. Test `tests/test_bot_abwerfen_waehlt_selbst.py` (schlägt auf altem Code fehl). Alte Übernahmeregel.
+- **Nicht funktioniert:** nichts. Der Rest von L11 (Zielwahl per Faustregel, "you may" immer ausgeführt) bleibt
+  offen, weil er echte Bot-Entscheidungen braucht.
+- **Messwerte:** `58f041f` → `d624865` (LookaheadBot, 40 Partien): Matchup-r +0,26 / +0,21 → +0,26 / +0,21, MAE 18,4 / 19,7 → 18,3 / 19,8,
+  Feld-r +0,46 / +0,45 → +0,46 / +0,45, Spearman +0,45 / +0,49 → +0,43 / +0,48, Crossval-Skill Simulation +5,3 % / +2,4 % → +5,4 % / +2,3 %,
+  Stärke + Simulation +4,5 % / +1,8 % → +4,6 % / +1,7 %. Alte Übernahmeregel erfüllt. Messung mit
+  `messung_fortsetzbar.py` (Teilschritte nach Umgebungs-Neustarts fortgesetzt, deterministisch, kein Nachmessen).
+- **Offene Fragen:** übrige Zielwahl (L11 Rest).
+
 ## 2026-12-18 · #84 / PR #85 · L8: Kampfschaden auf die wertvollsten Einheiten
 
 - **Ziel:** Lücke L8 (467.2.c): Der Spieler verteilt Kampfschaden selbst. Die Engine tötete immer möglichst viele
