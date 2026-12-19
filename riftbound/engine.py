@@ -1101,9 +1101,11 @@ class Game:
             if any(v.has("vex_stun") and self.location(v) >= 0 for v in self.all_units(1 - p)):
                 u.stunned = u.cant_move = True
             self._trigger(u, "play", loc=dest)
-            if dest >= 0:
-                battlefields.on_unit_played(self, p, u, dest)   # L4: "When a player plays a unit here" (Valley of Idols)
             self.legends[p].on_card_played(card, u, a.from_champion_zone)
+            if dest >= 0:
+                # L4: "When a player plays a unit here" (Valley of Idols) nach den Auslösern, deren Bedingung den Stand
+                # beim Ausspielen prüft ("When you play a [Mighty] unit"); feste Reihenfolge statt Wahl (383.3.d)
+                battlefields.on_unit_played(self, p, u, dest)
             if dest >= 0 and combat_bf is None:
                 bf = self.battlefields[dest]
                 if bf.units_of(1 - p) or bf.controller != p:
@@ -1734,6 +1736,8 @@ class Game:
             t = Unit(token_card(prm["might"], prm.get("temporary", False), name, prm.get("tag")), p,
                      exhausted=not prm.get("ready"), token=True, temporary=prm.get("temporary", False))
             self._place(t, loc)
+            if loc >= 0:
+                battlefields.on_unit_played(self, p, t, loc)    # 350.2: Token werden gespielt (Valley of Idols)
             made.append(t)
             if name and self.legends[p].is_("azir"):
                 self._weaponmaster(t)

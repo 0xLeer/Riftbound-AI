@@ -203,9 +203,10 @@ def on_spell(g: "Game", p: int) -> None:
 
 
 def on_unit_played(g: "Game", p: int, u, i: int) -> None:
-    """Valley of Idols: wer dort eine Einheit spielt, darf 1 Energie zahlen, um sie zu buffen (427: +1-Might-Buff, nur
-    wenn sie noch keinen hat). Faustregel: zahlen, wenn die Einheit ungebufft ist und 1 Energie bezahlbar ist."""
-    if name(g, i) != "Valley of Idols" or u.buff:
+    """Valley of Idols: wer dort eine Einheit spielt (auch ein Token, 350.2), darf 1 Energie zahlen, um sie zu buffen
+    (427.1.b: nur wenn sie noch keinen Buff hat); "they" ist der spielende Spieler (190.6.c). Faustregel für "may":
+    zahlen, wenn die Einheit noch im Spiel und ungebufft ist und 1 Energie bezahlbar ist."""
+    if name(g, i) != "Valley of Idols" or u.buff or u not in g.all_units(p):
         return
     plan = g._payment_plan(p, 1, 0, ())
     if plan is not None:

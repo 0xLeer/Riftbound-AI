@@ -11,6 +11,7 @@ L40 (830.1.b, 830.1.b.1): DEPLOY-Ausrüstung darf an jedes Schlachtfeld gespielt
 L4  (Valley of Idols): "When a player plays a unit here, they may pay 1 to BUFF it." war ohne Wirkung.
 """
 from gold.harness import Tisch, dummy, karte, zauber
+from pruefset.tisch import Tisch as PruefTisch
 from riftbound.cards import Card
 from riftbound.engine import Move, PlayCard, Rune
 
@@ -106,6 +107,20 @@ def test_l40_deploy_bietet_jedes_schlachtfeld_an():
     assert ziele == [0, 1], ziele
 
 
+def test_l40_deploy_auch_an_ein_schlachtfeld_des_gegners():
+    """830.1.b.1: "including enemy occupied and open battlefields"."""
+    t = _tisch()
+    t.einheit(0, 2, ort=0)
+    t.kontrolle(0, 0)
+    t.einheit(1, 2, ort=1)
+    t.kontrolle(1, 1)
+    a = karte("Pillaged Armory")
+    t.hand(0).append(a)
+    t.g.active = 0
+    ziele = sorted(x.dest for x in t.g.legal_actions() if isinstance(x, PlayCard) and x.card is a)
+    assert ziele == [0, 1], ziele
+
+
 def test_l40_deploy_ziel_wird_eingehalten():
     t = _tisch()
     t.einheit(0, 2, ort=0)
@@ -135,6 +150,50 @@ def test_l4_valley_of_idols_ohne_energie_kein_buff():
     t.kontrolle(0, 0)
     t.spiele(0, dummy(2, "Neu", energie=1), ziel=0)
     assert _einzige(t, 0, "Neu").buff == 0
+
+
+def test_l4_valley_of_idols_bufft_token_hier():
+    """350.2: Token werden gespielt; "play a 1 Might Recruit unit token here" an Valley of Idols ist "plays a unit
+    here"."""
+    t = _tisch("Valley of Idols")
+    t.einheit(0, 2, ort=0)
+    t.kontrolle(0, 0)
+    bereit = t.bereite_runen(0)
+    t.spiele(0, dummy(2, "Rufer", energie=1, text="When you play me, play a 1 Might Recruit unit token here."), ziel=0)
+    token = [u for u in t.einheiten(0) if u.token]
+    assert len(token) == 1 and token[0].buff == 1, [(u.card.name, u.buff) for u in token]
+    assert _einzige(t, 0, "Rufer").buff == 1
+    assert t.bereite_runen(0) == bereit - 3            # 1 für den Rufer, je 1 Energie für zwei Buffs
+
+
+def test_l4_valley_of_idols_zahlt_der_spielende_spieler():
+    """"When a player plays a unit here, they may pay": es entscheidet und zahlt, wer die Einheit spielt (190.6.c)."""
+    t = _tisch("Valley of Idols")
+    t.einheit(1, 2, ort=0)
+    t.kontrolle(0, 1)
+    bereit0, bereit1 = t.bereite_runen(0), t.bereite_runen(1)
+    t.g.active = 1
+    t.spiele(1, dummy(2, "Neu", energie=1), ziel=0)
+    assert _einzige(t, 1, "Neu").buff == 1
+    assert t.bereite_runen(1) == bereit1 - 2 and t.bereite_runen(0) == bereit0
+
+
+def test_l4_valley_erst_nach_der_ausspiel_bedingung():
+    """Volibear: "When you play a MIGHTY unit" prüft die Might beim Ausspielen. Der Buff von Valley of Idols ist eine
+    eigene ausgelöste Fähigkeit und kommt danach: eine 4er-Einheit wurde nicht als MIGHTY gespielt (708, 709)."""
+    t = PruefTisch()
+    t.schlachtfeld(0, "Valley of Idols")
+    lg = t.legende(0, "Volibear - Relentless Storm")
+    t.einheit(0, 2, ort=0)
+    t.kontrolle(0, 0)
+    t.spiele(0, dummy(4, "Vierer", energie=1), ziel=0)
+    assert _einzige(t, 0, "Vierer").buff == 1, "Valley hat nicht gebufft"
+    assert lg.ready, "Volibear hat für eine 4er-Einheit ausgelöst"
+    # Kontrolle: eine 5er-Einheit löst Volibear aus
+    t2 = PruefTisch()
+    lg2 = t2.legende(0, "Volibear - Relentless Storm")
+    t2.spiele(0, dummy(5, "Fuenfer", energie=1))
+    assert not lg2.ready, "Volibear löst im Testaufbau nicht aus"
 
 
 def test_l4_valley_of_idols_nur_hier():
