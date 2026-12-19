@@ -17,7 +17,7 @@ Vorlage:
 
 ---
 
-## 2026-12-19 · #87 · Kurswechsel: Ziel, ROADMAP und Prüfset der Top-Decks
+## 2026-12-19 · #87 / PR #100 · Kurswechsel: Ziel, ROADMAP und Prüfset der Top-Decks
 
 - **Ziel:** Kemals Kurswechsel vom 18.12. umsetzen: Ziel und `ROADMAP.md` auf einen Trainingspartner auf
   Profi-Niveau umstellen (Top-Decks regelgetreu, Such-KI, spielbare Oberfläche, Prüfstein echte Matchups) und eine

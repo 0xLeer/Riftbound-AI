@@ -65,7 +65,7 @@ Bericht: `results/top_decks_<commit>.md`.
 
 | Aufgabe | Status | Issue |
 |---|---|---|
-| Prüfset: Gerüst, Kennzahl und erstes Deck (Sett) | in Arbeit | #87 |
+| Prüfset: Gerüst, Kennzahl und erstes Deck (Sett), Ausgangswert 54/308 | erledigt (PR #100) | #87 |
 | Prüfset: Tests für Draven, Fiora, Rek'Sai, Vex, Irelia, Rengar | offen | #88 |
 | Legenden der Top-Decks regelgetreu (7 Legenden) | offen | #89 |
 | Schlachtfelder der Top-Decks regelgetreu (13 Schlachtfelder) | offen | #90 |
