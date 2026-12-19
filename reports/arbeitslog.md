@@ -17,6 +17,31 @@ Vorlage:
 
 ---
 
+## 2026-12-19 · #87 · Kurswechsel: Ziel, ROADMAP und Prüfset der Top-Decks
+
+- **Ziel:** Kemals Kurswechsel vom 18.12. umsetzen: Ziel und `ROADMAP.md` auf einen Trainingspartner auf
+  Profi-Niveau umstellen (Top-Decks regelgetreu, Such-KI, spielbare Oberfläche, Prüfstein echte Matchups) und eine
+  Kennzahl für die Regeltreue der Top-Decks schaffen (#87), zuerst für das Sett-Deck.
+- **Versucht:** Top-Decks aus dem Meta-Radar bestimmt (Tier S/A, mindestens 200 echte Partien): Sett, Draven, Fiora,
+  Rek'Sai, Vex, Irelia, Rengar; je Konsens-Liste 44 Kartenplätze (Legende, Champion, 39 Hauptdeck, 3 Schlachtfelder),
+  zusammen 308. Fehlende Bausteine aus den Übersetzungen von #86 nach Kopien in diesen Decks gewichtet und mit dem
+  Effektdaten-Thread aufgeteilt (Bausteine dort als #91; Legenden #89, Schlachtfelder #90, XP/Level #92 und das
+  Prüfset hier). `pruefset/` (Tisch auf Basis von `gold/harness.py`, Legenden und Schlachtfelder einschaltbar) mit
+  45 Verhaltenstests für alle 23 Karten des Sett-Decks; `scripts/top_decks.py` zählt korrekte Kartenplätze und
+  schreibt `results/top_decks_<commit>.md/.json`, `--check` läuft in der CI (Ratsche `MIN_KORREKT`, `PRUEF_KORREKT`).
+  `ROADMAP.md` neu gegliedert, Issues #87 bis #98, Labels der Stufen umbenannt, #43 abgelöst.
+- **Nicht funktioniert:** Der erste Entwurf stellte Bausteine für Top-Deck-Karten unter die Übernahmeregel für
+  Regel-Fixes (Messung ohne Veto). Die automatische Rechteprüfung hat diese Änderung einer Prüfregel ohne Kemals
+  ausdrücklichen Auftrag blockiert; sie steht jetzt als offene Frage in `ROADMAP.md`, bis dahin gilt die alte
+  Übernahmeregel. Die Galerie schreibt jedes Power-Symbol als "R" und führt Portable Portal als Einheit; Domänen und
+  Typen deshalb aus `data/riftcodex-cards.json` geprüft.
+- **Messwerte:** keine Änderung an `riftbound/`, deshalb keine Simulationsmessung. Prüfset-Ausgangswert (Engine
+  `d624865`): 62/308 Kartenplätze korrekt (20,1 %), 93/308 mit Test, Sett-Deck 30/44. Gold-Set unverändert 12/40, 4/20.
+- **Offene Fragen:** Übernahmeregel für Bausteine von Top-Deck-Karten (Kemal). Am Sett-Deck scheitern acht Karten:
+  Trifarian Captain, Rampage, Kinkou Initiate und Portable Portal (Bausteine im Effektdaten-Thread, #91), Fiora -
+  Victorious (MIGHTY-Schlüsselwörter, 708), Rengar - Trophy Hunter (Ambush an ein Schlachtfeld nur mit Gegnern,
+  822.1.d), Sett - Kingpin und Valley of Idols (L4) hier.
+
 ## 2026-12-19 · #84 / PR #99 · L11 (Teil): Abwerfen wählt der Abwerfende
 
 - **Ziel:** Lücke L11 teilweise schließen: Nach 423.1.a wählt der Spieler, der abwirft, die Karten selbst.
