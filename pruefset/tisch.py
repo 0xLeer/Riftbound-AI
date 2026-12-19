@@ -7,6 +7,7 @@ nummerierte Füllkarten im Deck, 18 bereite Runen je Spieler (3 je Domäne), kei
   Schlachtfeld-Fähigkeit das Ergebnis verfälscht.
 * `legende` aktiviert die Legende eines Spielers (Gold-Tische haben keine).
 * `oben` legt Karten oben auf ein Deck (die erste ist die oberste).
+* `karte_mit` baut Vanille-Karten mit Power-Kosten (`dummy` setzt Power immer auf 0).
 
 Prüfset-Tests prüfen das Verhalten laut Kartentext und Core Rules (`docs/regeln/`), nicht die Implementierung.
 """
@@ -15,10 +16,18 @@ from __future__ import annotations
 import dataclasses
 
 from gold.harness import DOMAENEN, Tisch as GoldTisch, dummy, karte, zauber  # noqa: F401
+from riftbound.cards import Card
 from riftbound.engine import Move, PlayCard, Rune  # noqa: F401
 from riftbound.legends import Legend
 
-__all__ = ["DOMAENEN", "Tisch", "dummy", "karte", "zauber", "Move", "PlayCard", "Rune"]
+__all__ = ["DOMAENEN", "Tisch", "dummy", "karte", "karte_mit", "zauber", "Move", "PlayCard", "Rune"]
+
+
+def karte_mit(might: int, name: str, energie: int = 1, macht: int = 0, typ: str = "Unit",
+              domaene: str = "Order") -> Card:
+    """Vanille-Karte ohne Text mit Energie- und Power-Kosten (für Kostengrenzen wie "Power cost no more than")."""
+    return Card(id=f"pruef-{name}", name=name, set_id="pruef", card_type=typ, domains=(domaene,), energy=energie,
+                power=macht, might=might, text="", rarity=None)
 
 
 class Tisch(GoldTisch):
@@ -50,10 +59,14 @@ class Tisch(GoldTisch):
 
     # ---------- Ablesen ----------
     def zuege(self, p: int | None = None) -> list:
-        """Legale Aktionen des aktiven Spielers (optional vorher Spieler p an den Zug setzen)."""
+        """Legale Aktionen von Spieler p (Standard: der aktive Spieler); der aktive Spieler bleibt danach gleich."""
+        vorher = self.g.active
         if p is not None:
             self.g.active = p
-        return self.g.legal_actions()
+        try:
+            return self.g.legal_actions()
+        finally:
+            self.g.active = vorher
 
     def kann_bewegen(self, u, von: int, nach: int) -> bool:
         return any(isinstance(a, Move) and u.uid in a.unit_ids and a.src == von and a.dst == nach

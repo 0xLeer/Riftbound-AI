@@ -14,14 +14,16 @@ Ein Trainingspartner und Analysewerkzeug auf Profi-Niveau für das aktuelle Meta
    Core Rules (`docs/regeln/`).
 2. Eine **Such-KI** spielt diese Decks stark (ISMCTS, später Self-Play).
 3. Man kann gegen sie **üben** (spielbare Oberfläche).
-4. Die Simulation darf erst dann bei Deck- und Listen-Empfehlungen mitreden, wenn sie die **echten Matchups der
-   Top-Decks trifft** (Prüfstein). Bis dahin entscheiden echte Turnierdaten (Meta-Radar).
+4. Die Simulation darf frühestens dann bei Deck- und Listen-Empfehlungen mitreden, wenn sie die **echten Matchups
+   der Top-Decks trifft** (Prüfstein), und erst nach Kemals ausdrücklicher Entscheidung. Bis dahin gilt die
+   Arbeitsregel aus `CLAUDE.md`: Empfehlungen kommen nur aus echten Turnierdaten (Meta-Radar).
 
 Realistisch: Ein starker Trainingspartner für die Top-Decks ist in Wochen erreichbar. "Besser als Profis" ist ein
 langfristiges Ziel ohne Garantie.
 
-**Warum der Kurswechsel:** Die Übersetzung aller Sets in Effektdaten (#86) hat das Gold-Set kaum bewegt
-(12/40, 5/20): Der Engpass sind fehlende Engine-Bausteine, nicht der Parser. Die Bots sind Faustregeln mit kurzem
+**Warum der Kurswechsel:** Die Übersetzung aller Sets in Effektdaten (#86) hat das Gold-Set kaum bewegt (laut
+Effektdaten-Thread bekannte Sets 12/40 unverändert, Radiance 4/20 → 5/20; noch nicht auf `main`): Der Engpass sind
+fehlende Engine-Bausteine, nicht der Parser. Die Bots sind Faustregeln mit kurzem
 Vorausschauen, damit ist bei Profi-Niveau Schluss. Und die Arbeit in der Breite (rund 1.000 Karten) lohnt nicht,
 solange im Meta nur ein paar Dutzend Decks zählen.
 
@@ -29,8 +31,9 @@ solange im Meta nur ein paar Dutzend Decks zählen.
 gegen das Feld ab 53 % bei mindestens 200 Partien; mindestens 6, höchstens 8 Decks. Stand der Daten 15.12.2026:
 **Sett, Draven, Fiora, Rek'Sai, Vex, Irelia, Rengar**. Prüfgegenstand je Deck: Legende, Champion,
 Konsens-Hauptdeck (`consensus_list.py`) und die drei Schlachtfelder, zusammen 44 Kartenplätze je Deck.
-Die sieben Konsens-Hauptdecks haben 93 verschiedene Karten (280 Kopien); laut Übersetzung aus #86 sind davon
-51 Karten (173 Kopien) ohne fehlenden Baustein ausdrückbar. Mit neuen Turnierdaten oder einem neuen Set werden die
+Die sieben Konsens-Hauptdecks haben 93 verschiedene Karten (280 Kopien); laut den vorläufigen, noch nicht gemergten
+Übersetzungen des Effektdaten-Threads (#86, Stand 18.12.) sind davon 51 Karten (173 Kopien) ohne fehlenden Baustein
+ausdrückbar. Mit neuen Turnierdaten oder einem neuen Set werden die
 Top-Decks neu bestimmt.
 
 **Übernahmeregeln:** unverändert wie in `CLAUDE.md`. Lücken aus `reports/regel-luecken.md` fallen unter die
@@ -39,17 +42,25 @@ Top-Decks neu bestimmt.
 regelgetreu ausführt, wie Regel-Fixes behandelt werden (Messung wird berichtet, kein Veto)? Bis zu seiner
 Entscheidung gilt für sie die alte Übernahmeregel.
 
+**Gold-Set und Top-Decks:** Sieben Top-Deck-Karten stehen auch im Gold-Set, zwei davon im zurückgehaltenen Radiance-Teil
+(Battle Preparations und The Good Stuff, zusammen 5 Plätze in Vex und Irelia). Gezielte Arbeit an diesen beiden würde
+den zurückgehaltenen Gold-Wert entwerten (`CLAUDE.md`: nicht gezielt für zurückgehaltene Gold-Karten bauen). Bis Kemal
+anders entscheidet, bekommen sie Prüfset-Tests, aber keine gezielten Fixes; der Prüfset-Bericht nennt die
+Überschneidung.
+
 ## Stufe 1: Top-Decks regelgetreu
 
 **Ziel-Messwert:** Prüfset (`scripts/top_decks.py`): jeder der 308 Kartenplätze der sieben Top-Decks hat einen
 Verhaltenstest laut Kartentext, und **mindestens 95 % der Plätze bestehen ihn**. Keine offene Lücke aus
 `reports/regel-luecken.md` betrifft eine Top-Deck-Karte. Gold-Set (`gold_set.py`) nicht schlechter.
-**Stand (Ausgangswert, Engine `d624865`):** 62/308 Plätze korrekt (20,1 %); Tests gibt es bisher für alle Karten des
-Sett-Decks (93/308 Plätze geprüft). Sett-Deck 30/44, Fiora 15/44, Rengar 16/44 (gemeinsame Karten), übrige 0 bis 1.
-Am Sett-Deck scheitern: Sett - Kingpin (+1 Might je gebuffter Einheit fehlt), Trifarian Captain (zieht die oberste
-Karte statt zu suchen), Rampage (Zusatzkosten nie bezahlt), Kinkou Initiate (zieht ohne Bedingung), Fiora - Victorious
-(GANKING als MIGHTY fehlt in den legalen Zügen), Rengar - Trophy Hunter (im Showdown nicht an ein Schlachtfeld nur mit
-Gegnern), Portable Portal (als Einheit gespielt, Galerie-Typfehler), Valley of Idols (ohne Wirkung).
+**Stand (Ausgangswert, Engine `d624865`):** 54/308 Plätze korrekt (17,5 %); 51 Tests für alle 23 Karten des
+Sett-Decks, von `regel-pruefer` gegen Kartentext, Errata und Core Rules geprüft (93/308 Plätze geprüft). Sett-Deck
+24/44, Fiora 13/44, Rengar 16/44 (gemeinsame Karten), übrige 0 bis 1. Am Sett-Deck scheitern: Sett - Kingpin (+1 Might
+je gebuffter Einheit fehlt), Trifarian Captain (zieht die oberste Karte statt zu suchen), Rampage (Zusatzkosten nie
+bezahlt), Kinkou Initiate (zieht ohne Bedingung), Showstopper (bufft und bewegt auch Einheiten außerhalb der Basis),
+Pillaged Armory (DEPLOY-Schlachtfeld wählt die Engine selbst, 830.1.b.1), Fiora - Victorious (GANKING als MIGHTY fehlt
+in den legalen Zügen), Rengar - Trophy Hunter (im Showdown nicht an ein Schlachtfeld nur mit Gegnern, Errata und
+822.1.d), Portable Portal (als Einheit gespielt, Galerie-Typfehler), Valley of Idols (ohne Wirkung).
 Bericht: `results/top_decks_<commit>.md`.
 
 | Aufgabe | Status | Issue |
@@ -58,10 +69,10 @@ Bericht: `results/top_decks_<commit>.md`.
 | Prüfset: Tests für Draven, Fiora, Rek'Sai, Vex, Irelia, Rengar | offen | #88 |
 | Legenden der Top-Decks regelgetreu (7 Legenden) | offen | #89 |
 | Schlachtfelder der Top-Decks regelgetreu (13 Schlachtfelder) | offen | #90 |
-| Fehlende Bausteine für Top-Deck-Karten nach Kopien: Deck oben durchsuchen 10, Zusatzkosten im Effekt 10, optionale Power-Zusatzkosten 7, Auslöser "an ein Schlachtfeld bewegen" 6, Bedingungen 12, Modus 5, verknüpfte Ziele 4 (Effektdaten-Thread) | in Arbeit | #91 |
-| XP/Level (823, 824): Scuttle Crab, Shepherd's Heirloom, Poppy - Paragon | offen | #92 |
+| Fehlende Bausteine für Top-Deck-Karten nach Kopien (vorläufige Zählung aus den Übersetzungen von #86): Deck oben durchsuchen 10, Zusatzkosten im Effekt 10, optionale Power-Zusatzkosten 7, Auslöser "an ein Schlachtfeld bewegen" 6, Bedingungen 12, Modus 5, verknüpfte Ziele 4 (Effektdaten-Thread) | in Arbeit | #91 |
+| XP (728), Hunt (823) und Level (824): Scuttle Crab, Shepherd's Heirloom, Poppy - Paragon | offen | #92 |
 | Effektdaten statt Regex für alle Sets (Grundlage der Karten, ein PR je Set) | in Arbeit | #86 |
-| Restliche Regel-Lücken L12, L29, L32 (L8 und L11 erledigt) | in Arbeit | #84 |
+| Restliche Regel-Lücken: L11 (Rest der Zielwahl), L12, L29, L32; mit geringer Wirkung L25, L26, L37 (L8 erledigt, L11 teilweise) | in Arbeit | #84 |
 | Neues Set Legacy (ab 29.01.2027): Top-Decks neu bestimmen, Stufe 1 für die neuen Karten | offen, hinten | #36 |
 
 ## Stufe 2: Such-KI
@@ -91,7 +102,8 @@ gemeldete Regelfehler wird ein Test in `tests/`.
 
 **Ziel-Messwert Prüfstein:** kreuzvalidierte Vorhersage der Matchups mit mindestens einem Top-Deck
 (`crossval.py`, echte Partien): Skill "Stärke + Simulation" auf Seed 1 und 2 **mindestens 5 Pkt. über "Stärke"**.
-Erst danach dürfen Simulationsergebnisse Deck- und Listen-Empfehlungen mitbestimmen (Deck-Optimierer).
+Erst danach, und nur nach Kemals ausdrücklicher Entscheidung, dürfen Simulationsergebnisse Deck- und
+Listen-Empfehlungen mitbestimmen (Deck-Optimierer).
 **Ziel-Messwert Meta-Radar:** Erwartete Siegquote eines Stands sagt die echten Siegquoten des nächsten Stands mit
 Rangkorrelation **≥ 0,6** voraus; ein Update dauert **≤ 30 Min.** inkl. Exporte.
 **Stand Prüfstein (alle 165 Matchups, Messbasis `d624865`):** Stärke + Simulation +4,6 % / +1,7 % gegen Stärke
@@ -118,7 +130,7 @@ neuen Stufen aufgegangen. Ergebnisse im Einzelnen: `reports/arbeitslog.md`, `PRO
 | Arbeitsumfeld (CLAUDE.md, Skills, Hooks, CI), reproduzierbare Messbasis, Merge-Sperre | PR #1, PR #23 |
 | Kreuzvalidierung `crossval.py`, Messbot LookaheadBot (40 Partien), `messung.py` | #2, #37 |
 | Bot-Varianten und Legenden-Mechaniken (reaktive Decks, Bereitmachen, Azir, Orianna, Tausch/Kopie, XP/Level, Equip-Kosten, Evelynn, Showdown-/Konter-Lookahead, Self-Play-Gewichte): nur Azir und Tausch/Kopie übernommen, Matchup-r blieb ~0,2 | #3 bis #9, #42 |
-| Core Rules im Repo (`docs/regeln/`), Lückenliste mit 37 Einträgen; ganz oder teilweise behoben: L1 bis L10, L13 bis L24, L27, L28, L30, L31, L33 bis L36 | #63, #65, #70, #74, #75, #77, #82, #84 (L8, L11) |
+| Core Rules im Repo (`docs/regeln/`), Lückenliste mit 37 Einträgen; ganz oder teilweise behoben: L1 bis L11, L13 bis L24, L27, L28, L30, L31, L33 bis L36 | #63, #65, #70, #74, #75, #77, #82, #84 (L8, L11) |
 | Parser-Abdeckung, Rückwärtstest (Stichprobe 0 von 20 korrekt), ehrliche Zählung, Gold-Set mit 60 Karten | #10 bis #13, #49, #50 |
 | Effekt-Inventur, Simulator-Diagnose, Karten-Bewertung und Deck-Baukasten ohne Simulation (schlagen Might/Kosten nicht) | #54, #56, #51, #58 |
 | Meta-Radar, Archiv `data/history/`, Skill `meta-update`, Konsens-Listen, Empfehlung Sett | PR #1 |
@@ -131,8 +143,9 @@ belastbare Vorhersagekraft für Matchups.
 
 ## Nächster Schritt
 
-**#87: Prüfset der Top-Decks mit dem ersten Deck (Sett).** `scripts/top_decks.py` bestimmt die Top-Decks aus den
-echten Daten und zählt, wie viele ihrer Kartenplätze einen bestandenen Verhaltenstest haben; `pruefset/` enthält
-die Tests, zuerst für alle Karten des Sett-Decks. Fertig, wenn der PR die Ausgangszahl liefert und die CI sie als
-Ratsche prüft. Danach #88 (Tests der übrigen sechs Decks) und #89/#90 (Legenden und Schlachtfelder beheben), parallel
-#91 im Effektdaten-Thread.
+**#88: Prüfset für die übrigen sechs Top-Decks** (Draven, Fiora, Rek'Sai, Vex, Irelia, Rengar). Je Karte
+Verhaltenstests laut Kartentext und Errata in `pruefset/karten.py`, von `regel-pruefer` geprüft. Fertig, wenn
+`python scripts/top_decks.py` 308/308 Plätze geprüft meldet und die CI-Ratsche den neuen Ausgangswert hält.
+Parallel dazu die am Sett-Deck gefundenen Engine-Fehler beheben (Fiora - Victorious 708, Rengar - Trophy Hunter
+822.1.d, Sett - Kingpin, Showstopper, DEPLOY-Schlachtfeld wählbar; Valley of Idols mit #90), und #91 läuft im
+Effektdaten-Thread.

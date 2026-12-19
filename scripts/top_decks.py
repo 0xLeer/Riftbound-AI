@@ -12,15 +12,21 @@ Kennzahl: Anteil der Kartenplätze, deren Karte alle Tests besteht. Plätze ohne
     python scripts/top_decks.py -v            # zusätzlich Gründe je fehlschlagender Karte
     python scripts/top_decks.py --karte "Pit Rookie"
     python scripts/top_decks.py --check       # CI: keine korrekte Karte verloren, Untergrenze gehalten
+
+Die Ratsche `MIN_KORREKT` gilt nur für den Datenstand, auf dem sie bestimmt wurde (`RATSCHE_STAND`, Fingerabdruck
+der Top-Decks und ihrer Kartenplätze). Ändert ein Meta-Import die Top-Decks oder ihre Listen, meldet `--check` das
+als Hinweis, und der Ausgangswert wird neu bestimmt. `PRUEF_KORREKT` gilt immer: Diese Karten werden auch geprüft,
+wenn sie in keinem Top-Deck mehr stehen.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
-import re
+import signal
 import subprocess
 import sys
-import traceback
+import threading
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -29,27 +35,32 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from consensus_list import consensus  # noqa: E402
+from matchups import matrix_key  # noqa: E402
 from meta_radar import MIN_MATCHES, expected, load_matrix, tier  # noqa: E402
 
 SCHWELLE_TIER = ("S", "A")
 MIN_DECKS, MAX_DECKS = 6, 8
 
-# Ratsche für die CI (nach Verbesserungen anheben): korrekte Kartenplätze über alle Top-Decks.
-MIN_KORREKT = 62
+# Ratsche für die CI (nach Verbesserungen anheben): korrekte Kartenplätze über alle Top-Decks, gültig für den
+# Datenstand RATSCHE_STAND (siehe datenstand()).
+MIN_KORREKT = 54
+RATSCHE_STAND = "c90b96218b79"
 # Diese Karten bestanden beim Ausgangswert alle Tests und dürfen nicht verloren gehen (nach Verbesserungen ergänzen).
 PRUEF_KORREKT = ['Call to Glory', 'First Mate', 'Irresistible Faefolk', 'Kayle - Justified', 'Monastery of Hirana',
-                 'Nidalee - Cat Form', 'Pillaged Armory', 'Pit Rookie', 'Punch First', 'Ruin Runner', 'Sabotage',
-                 'Sett - The Boss', 'Showstopper', 'Sunken Temple', 'Vi - Peacekeeper']
+                 'Nidalee - Cat Form', 'Pit Rookie', 'Punch First', 'Ruin Runner', 'Sabotage', 'Sett - The Boss',
+                 'Sunken Temple', 'Vi - Peacekeeper']
 
 
 # ---------- Top-Decks aus echten Daten ----------
 
+ZEITGRENZE = 20.0   # Sekunden je Test: eine hängende Engine zählt als Absturz, statt die CI aufzuhalten
+WENIG_LISTEN = 5    # Konsens-Listen aus weniger Turnierlisten sind unsicher (im Bericht markiert)
+
+
 def matrix_name(legende: str) -> str:
-    """'Sett, The Boss' -> 'SETT' wie in data/winrate_matrix.json; Master Yi hat zwei Legenden."""
-    champ, _, titel = legende.partition(", ")
-    if champ == "Master Yi" and titel.startswith("Wuju Master"):
-        return "MASTER YI #2"
-    return re.sub(r"[^A-Z' #0-9]", "", champ.upper()).replace("JARVAN IV", "JARVANIV")
+    """'Sett, The Boss' (Turnierlisten) -> 'SETT' wie in data/winrate_matrix.json; gleiche Regeln wie
+    `matchups.matrix_key` (Apostrophe, Jarvan IV, die zwei Legenden von Master Yi)."""
+    return matrix_key(legende.replace(", ", " - ", 1))
 
 
 def top_decks(matrix: Path | None = None) -> list[dict]:
@@ -76,7 +87,7 @@ def legenden_namen() -> dict[str, str]:
 
 
 def _norm(name: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", name.replace(", ", " - ", 1).lower())
+    return "".join(ch for ch in name.replace(", ", " - ", 1).lower() if ch.isalnum())
 
 
 def karten_name(name: str, bekannt) -> str:
@@ -92,13 +103,15 @@ def karten_name(name: str, bekannt) -> str:
 
 
 def pruefplaetze(top: list[dict], bekannt) -> list[dict]:
-    """Je Top-Deck die 44 Kartenplätze: {karte: Kopien} (Legende, Champion, Hauptdeck, Schlachtfelder)."""
+    """Je Top-Deck die 44 Kartenplätze: {karte: Kopien} (Legende, Champion, Hauptdeck, Schlachtfelder).
+    Ein Top-Deck ohne Turnierliste ist ein Fehler (sonst sänke der Nenner still)."""
     namen = legenden_namen()
+    ohne = [d["matrix"] for d in top if d["matrix"] not in namen]
+    if ohne:
+        raise ValueError(f"Top-Decks ohne Turnierliste in data/meta_decks.json: {ohne}")
     out = []
     for d in top:
-        leg = namen.get(d["matrix"])
-        if leg is None:
-            continue
+        leg = namen[d["matrix"]]
         c = consensus(leg)
         plaetze: Counter = Counter()
         plaetze[karten_name(leg, bekannt)] += 1
@@ -111,7 +124,44 @@ def pruefplaetze(top: list[dict], bekannt) -> list[dict]:
     return out
 
 
+def datenstand(decks: list[dict]) -> str:
+    """Fingerabdruck der Prüfgrundlage: Top-Decks und ihre Kartenplätze (ändert sich mit Meta-Importen)."""
+    roh = json.dumps([[d["matrix"], sorted(d["plaetze"].items())] for d in decks], ensure_ascii=False)
+    return hashlib.sha1(roh.encode("utf-8")).hexdigest()[:12]
+
+
 # ---------- Prüfen ----------
+
+class Zeitgrenze(Exception):
+    pass
+
+
+def _mit_zeitgrenze(fn, sekunden: float):
+    """fn() ausführen; dauert es länger als `sekunden`, bricht Zeitgrenze ab (nur im Hauptthread mit SIGALRM)."""
+    if not hasattr(signal, "setitimer") or threading.current_thread() is not threading.main_thread():
+        return fn()
+
+    def alarm(signum, frame):
+        raise Zeitgrenze(f"Zeitgrenze {sekunden:g} s überschritten")
+
+    alt = signal.signal(signal.SIGALRM, alarm)
+    signal.setitimer(signal.ITIMER_REAL, sekunden)
+    try:
+        return fn()
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, alt)
+
+
+def _grund(ex: BaseException) -> str:
+    """Meldung der Assertion, sonst die Zeile des fehlschlagenden asserts."""
+    if str(ex):
+        return str(ex)
+    tb, zeile = ex.__traceback__, None
+    while tb is not None:
+        zeile, tb = tb.tb_lineno, tb.tb_next
+    return f"assert ohne Meldung (Zeile {zeile})"
+
 
 def lauf(namen, nur: str | None = None) -> dict[str, dict]:
     from pruefset.karten import TESTS
@@ -126,11 +176,11 @@ def lauf(namen, nur: str | None = None) -> dict[str, dict]:
         status, grund = "korrekt", ""
         for fn in tests:
             try:
-                fn()
+                _mit_zeitgrenze(fn, ZEITGRENZE)
             except AssertionError as ex:
-                status, grund = "falsch", f"{fn.__name__}: {ex or traceback.format_exc(limit=1).splitlines()[-1]}"
+                status, grund = "falsch", f"{fn.__name__}: {_grund(ex)}"
                 break
-            except Exception as ex:   # noqa: BLE001 – Engine stürzt ab oder kennt die Mechanik nicht
+            except Exception as ex:   # noqa: BLE001 – Engine stürzt ab, hängt oder kennt die Mechanik nicht
                 status, grund = "absturz", f"{fn.__name__}: {type(ex).__name__}: {ex}"
                 break
         out[name] = {"status": status, "tests": len(tests), "grund": grund[:240]}
@@ -147,10 +197,10 @@ def kennzahl(decks: list[dict], ergebnis: dict[str, dict]) -> dict:
     n = sum(x["plaetze"] for x in je_deck)
     gepr = sum(x["geprueft"] for x in je_deck)
     ok = sum(x["korrekt"] for x in je_deck)
-    karten = len(ergebnis)
+    in_decks = [ergebnis[c] for c in {c for d in decks for c in d["plaetze"]}]
     return {"plaetze": n, "geprueft": gepr, "korrekt": ok, "anteil": round(ok / n, 4) if n else 0.0,
-            "karten": karten, "karten_korrekt": sum(r["status"] == "korrekt" for r in ergebnis.values()),
-            "karten_geprueft": sum(r["status"] != "ohne Test" for r in ergebnis.values()), "je_deck": je_deck}
+            "karten": len(in_decks), "karten_korrekt": sum(r["status"] == "korrekt" for r in in_decks),
+            "karten_geprueft": sum(r["status"] != "ohne Test" for r in in_decks), "je_deck": je_deck}
 
 
 def bausteine(decks: list[dict]) -> list[tuple[str, int, list[str]]]:
@@ -172,41 +222,57 @@ def bausteine(decks: list[dict]) -> list[tuple[str, int, list[str]]]:
     return [(b, n, karten[b]) for b, n in gewicht.most_common()]
 
 
-def gold_ueberschneidung(namen) -> list[str]:
-    """Top-Deck-Karten, die auch im Gold-Set stehen: deren Gold-Teilwert ist nicht mehr unabhängig."""
-    from gold.auswahl import auswahl
-    gold = {n for _, n, _ in auswahl()}
-    return sorted(gold & set(namen))
+def gold_ueberschneidung(namen) -> dict[str, list[str]]:
+    """Top-Deck-Karten, die auch im Gold-Set stehen (nur die Namen aus gold/auswahl.py, keine Gold-Tests),
+    getrennt nach bekannten Sets und dem zurückgehaltenen Set."""
+    from gold.auswahl import ZURUECK, auswahl
+    namen = set(namen)
+    out = {"bekannt": set(), "zurueckgehalten": set()}
+    for s, n, _ in auswahl():
+        if n in namen:
+            out["zurueckgehalten" if s == ZURUECK else "bekannt"].add(n)
+    return {k: sorted(v) for k, v in out.items()}
 
 
 # ---------- Ausgabe ----------
 
 def commit() -> str:
+    """Kurzer Commit-Hash; mit '-dirty', wenn Code, Prüfset oder Daten nicht committet sind."""
     try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, check=True,
-                              capture_output=True, text=True).stdout.strip()
+        h = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, check=True,
+                           capture_output=True, text=True).stdout.strip()
+        sauber = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "riftbound", "pruefset", "scripts", "data",
+                                 "gold"], cwd=ROOT).returncode == 0
+        return h if sauber else f"{h}-dirty"
     except Exception:  # noqa: BLE001
         return "unbekannt"
 
 
-def bericht(decks, ergebnis, z, bs, gold) -> str:
-    zeilen = [f"# Prüfset Top-Decks (Commit `{commit()}`)", "",
+def bericht(decks, ergebnis, z, bs, gold, stand: str) -> str:
+    zeilen = [f"# Prüfset Top-Decks (Commit `{commit()}`, Datenstand `{stand}`)", "",
               "Kennzahl der Stufe 1 (#87): Anteil der Kartenplätze der Top-Decks, deren Karte alle Verhaltenstests "
-              "laut Kartentext besteht (`pruefset/karten.py`). Plätze ohne Test zählen als nicht korrekt.", "",
+              "laut Kartentext besteht (`pruefset/karten.py`). Plätze ohne Test zählen als nicht korrekt. "
+              "Top-Decks: S- und A-Tier des Meta-Radars (echte Turnierpartien), Kartenplätze aus den Konsens-Listen.",
+              "",
               f"**Gesamt: {z['korrekt']}/{z['plaetze']} Plätze korrekt ({z['anteil']:.1%}), "
               f"{z['geprueft']}/{z['plaetze']} geprüft; {z['karten_korrekt']} von {z['karten']} Karten korrekt, "
               f"{z['karten_geprueft']} mit Test.**", "",
               "| Deck | Legende | erwartete Siegquote | Meta-Anteil | Listen | geprüft | korrekt |",
               "|---|---|---|---|---|---|---|"]
     for d, x in zip(decks, z["je_deck"]):
+        listen = f"{d['listen']} (wenige)" if d["listen"] < WENIG_LISTEN else str(d["listen"])
         zeilen.append(f"| {d['matrix'].title()} | {d['legende']} | {d['erwartet']:.1%} | {d['anteil']:.1%} | "
-                      f"{d['listen']} | {x['geprueft']}/{x['plaetze']} | {x['korrekt']}/{x['plaetze']} |")
+                      f"{listen} | {x['geprueft']}/{x['plaetze']} | {x['korrekt']}/{x['plaetze']} |")
+    if any(d["listen"] < WENIG_LISTEN for d in decks):
+        zeilen += ["", f"Konsens-Listen aus weniger als {WENIG_LISTEN} Turnierlisten sind unsicher: Einzelne Plätze "
+                   "können sich mit dem nächsten Meta-Import verschieben."]
     kopien: Counter = Counter()
     for d in decks:
         kopien.update(d["plaetze"])
     zeilen += ["", "## Karten", "", "| Plätze | Karte | Status | Tests | Grund |", "|---|---|---|---|---|"]
     rang = {"falsch": 0, "absturz": 1, "korrekt": 2, "ohne Test": 3}
-    for name in sorted(ergebnis, key=lambda n: (rang[ergebnis[n]["status"]], -kopien[n], n)):
+    in_decks = [n for n in ergebnis if n in kopien]
+    for name in sorted(in_decks, key=lambda n: (rang[ergebnis[n]["status"]], -kopien[n], n)):
         r = ergebnis[name]
         grund = r["grund"].replace("|", "/").replace("\n", " ")
         zeilen.append(f"| {kopien[name]} | {name} | {r['status']} | {r['tests']} | {grund} |")
@@ -216,10 +282,15 @@ def bericht(decks, ergebnis, z, bs, gold) -> str:
         zeilen += [f"| {n} | {b} | {', '.join(k)} |" for b, n, k in bs]
     else:
         zeilen.append("Noch keine Effektdaten in `data/effekte/` (kommen mit #86).")
+    bek, zur = gold["bekannt"], gold["zurueckgehalten"]
     zeilen += ["", "## Überschneidung mit dem Gold-Set", "",
-               f"{len(gold)} Top-Deck-Karten stehen auch im Gold-Set: {', '.join(gold) or 'keine'}. "
-               "Arbeit an diesen Karten verbessert auch ihren Gold-Test; für sie ist der Gold-Wert kein "
-               "unabhängiger Prüfwert mehr.", ""]
+               f"{len(bek) + len(zur)} Top-Deck-Karten stehen auch im Gold-Set (nur Namen aus `gold/auswahl.py`, "
+               "die Gold-Tests werden hier nicht gelesen). Arbeit an diesen Karten verbessert auch ihren Gold-Test; "
+               "für sie ist der Gold-Wert kein unabhängiger Prüfwert mehr.", "",
+               f"- bekannte Sets ({len(bek)}): {', '.join(bek) or 'keine'}",
+               f"- zurückgehaltenes Set ({len(zur)}): {', '.join(zur) or 'keine'}. Für diese Karten gilt die Regel, "
+               "dass Parser-Runden nicht gezielt für zurückgehaltene Gold-Karten gebaut werden; wie Stufe 1 mit ihnen "
+               "umgeht, entscheidet Kemal.", ""]
     return "\n".join(zeilen)
 
 
@@ -232,7 +303,11 @@ def main(argv=None) -> int:
 
     from riftbound.cards import load_cards
     bekannt = {c.name for c in load_cards().values()}
-    decks = pruefplaetze(top_decks(), bekannt)
+    try:
+        decks = pruefplaetze(top_decks(), bekannt)
+    except ValueError as ex:
+        print(f"FEHLER: {ex}")
+        return 1
     namen = {c for d in decks for c in d["plaetze"]}
     fehlt = sorted(n for n in namen if n not in bekannt)
     if fehlt:
@@ -242,9 +317,10 @@ def main(argv=None) -> int:
         for name, r in lauf(namen | {a.karte}, nur=a.karte).items():
             print(name, r)
         return 0
-    ergebnis = lauf(namen)
+    ergebnis = lauf(namen | set(PRUEF_KORREKT))
     z = kennzahl(decks, ergebnis)
-    print(f"Prüfset Top-Decks (Commit {commit()}): {z['korrekt']}/{z['plaetze']} Plätze korrekt "
+    stand = datenstand(decks)
+    print(f"Prüfset Top-Decks (Commit {commit()}, Datenstand {stand}): {z['korrekt']}/{z['plaetze']} Plätze korrekt "
           f"({z['anteil']:.1%}), {z['geprueft']}/{z['plaetze']} geprüft, "
           f"Karten {z['karten_korrekt']}/{z['karten']} korrekt")
     for x in z["je_deck"]:
@@ -255,24 +331,36 @@ def main(argv=None) -> int:
                 print(f"  {r['status']:8s} {name}: {r['grund']}")
     if a.check:
         rc = 0
-        if z["korrekt"] < MIN_KORREKT:
+        if stand != RATSCHE_STAND:
+            print(f"HINWEIS: Top-Decks oder Konsens-Listen haben sich geändert (Datenstand {stand}, Ratsche bestimmt "
+                  f"für {RATSCHE_STAND}). MIN_KORREKT gilt nur für ihren Datenstand: Ausgangswert neu bestimmen "
+                  "(python scripts/top_decks.py) und MIN_KORREKT/RATSCHE_STAND anpassen.")
+        elif z["korrekt"] < MIN_KORREKT:
             print(f"FEHLER: {z['korrekt']} korrekte Plätze < Untergrenze {MIN_KORREKT}")
             rc = 1
-        verloren = sorted(n for n in PRUEF_KORREKT if ergebnis.get(n, {}).get("status") != "korrekt")
+        verloren = sorted(n for n in PRUEF_KORREKT if ergebnis[n]["status"] != "korrekt")
         if verloren:
             print(f"FEHLER: früher korrekte Prüfset-Karten scheitern jetzt: {verloren}")
+            for n in verloren:
+                print(f"  {n}: {ergebnis[n]['grund']}")
             rc = 1
         if rc == 0:
-            print(f"OK: Untergrenze {MIN_KORREKT} gehalten, keine korrekte Prüfset-Karte verloren")
+            print(f"OK: keine der {len(PRUEF_KORREKT)} korrekten Prüfset-Karten verloren"
+                  + (f", Untergrenze {MIN_KORREKT} gehalten" if stand == RATSCHE_STAND else ""))
         return rc
+    c = commit()
+    if c.endswith("-dirty") or c == "unbekannt":
+        print("Stand nicht committet: kein Bericht nach results/ geschrieben (erst committen, dann neu starten).")
+        return 0
     bs = bausteine(decks)
     gold = gold_ueberschneidung(namen)
-    c = commit()
     (ROOT / "results" / f"top_decks_{c}.json").write_text(json.dumps(
-        {"commit": c, "kennzahl": z, "decks": decks, "karten": ergebnis,
+        {"commit": c, "datenstand": stand, "kennzahl": z, "decks": decks,
+         "karten": {n: r for n, r in ergebnis.items() if n in namen},
          "bausteine": [{"baustein": b, "kopien": n, "karten": k} for b, n, k in bs], "gold_ueberschneidung": gold},
         ensure_ascii=False, indent=1), encoding="utf-8")
-    (ROOT / "results" / f"top_decks_{c}.md").write_text(bericht(decks, ergebnis, z, bs, gold), encoding="utf-8")
+    (ROOT / "results" / f"top_decks_{c}.md").write_text(bericht(decks, ergebnis, z, bs, gold, stand),
+                                                         encoding="utf-8")
     print(f"-> results/top_decks_{c}.md/.json")
     return 0
 
