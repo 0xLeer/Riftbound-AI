@@ -54,7 +54,7 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L35 | 187 Token-Eigenschaften (Bird DEFLECT, Tags) | 46–54, `effects.py:342–344` | ~~falsch~~ behoben | **behoben** |
 | L36 | 831 Disarm | `effects.py:23–24` | ~~fehlt~~ behoben | **behoben**; verliehenes DISARM ("Your Mechs have DISARM") fehlt (Parser) |
 | L37 | 107.3.f, 128 verdeckte Karten privat (Bot-Ebene) | `determinize` 306–313 | falsch | gering |
-| L38 | 478.4, 708, 710 MIGHTY-Schlüsselwörter nach aktueller Might | `Unit.kw` (`mighty` zwischengespeichert), `legal_actions` (Ganker) | ~~falsch~~ behoben | **behoben** (Prüfset Sett-Deck, #87): GANKING aus "While I'm MIGHTY" gilt sofort und endet sofort (Fiora, Victorious) |
+| L38 | 478.4, 708, 710 MIGHTY-Schlüsselwörter nach aktueller Might | `Unit.kw` (`mighty` zwischengespeichert), `legal_actions` (Ganker) | ~~falsch~~ behoben | **behoben** (Prüfset Sett-Deck, #87): GANKING aus "While I'm MIGHTY" gilt sofort und endet sofort (Fiora, Victorious), ebenso GANKING aus "Friendly units here have" an Ausrüstung (Portable Portal) |
 | L39 | 822.1.d AMBUSH als Verb (Errata Rengar, Trophy Hunter) | `showdown_options` | ~~falsch~~ behoben | **behoben** (#87): im Showdown an ein Schlachtfeld mit Gegnern, auch ohne eigene Einheiten |
 | L40 | 830.1.b, 830.1.b.1 DEPLOY an jedes Schlachtfeld, Wahl des Spielers | `legal_actions` (eine Option, Ort wählte `_deploy_spot`) | ~~vereinfacht~~ behoben | **behoben** (#87): je Schlachtfeld eine Option |
 
@@ -232,7 +232,9 @@ Lücken gezeigt, die keine einzelne Karte betreffen, sondern Engine-Regeln:
 - **L38** (478.4 mit dem Beispiel Fiora, Victorious; 708, 710): `Unit.kw` liest MIGHTY aus dem Feld `mighty`, das nur
   `Game.might()` setzt. `legal_actions` fragte GANKING ab, ohne die Might vorher zu berechnen: eine gerade gebuffte
   Fiora, Victorious (4 + 1) bekam keinen GANKING-Zug, eine nicht mehr mächtige behielt ihn. DEFLECT und SHIELD waren
-  nicht betroffen, weil Zielwahl und Kampf die Might vorher berechnen. Test: `tests/test_regel_sett_deck.py`.
+  nicht betroffen, weil Zielwahl und Kampf die Might vorher berechnen. Derselbe Zwischenspeicher (`aura_kw`) galt für
+  "Friendly units here have GANKING." an Ausrüstung am Ort der Einheit (Portable Portal): auch das wirkte im Bewegungszug
+  erst nach einer Might-Berechnung. Test: `tests/test_regel_sett_deck.py`.
 - **L39** (822.1.d, Errata Rengar, Trophy Hunter: "I can [Ambush] to a battlefield where there are enemy units, even if
   you don't have units there"): `showdown_options` bot AMBUSH nur an Schlachtfeldern mit eigenen Einheiten an. Die
   Hauptphase war schon richtig (`play_to_enemy_bf`). Die Kartendaten tragen noch den gedruckten Text; die Errata

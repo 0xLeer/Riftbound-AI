@@ -2,8 +2,8 @@
 
 L38 (478.4 mit dem Beispiel Fiora, Victorious; 708, 710): MIGHTY gilt, solange die Might 5 oder mehr ist. "While I'm
      MIGHTY, I have GANKING" wirkte in den legalen Zügen erst, nachdem irgendwo die Might berechnet worden war
-     (zwischengespeicherter Status). DEFLECT war nicht betroffen, weil die Zielwahl die Might vorher berechnet; der
-     Test dazu sichert das nur ab.
+     (zwischengespeicherter Status), ebenso "Friendly units here have GANKING" an Ausrüstung. DEFLECT war nicht
+     betroffen, weil die Zielwahl die Might vorher berechnet; der Test dazu sichert das nur ab.
 L39 (822.1.d, Errata Rengar - Trophy Hunter): "I can [Ambush] to a battlefield where there are enemy units, even if
      you don't have units there." AMBUSH galt im Showdown nur an Schlachtfeldern mit eigenen Einheiten.
 L40 (830.1.b, 830.1.b.1): DEPLOY-Ausrüstung darf an jedes Schlachtfeld gespielt werden; der Spieler wählt es. Vorher
@@ -11,6 +11,7 @@ L40 (830.1.b, 830.1.b.1): DEPLOY-Ausrüstung darf an jedes Schlachtfeld gespielt
 L4  (Valley of Idols): "When a player plays a unit here, they may pay 1 to BUFF it." war ohne Wirkung.
 """
 from gold.harness import Tisch, dummy, karte, zauber
+from riftbound.cards import Card
 from riftbound.engine import Move, PlayCard, Rune
 
 
@@ -46,6 +47,21 @@ def test_l38_mighty_ganking_gilt_sofort():
     assert _kann_bewegen(t, f, 0, 1), "kein GANKING, obwohl MIGHTY"
     f.buff = 0                                   # wieder 4: nicht mehr MIGHTY (710)
     assert not _kann_bewegen(t, f, 0, 1), "GANKING bleibt nach dem Ende von MIGHTY"
+
+
+def test_l38_ganking_aus_ausruestung_hier():
+    """Auch "Friendly units here have GANKING." (Portable Portal) las die Engine aus einem Zwischenspeicher (aura_kw),
+    den erst Game.might() füllt: Die Einheit am Ort der Ausrüstung bekam keinen GANKING-Zug."""
+    t = _tisch()
+    aura = Card(id="test-aura", name="Aura hier", set_id="test", card_type="Gear", domains=("Body",), energy=1,
+                power=0, might=0, text="Friendly units here have GANKING.", rarity=None)
+    t.ausruestung(0, aura, ort=0)
+    u = t.einheit(0, 3, ort=0)
+    dort = t.einheit(0, 3, ort=1)
+    t.kontrolle(0, 0)
+    t.kontrolle(1, 0)
+    assert _kann_bewegen(t, u, 0, 1), "Einheit am Ort der Ausrüstung hat kein GANKING"
+    assert not _kann_bewegen(t, dort, 1, 0), "Einheit an einem anderen Schlachtfeld hat GANKING"
 
 
 def test_l38_mighty_deflect_gilt_sofort():

@@ -22,10 +22,10 @@ Vorlage:
 - **Ziel:** die Engine-Fehler beheben, an denen Karten des Sett-Decks im Prüfset (#87) scheiterten, ohne Bausteine
   aus #91 vorwegzunehmen.
 - **Versucht:** L38 (478.4, 708, 710): `legal_actions` fragt GANKING über `Game._kw` ab, das die Might vorher berechnet
-  (MIGHTY war zwischengespeichert). L39 (822.1.d, Errata Rengar, Trophy Hunter): `showdown_options` bietet AMBUSH auch
+  (MIGHTY und Auren von Ausrüstung am Ort waren zwischengespeichert). L39 (822.1.d, Errata Rengar, Trophy Hunter): `showdown_options` bietet AMBUSH auch
   an Schlachtfeldern mit Gegnern an, wenn die Karte das erlaubt. L40 (830.1.b, 830.1.b.1): DEPLOY-Ausrüstung bekommt
   eine Option je Schlachtfeld. L4 (Rest): Valley of Idols in `battlefields.py` (1 Energie für den Buff, 427.1.b).
-  9 Tests in `tests/test_regel_sett_deck.py`, 4 davon schlagen auf dem alten Code fehl (die übrigen sind
+  10 Tests in `tests/test_regel_sett_deck.py`, 5 davon schlagen auf dem alten Code fehl (die übrigen sind
   Kontrollfälle). Prüfset-Ratsche `MIN_KORREKT` 54 → 67, vier Karten mehr in `PRUEF_KORREKT`.
 - **Nicht funktioniert:** DEFLECT als MIGHTY sah zuerst nach demselben Fehler aus; ein Test auf altem Code zeigte,
   dass die Zielwahl die Might schon vorher berechnet. Die Änderung dort wurde zurückgenommen, der Test bleibt als
