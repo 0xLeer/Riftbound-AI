@@ -57,6 +57,8 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L38 | 478.4, 708, 710 MIGHTY-Schlüsselwörter nach aktueller Might | `Unit.kw` (`mighty` zwischengespeichert), `legal_actions` (Ganker) | ~~falsch~~ behoben | **behoben** (Prüfset Sett-Deck, #87): GANKING aus "While I'm MIGHTY" gilt sofort und endet sofort (Fiora, Victorious), ebenso GANKING aus "Friendly units here have" an Ausrüstung (Portable Portal) |
 | L39 | 822.1.d AMBUSH als Verb (Errata Rengar, Trophy Hunter) | `showdown_options` | ~~falsch~~ behoben | **behoben** (#87): im Showdown an ein Schlachtfeld mit Gegnern, auch ohne eigene Einheiten |
 | L40 | 830.1.b, 830.1.b.1 DEPLOY an jedes Schlachtfeld, Wahl des Spielers | `legal_actions` (eine Option, Ort wählte `_deploy_spot`) | ~~vereinfacht~~ behoben | **behoben** (#87): je Schlachtfeld eine Option |
+| L41 | 822.1.b AMBUSH im Showdown an andere Schlachtfelder mit eigenen Einheiten | `showdown_options` (nur das Showdown-Feld) | unklar | zu prüfen (#102) |
+| L42 | 466 Kampf nach einem Showdown ohne Kampf (Einheit per AMBUSH hineingespielt) | `_showdown_ablauf`, `_combat` (`kampf=False`) | unklar | zu prüfen (#102): Kampfschaden ohne Bezeichnungen und ohne attack/defend-Auslöser; betrifft Rengar - Trophy Hunter |
 
 ## Details
 
@@ -238,13 +240,26 @@ Lücken gezeigt, die keine einzelne Karte betreffen, sondern Engine-Regeln:
 - **L39** (822.1.d, Errata Rengar, Trophy Hunter: "I can [Ambush] to a battlefield where there are enemy units, even if
   you don't have units there"): `showdown_options` bot AMBUSH nur an Schlachtfeldern mit eigenen Einheiten an. Die
   Hauptphase war schon richtig (`play_to_enemy_bf`). Die Kartendaten tragen noch den gedruckten Text; die Errata
-  ändert die Wirkung in der Engine nicht weiter.
+  ändert die Wirkung in der Engine nicht weiter. Achtung: `effects.py` erkennt nur den gedruckten Wortlaut ("can be
+  played to a battlefield where there are enemy units"). Kommt der Errata-Wortlaut ("I can [Ambush] to a battlefield
+  ...") in die Kartendaten, entfällt die Erlaubnis ohne Fehlermeldung; dann den Parser bzw. `data/effekte` anpassen.
 - **L40** (830.1.b, 830.1.b.1): DEPLOY-Ausrüstung (Pillaged Armory) bekam in `legal_actions` nur eine Option ohne
   Ort, `_deploy_spot` wählte das Schlachtfeld selbst. Jetzt eine Option je Schlachtfeld, auch an offene und von
-  Gegnern besetzte (830.1.b.1); ein gewähltes Ziel hielt die Engine schon ein.
+  Gegnern besetzte (830.1.b.1); ein gewähltes Ziel hielt die Engine schon ein. Rest: reaktiv gespielte
+  DEPLOY-Ausrüstung ohne Ziel landet am Kampf-Schlachtfeld (betrifft Pillaged Armory nicht). Den Ort wählt jetzt der Bot;
+  `GreedyBot.value` bewertet ihn wie bei Einheiten (Folge-Issue #103).
 - **L4 (Rest):** Valley of Idols ("When a player plays a unit here, they may pay [1] to [Buff] it", 427.1.b) hatte keine
-  Wirkung. Umgesetzt in `battlefields.on_unit_played`: wer dort eine Einheit spielt, zahlt 1 Energie für den Buff, wenn
-  die Einheit noch keinen hat und die Energie reicht (Faustregel für "may").
+  Wirkung. Umgesetzt in `battlefields.on_unit_played`: wer dort eine Einheit spielt, auch ein Token "here" (350.2), zahlt
+  1 Energie für den Buff, wenn die Einheit noch im Spiel ist, noch keinen Buff hat und die Energie reicht ("they" ist der
+  spielende Spieler, 190.6.c; Faustregel für "may" wie bei den übrigen Schlachtfeldern). Der Buff kommt nach den
+  Auslösern, deren Bedingung den Stand beim Ausspielen prüft (Volibear "When you play a MIGHTY unit"); die Reihenfolge
+  gleichzeitiger Auslöser ist fest statt gewählt (383.3.d). Reste: das Token aus der Legende LeBlanc wird ohne diesen
+  Haken an das Schlachtfeld gelegt, und "becomes Mighty" (Fiora, Grand Duelist) prüft die Engine nur beim Ausspielen,
+  nicht nach einem späteren Buff (beides #89).
+- **L41, L42 (offen, zu prüfen, #102):** `regel-pruefer` und `code-reviewer` fanden zwei unklare Stellen. AMBUSH bietet im
+  Showdown nur das Showdown-Schlachtfeld an; nach 822.1.b wäre jedes Schlachtfeld mit eigenen Einheiten möglich (L41).
+  Wird in einen Showdown ohne Kampf eine Einheit per AMBUSH hineingespielt (jetzt öfter: Rengar), rechnet `_combat`
+  danach Kampfschaden ohne Bezeichnungen und ohne attack/defend-Auslöser (L42, gegen 466 prüfen).
 
 **Reihenfolge danach (nach vermuteter Wirkung):** L1 und L4 (in Arbeit, mit L29 und L33), L5 + L30, L10,
 L8, L27, L28, L11, L36, L12–L14, L24, dann die geringen.

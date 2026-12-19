@@ -70,6 +70,7 @@ Bericht: `results/top_decks_<commit>.md`.
 |---|---|---|
 | Prüfset: Gerüst, Kennzahl und erstes Deck (Sett), Ausgangswert 54/308 | erledigt (PR #100) | #87 |
 | Regel-Fixes aus dem Sett-Deck: L38 MIGHTY, L39 AMBUSH, L40 DEPLOY, Valley of Idols (67/308) | in Arbeit | #101 |
+| Regel-Lücken L41, L42 prüfen (AMBUSH-Ort im Showdown, Kampf nach Showdown ohne Kampf) | offen | #102 |
 | Prüfset: Tests für Draven, Fiora, Rek'Sai, Vex, Irelia, Rengar | offen | #88 |
 | Legenden der Top-Decks regelgetreu (7 Legenden) | offen | #89 |
 | Schlachtfelder der Top-Decks regelgetreu (13 Schlachtfelder) | offen | #90 |
@@ -90,6 +91,7 @@ Danach schlägt eine per Self-Play gelernte Bewertung die Handbewertung mit mind
 | Engine-Tempo für die Suche: Playouts je Sekunde messen und beschleunigen | offen | #93 |
 | ISMCTS mit Determinisierung verdeckter Information | offen | #94 |
 | Self-Play: gelernte Bewertung für die Suche | offen | #95 |
+| GreedyBot: Ort für DEPLOY-Ausrüstung bewerten, TANK mit aktuellem MIGHTY-Stand (aus #101) | offen | #103 |
 
 ## Stufe 3: Trainingspartner
 

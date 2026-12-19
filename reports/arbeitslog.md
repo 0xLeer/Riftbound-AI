@@ -22,14 +22,18 @@ Vorlage:
 - **Ziel:** die Engine-Fehler beheben, an denen Karten des Sett-Decks im Prüfset (#87) scheiterten, ohne Bausteine
   aus #91 vorwegzunehmen.
 - **Versucht:** L38 (478.4, 708, 710): `legal_actions` fragt GANKING über `Game._kw` ab, das die Might vorher berechnet
-  (MIGHTY und Auren von Ausrüstung am Ort waren zwischengespeichert). L39 (822.1.d, Errata Rengar, Trophy Hunter): `showdown_options` bietet AMBUSH auch
-  an Schlachtfeldern mit Gegnern an, wenn die Karte das erlaubt. L40 (830.1.b, 830.1.b.1): DEPLOY-Ausrüstung bekommt
-  eine Option je Schlachtfeld. L4 (Rest): Valley of Idols in `battlefields.py` (1 Energie für den Buff, 427.1.b).
-  10 Tests in `tests/test_regel_sett_deck.py`, 5 davon schlagen auf dem alten Code fehl (die übrigen sind
+  (MIGHTY und Auren von Ausrüstung am Ort waren zwischengespeichert). L39 (822.1.d, Errata Rengar, Trophy Hunter):
+  `showdown_options` bietet AMBUSH auch an Schlachtfeldern mit Gegnern an, wenn die Karte das erlaubt. L40 (830.1.b,
+  830.1.b.1): DEPLOY-Ausrüstung bekommt eine Option je Schlachtfeld. L4 (Rest): Valley of Idols in `battlefields.py`
+  (1 Energie für den Buff, 427.1.b), auch für Token "here" (350.2), nach den Auslösern mit Bedingung beim Ausspielen.
+  14 Tests in `tests/test_regel_sett_deck.py`, 9 davon schlagen auf dem alten Code fehl (die übrigen sind
   Kontrollfälle). Prüfset-Ratsche `MIN_KORREKT` 54 → 67, vier Karten mehr in `PRUEF_KORREKT`.
 - **Nicht funktioniert:** DEFLECT als MIGHTY sah zuerst nach demselben Fehler aus; ein Test auf altem Code zeigte,
   dass die Zielwahl die Might schon vorher berechnet. Die Änderung dort wurde zurückgenommen, der Test bleibt als
-  Absicherung.
+  Absicherung. Die erste Fassung von Valley of Idols bufft vor dem Legenden-Haken, so zählte Volibear eine 4er-Einheit
+  als MIGHTY gespielt, und Token lösten nicht aus (Befunde von `code-reviewer` und `regel-pruefer`); behoben vor der
+  Messung, die erste Messung auf `5a8c4c3` wurde dafür abgebrochen, bevor sie Werte lieferte. Offen und als Issues
+  angelegt: L41/L42 (#102), Bot-Ortswahl für DEPLOY-Ausrüstung und TANK-Zwischenspeicher im Bot (#103).
 - **Messwerte:** Prüfset 54/308 → 67/308 (Sett 24/44 → 32/44, Fiora 13/44 → 17/44, Rengar 16/44 → 17/44). Gold-Set
   12/40, 4/20 unverändert. `messung.py` gegen `d624865`: folgt.
 - **Offene Fragen:** Für Regel-Fixes gilt die Übernahmeregel für Regel-Fixes (Messung ohne Veto); ob sie auch für
