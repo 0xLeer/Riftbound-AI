@@ -1,9 +1,13 @@
 # Riftbound AI
 
 Python-Werkzeug, um im Riftbound-TCG (Riot Games) kompetitiv optimal aufgestellt zu sein,
-für das aktuelle und alle kommenden Sets. Es beantwortet pro Set: Welche Legende hat gegen
-das Meta die höchste Siegchance, welche Liste genau, welche Matchups sind kritisch?
-Langfristig: eine Simulation, mit der man Decks vor echten Daten testen kann.
+für das aktuelle und alle kommenden Sets. Es beantwortet pro Set aus echten Turnierdaten: Welche Legende hat
+gegen das Meta die höchste Siegchance, welche Liste genau, welche Matchups sind kritisch?
+**Ziel seit dem Kurswechsel (Kemal, 18.12.2026):** ein Trainingspartner auf Profi-Niveau für das aktuelle Meta.
+Die Engine spielt die Top-Decks regelgetreu (nur Kartentext und Core Rules), eine Such-KI spielt sie stark, und man
+kann gegen sie üben. Bei Deck-Empfehlungen redet die Simulation frühestens mit, wenn sie die echten Matchups der
+Top-Decks trifft, und erst nach Kemals ausdrücklicher Entscheidung; bis dahin gilt "Echte Daten entscheiden" (unten).
+Stufen, Aufgaben und Ziel-Messwerte: `ROADMAP.md`.
 
 Ausführlicher Projektstand: `PROJEKT_RIFTBOUND_AI.md`. Vor Code-Änderungen oder Empfehlungen lesen.
 
@@ -54,11 +58,18 @@ Bekannte Abweichungen der Engine: `reports/regel-luecken.md`.
   `meta_rows.json`, `meta_field.json`, `winrate_matrix.json`) nie von Hand ändern oder löschen.
   Sie entstehen nur aus Browser-Exporten und `scripts/import_meta.py`. Ein Hook blockiert das.
 - Neue Engine-Regeln bekommen einen Test in `tests/`.
+- **Regeltreue der Top-Decks misst das Prüfset** (`pruefset/`, `scripts/top_decks.py`, #87, Hauptkennzahl Stufe 1):
+  je Karte der Top-Decks Verhaltenstests laut Kartentext und `docs/regeln/`, von `regel-pruefer` gegen den
+  Kartentext geprüft. Kennzahl ist der Anteil korrekter Kartenplätze (Kopien), je Deck und gesamt; Plätze ohne
+  Test zählen als nicht korrekt. Prüfset-Tests werden nie an die Engine angepasst. CI-Ratsche `MIN_KORREKT` und
+  `PRUEF_KORREKT` nach Verbesserungen anheben; `MIN_KORREKT` gilt für den Datenstand `RATSCHE_STAND` (nach einem
+  Meta-Import, der die Top-Decks verschiebt, Ausgangswert neu bestimmen).
 - **Parser-Qualität misst das Gold-Set** (`gold/`, `scripts/gold_set.py`, #50): 60 Karten mit Verhaltenstest laut
-  Kartentext, von `regel-pruefer` geprüft. Hauptkennzahl ist der Anteil korrekt ausgeführter Gold-Karten,
+  Kartentext, von `regel-pruefer` geprüft. Kennzahl ist der Anteil korrekt ausgeführter Gold-Karten,
   getrennt nach bekannten Sets und dem zurückgehaltenen neuesten Set. Parser-Runden dürfen nicht gezielt für
   die zurückgehaltenen Gold-Karten gebaut werden, und Gold-Tests werden nicht an die Engine angepasst.
-  Die Abdeckung aus `parser_coverage.py` ist nur Nebenwert.
+  Top-Deck-Karten, die zugleich Gold-Karten sind, nennt der Prüfset-Bericht. Die Abdeckung aus
+  `parser_coverage.py` ist nur Nebenwert.
 - **Merges macht nur Kemal.** Claude merged nie nach `main`: kein `git merge`/`git pull`
   auf `main`, kein `git push` auf `main`, kein `gh pr merge`, keine Merge- oder
   Auto-Merge-Aufrufe über die GitHub-API oder GitHub-Werkzeuge. Stattdessen den PR fertig
@@ -99,6 +110,7 @@ scripts/     meta_radar.py (Hauptwerkzeug), best_deck.py, consensus_list.py, imp
 data/        Karten, Turnierlisten, Platzierungen, Winrate-Matrix, history/ (archivierte Matrizen)
 results/     meta_radar.html/.md, empfehlung.md, matchup_validation.md, messung_<hash>.json, Berichte
 tests/       pytest (Engine-Regeln, Daten-Schutz, Merge-Sperre, CI-Prüfungen)
+pruefset/    Verhaltenstests je Karte der Top-Decks (Kennzahl Stufe 1, scripts/top_decks.py); gold/ = Gold-Set
 reports/     arbeitslog.md (ein Eintrag je abgeschlossener Aufgabe), regel-luecken.md (Engine vs. Core Rules)
 docs/regeln/ offizielle Core Rules (PDF + Text), verbindliche Regelquelle
 ROADMAP.md   Stufen, Aufgaben, Status, Ziel-Messwerte
@@ -123,7 +135,9 @@ python scripts/matchups.py --games 40 --legends 24 --seed 1 --procs 4 --bot look
 python scripts/validate.py --games 40 --seed 1 --procs 4 --bot lookahead                # Sim vs. echte Legenden-Siegquoten (ca. 30 Min.)
 python scripts/crossval.py --games 40 --legends 24 --seed 1 2 --procs 4 --bot lookahead # kreuzvalidierte Matchup-Vorhersage (ca. 40 Min.)
 python scripts/tune_weights.py --games 400  # Bewertungsgewichte des LookaheadBots per Self-Play prüfen (ca. 20 Min.)
-python scripts/gold_set.py -v               # Hauptkennzahl Stufe 2: Gold-Karten korrekt ausgeführt -> results/gold_<commit>.json
+python scripts/top_decks.py -v              # Hauptkennzahl Stufe 1: Kartenplätze der Top-Decks korrekt -> results/top_decks_<commit>.md/.json
+python scripts/top_decks.py --check          # wie in der CI: keine korrekte Prüfset-Karte verloren (Ratsche MIN_KORREKT)
+python scripts/gold_set.py -v               # Gold-Kennzahl (#50): Gold-Karten korrekt ausgeführt -> results/gold_<commit>.json
 python scripts/gold_set.py --check           # wie in der CI: keine Gold-Karte verloren (Ratsche MIN_GOLD, nach Verbesserungen anheben)
 python scripts/parser_coverage.py            # Nebenwert: ehrliche Parser-Abdeckung + nicht verstandene Texte -> results/parser_coverage.md
 python scripts/parser_coverage.py --check    # wie in der CI: 0 fehlende Karten, ehrliche Abdeckung >= MIN_STRENG / MIN_STRENG_ALL
@@ -148,7 +162,8 @@ und entscheidet nichts.
 | `matchups.py`: Matchup-r / MAE / Feld-r | +0,26 / 18,3 / +0,46 | +0,21 / 19,8 / +0,45 |
 | `validate.py`: Spearman vs. echte Siegquoten | +0,43 | +0,48 |
 | `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +5,4 % / +0,7 % / +4,6 % | +2,3 % / +0,7 % / +1,7 % |
-| `gold_set.py` (Hauptkennzahl Stufe 2, #50): Gold-Karten korrekt, bekannte Sets / Radiance (zurückgehalten) | 12/40 (30 %) / 4/20 (20 %) | |
+| `top_decks.py` (Hauptkennzahl Stufe 1, #87): korrekte Kartenplätze der sieben Top-Decks (Tests bisher fürs Sett-Deck) | 54/308 (17,5 %), Sett 24/44; 93/308 mit Test (51 Tests) | |
+| `gold_set.py` (#50): Gold-Karten korrekt, bekannte Sets / Radiance (zurückgehalten) | 12/40 (30 %) / 4/20 (20 %) | |
 | `parser_coverage.py` (Nebenwert, ehrliche Zählung): Turnierlisten / je Karte | 66,3 % / 44,5 % (alte Zählung 90,9 % / 63,5 %) | |
 
 Die Simulation hat keine Vorhersagekraft für Matchups: kreuzvalidiert kaum besser als pauschal 50 %.
@@ -167,10 +182,9 @@ Bekannte Fehler: simulierte Matchups streuen ~3x so stark wie echte. Aggro-Decks
 (Rengar, Fiora, Kai'Sa, Mordekaiser) werden überschätzt, reaktive Decks und Spezialmechaniken
 (Irelia, Azir, Lillia, Ornn) unterschätzt.
 
-Offene Baustellen (vermutete Wirkung absteigend): 1. Bot-Spielweise reaktiver Decks,
-2. Spezialmechaniken (Azir, Orianna, Tausch-/Kopiereffekte), 3. XP/Level, Flow, Show Off, Predict,
-4. restliche Legenden, 5. MCTS/Self-Play. Deck-Optimierer erst, wenn die Matchup-Validierung
-klar über 50:50 liegt.
+Arbeitsplan seit dem Kurswechsel (18.12.2026, Einzelheiten in `ROADMAP.md`): 1. Top-Decks regelgetreu (Prüfset,
+Legenden, Schlachtfelder, fehlende Bausteine nach Kopien), 2. Such-KI (ISMCTS, später Self-Play),
+3. Trainingspartner (spielbar gegen den Bot), 4. Prüfstein auf den Top-Deck-Matchups, erst danach Deck-Optimierer.
 
 ## Aktuelle Empfehlung (Radiance, nach Bann vom 23.11.2026)
 

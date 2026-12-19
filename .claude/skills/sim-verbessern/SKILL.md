@@ -25,8 +25,8 @@ Mit der Messbasis in `CLAUDE.md` vergleichen; weicht sie ab, hat sich Code oder 
 
 ## 2. Genau eine Änderung
 
-- Eine offene Aufgabe aus Stufe 1 in `ROADMAP.md` (z. B. #3 "reaktive Bots halten
-  Ressourcen offen"). Vorher aufschreiben, welche Zahl sich wie bewegen soll.
+- Eine offene Aufgabe aus `ROADMAP.md` (z. B. #92 XP/Level). Vorher aufschreiben, welche Zahl
+  sich wie bewegen soll.
 - Regelfragen gegen die offiziellen Core Rules prüfen (Subagent `regel-pruefer`).
 - Neue Regel/Mechanik bekommt einen Test in `tests/`. `pytest` läuft per Hook automatisch.
 
