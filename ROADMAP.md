@@ -61,11 +61,15 @@ bezahlt), Kinkou Initiate (zieht ohne Bedingung), Showstopper (bufft und bewegt 
 Pillaged Armory (DEPLOY-Schlachtfeld wählt die Engine selbst, 830.1.b.1), Fiora - Victorious (GANKING als MIGHTY fehlt
 in den legalen Zügen), Rengar - Trophy Hunter (im Showdown nicht an ein Schlachtfeld nur mit Gegnern, Errata und
 822.1.d), Portable Portal (als Einheit gespielt, Galerie-Typfehler), Valley of Idols (ohne Wirkung).
+**Nach den Regel-Fixes L38 bis L40 und Valley of Idols (#101):** 67/308 Plätze korrekt (21,8 %), Sett-Deck 32/44,
+Fiora 17/44, Rengar 17/44. Am Sett-Deck scheitern noch Sett - Kingpin, Showstopper, Trifarian Captain, Rampage, Kinkou
+Initiate und Portable Portal, alle sechs fehlende Bausteine (#91).
 Bericht: `results/top_decks_<commit>.md`.
 
 | Aufgabe | Status | Issue |
 |---|---|---|
 | Prüfset: Gerüst, Kennzahl und erstes Deck (Sett), Ausgangswert 54/308 | erledigt (PR #100) | #87 |
+| Regel-Fixes aus dem Sett-Deck: L38 MIGHTY, L39 AMBUSH, L40 DEPLOY, Valley of Idols (67/308) | in Arbeit | #101 |
 | Prüfset: Tests für Draven, Fiora, Rek'Sai, Vex, Irelia, Rengar | offen | #88 |
 | Legenden der Top-Decks regelgetreu (7 Legenden) | offen | #89 |
 | Schlachtfelder der Top-Decks regelgetreu (13 Schlachtfelder) | offen | #90 |
@@ -146,6 +150,5 @@ belastbare Vorhersagekraft für Matchups.
 **#88: Prüfset für die übrigen sechs Top-Decks** (Draven, Fiora, Rek'Sai, Vex, Irelia, Rengar). Je Karte
 Verhaltenstests laut Kartentext und Errata in `pruefset/karten.py`, von `regel-pruefer` geprüft. Fertig, wenn
 `python scripts/top_decks.py` 308/308 Plätze geprüft meldet und die CI-Ratsche den neuen Ausgangswert hält.
-Parallel dazu die am Sett-Deck gefundenen Engine-Fehler beheben (Fiora - Victorious 708, Rengar - Trophy Hunter
-822.1.d, Sett - Kingpin, Showstopper, DEPLOY-Schlachtfeld wählbar; Valley of Idols mit #90), und #91 läuft im
-Effektdaten-Thread.
+Die Regel-Fixes aus dem Sett-Deck (#101) sind gebaut; die übrigen Sett-Karten (Sett - Kingpin, Showstopper,
+Trifarian Captain, Rampage, Kinkou Initiate, Portable Portal) sind Bausteine aus #91, der im Effektdaten-Thread läuft.

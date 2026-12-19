@@ -444,6 +444,12 @@ class Game:
                     return u, i
         raise KeyError(uid)
 
+    def _kw(self, u: Unit, name: str) -> int:
+        """Keyword mit aktuellem Zustand (L38): MIGHTY gilt, solange die Might 5 oder mehr ist (478.4, 708, 710).
+        Unit.kw() liest den zwischengespeicherten Status; Game.might() frischt ihn und die Auren am Ort auf."""
+        self.might(u)
+        return u.kw(name)
+
     def might(self, u: Unit) -> int:
         loc = self.location(u)
         aura = {}
@@ -768,7 +774,11 @@ class Game:
                                 if bf.units_of(1 - p) and battlefields.darf_einheit_spielen(self, i):
                                     actions.append(PlayCard(card, from_cz, acc, dest=i))
             elif self.can_pay(p, card) and self._spell_has_use(p, card, combat_bf=None):
-                actions.append(PlayCard(card))
+                if is_gear(card) and script_for(card).static.get("deploy"):
+                    # 830.1.b, 830.1.b.1: DEPLOY an jedes Schlachtfeld, nie in die Basis; der Spieler wählt (L40)
+                    actions += [PlayCard(card, dest=i) for i in range(len(self.battlefields))]
+                else:
+                    actions.append(PlayCard(card))
         if self.legends[p].can_activate():
             actions.append(UseLegend())
         if self._payment_plan(p, 0, 1, ()) is not None:
@@ -801,7 +811,7 @@ class Game:
             if mine:
                 if battlefields.darf_zur_basis(self, i):
                     actions.append(Move(tuple(u.uid for u in mine), i, -1))
-                gankers = [u for u in mine if u.kw("GANKING") or battlefields.ganking(self, i)]
+                gankers = [u for u in mine if self._kw(u, "GANKING") or battlefields.ganking(self, i)]
                 for j in range(len(self.battlefields)):
                     if j != i and gankers:
                         actions.append(Move(tuple(u.uid for u in gankers), i, j))
@@ -1091,6 +1101,8 @@ class Game:
             if any(v.has("vex_stun") and self.location(v) >= 0 for v in self.all_units(1 - p)):
                 u.stunned = u.cant_move = True
             self._trigger(u, "play", loc=dest)
+            if dest >= 0:
+                battlefields.on_unit_played(self, p, u, dest)   # L4: "When a player plays a unit here" (Valley of Idols)
             self.legends[p].on_card_played(card, u, a.from_champion_zone)
             if dest >= 0 and combat_bf is None:
                 bf = self.battlefields[dest]
@@ -2261,8 +2273,12 @@ class Game:
         for c in ps.hand:
             sc = script_for(c)
             if is_unit_card(c):
-                if sc.static.get("ambush") and self.battlefields[i].units_of(p) and self.can_pay(p, c) and \
-                        battlefields.darf_einheit_spielen(self, i):
+                # AMBUSH (822.1.b) an ein Schlachtfeld mit eigenen Einheiten; "I can [Ambush] to a battlefield where
+                # there are enemy units" erweitert das auf Schlachtfelder mit Gegnern (822.1.d, Errata Rengar, L39)
+                bf = self.battlefields[i]
+                if sc.static.get("ambush") and (bf.units_of(p) or (sc.static.get("play_to_enemy_bf") and
+                                                                  bf.units_of(1 - p))) and \
+                        self.can_pay(p, c) and battlefields.darf_einheit_spielen(self, i):
                     opts.append(PlayCard(c, dest=i))
                 continue
             if sc.speed in ("action", "reaction") and self.can_pay(p, c) and is_spell(c) \

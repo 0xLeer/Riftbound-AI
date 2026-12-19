@@ -17,6 +17,24 @@ Vorlage:
 
 ---
 
+## 2026-12-19 · #101 / PR folgt · Regel-Fixes aus dem Sett-Deck: MIGHTY, AMBUSH, DEPLOY, Valley of Idols
+
+- **Ziel:** die Engine-Fehler beheben, an denen Karten des Sett-Decks im Prüfset (#87) scheiterten, ohne Bausteine
+  aus #91 vorwegzunehmen.
+- **Versucht:** L38 (478.4, 708, 710): `legal_actions` fragt GANKING über `Game._kw` ab, das die Might vorher berechnet
+  (MIGHTY war zwischengespeichert). L39 (822.1.d, Errata Rengar, Trophy Hunter): `showdown_options` bietet AMBUSH auch
+  an Schlachtfeldern mit Gegnern an, wenn die Karte das erlaubt. L40 (830.1.b, 830.1.b.1): DEPLOY-Ausrüstung bekommt
+  eine Option je Schlachtfeld. L4 (Rest): Valley of Idols in `battlefields.py` (1 Energie für den Buff, 427.1.b).
+  9 Tests in `tests/test_regel_sett_deck.py`, 4 davon schlagen auf dem alten Code fehl (die übrigen sind
+  Kontrollfälle). Prüfset-Ratsche `MIN_KORREKT` 54 → 67, vier Karten mehr in `PRUEF_KORREKT`.
+- **Nicht funktioniert:** DEFLECT als MIGHTY sah zuerst nach demselben Fehler aus; ein Test auf altem Code zeigte,
+  dass die Zielwahl die Might schon vorher berechnet. Die Änderung dort wurde zurückgenommen, der Test bleibt als
+  Absicherung.
+- **Messwerte:** Prüfset 54/308 → 67/308 (Sett 24/44 → 32/44, Fiora 13/44 → 17/44, Rengar 16/44 → 17/44). Gold-Set
+  12/40, 4/20 unverändert. `messung.py` gegen `d624865`: folgt.
+- **Offene Fragen:** Für Regel-Fixes gilt die Übernahmeregel für Regel-Fixes (Messung ohne Veto); ob sie auch für
+  Bausteine der Top-Deck-Karten gelten soll, entscheidet Kemal (offen in `ROADMAP.md`).
+
 ## 2026-12-19 · #87 / PR #100 · Kurswechsel: Ziel, ROADMAP und Prüfset der Top-Decks
 
 - **Ziel:** Kemals Kurswechsel vom 18.12. umsetzen: Ziel und `ROADMAP.md` auf einen Trainingspartner auf

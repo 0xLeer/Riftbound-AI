@@ -4,7 +4,7 @@ Schlachtfelder haben passive, ausgelöste und aktivierbare Fähigkeiten (170.8�
 kontrolliert sie; "you" meint den Kontrolleur, ohne Kontrolleur entfallen solche Anweisungen (190.6.a, d).
 Nennt eine Fähigkeit selbst den Spieler ("a player", "each player"), entscheidet dieser (190.6.c).
 
-Umgesetzt sind die häufigsten Schlachtfelder der Turnierlisten (Stand 18.12.2026: 22 Namen; jede Liste bringt
+Umgesetzt sind die häufigsten Schlachtfelder der Turnierlisten (Stand 19.12.2026: 23 Namen; jede Liste bringt
 drei Schlachtfelder mit, eines wird je Partie zufällig gewählt, 487.5). Alle übrigen Schlachtfelder bleiben ohne Wirkung; die Liste steht
 in reports/regel-luecken.md (L4). Wie Legenden (legends.py) sind sie von Hand nach dem Kartentext
 umgesetzt, nicht über den Parser.
@@ -42,6 +42,7 @@ TEXTE = {
     "Windswept Hillock": "Units here have GANKING.",
     "Vilemaw's Lair": "Units can't move from here to base.",
     "Fortified Position": "When you defend here, choose a unit. It gains SHIELD 2 this combat.",
+    "Valley of Idols": "When a player plays a unit here, they may pay 1 to BUFF it.",
 }
 UMGESETZT = frozenset(TEXTE)
 
@@ -199,6 +200,17 @@ def on_spell(g: "Game", p: int) -> None:
         mine = g.battlefields[i].units_of(p)
         if mine:
             max(mine, key=lambda u: (g.might(u), u.value)).temp += 1
+
+
+def on_unit_played(g: "Game", p: int, u, i: int) -> None:
+    """Valley of Idols: wer dort eine Einheit spielt, darf 1 Energie zahlen, um sie zu buffen (427: +1-Might-Buff, nur
+    wenn sie noch keinen hat). Faustregel: zahlen, wenn die Einheit ungebufft ist und 1 Energie bezahlbar ist."""
+    if name(g, i) != "Valley of Idols" or u.buff:
+        return
+    plan = g._payment_plan(p, 1, 0, ())
+    if plan is not None:
+        g._pay(p, plan)
+        u.buff = 1
 
 
 def on_hide(g: "Game", p: int, i: int) -> None:
