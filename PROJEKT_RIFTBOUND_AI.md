@@ -4,10 +4,20 @@ Stand: 15.12.2026 · Besitzer: Kemal (GitHub: 0xLeer) · Lokaler Ordner: `Dokume
 
 ## 1. Ziel
 
-Ein Werkzeug, das zu jedem Set beantwortet:
+Ein Werkzeug, das zu jedem Set aus echten Turnierdaten beantwortet:
 1. Welche Legende/welches Deck hat gegen das aktuelle Meta die höchste Siegchance?
 2. Welche Liste genau, und welche Matchups sind kritisch?
-3. Langfristig: eine Simulation, mit der man Decks testen kann, bevor es echte Daten gibt.
+
+**Neues Ziel seit dem Kurswechsel (Kemal, 18.12.2026):** ein Trainingspartner auf Profi-Niveau für das aktuelle
+Meta. Vertikal statt breit: Zuerst spielt die Engine die Top-Decks des Meta-Radars (S- und A-Tier, heute Sett, Draven,
+Fiora, Rek'Sai, Vex, Irelia, Rengar) Karte für Karte regelgetreu, gemessen am Prüfset (`scripts/top_decks.py`). Dann
+spielt eine Such-KI (ISMCTS, später Self-Play) diese Decks stark, und man kann gegen sie üben. Die Simulation darf
+erst dann bei Deck-Empfehlungen mitreden, wenn sie die echten Matchups der Top-Decks trifft (Prüfstein). Bis dahin
+entscheiden echte Turnierdaten. Stufen und Ziel-Messwerte: `ROADMAP.md`.
+
+Grund: Die Übersetzung aller Sets in Effektdaten (#86) hat das Gold-Set kaum bewegt (12/40, 5/20), der Engpass sind
+fehlende Engine-Bausteine; Faustregel-Bots kommen nicht auf Profi-Niveau; und im Meta zählen nur ein paar Dutzend
+Decks, nicht rund 1.000 Karten.
 
 ## 2. Aktuelles Ergebnis (Radiance, nach dem Bann vom 23.11.2026)
 
