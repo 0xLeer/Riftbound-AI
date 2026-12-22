@@ -45,7 +45,7 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L26 | 356.4.e Spieler wählt Reihenfolge der Rabatte | 622–657 (`cost`) | vereinfacht | gering |
 | L27 | 143.2.c Might darf auf 0 fallen (Verkleinern ohne Untergrenze 1) | 1343–1352 (`_fx_shrink`, `_fx_shrink_all`) | ~~falsch~~ behoben | **behoben** (Might nicht unter 0 geführt, 143.2.c.1 vereinfacht) |
 | L28 | 190.3.a, 452 Kampf auch durch Ziehen, Token "here", Tausch, Blink | 1727–1736, 1391–1407, 1437–1455, 1769–1777 | ~~fehlt~~ behoben | **behoben**: nach jeder Aktion und der Beginning Phase umkämpfte Felder prüfen |
-| L29 | 315.2.a, 316.4, 317.1.a, 390 Phasen- und verzögerte Auslöser | 476–536, `effects.py:540–556` | fehlt | offen: Engine-Haken allein wirkt nicht, nur 2 von 13 Karten haben einen erkannten Effekt (beide ohne Bedingung) -> Parser-Arbeit |
+| L29 | 315.2.a, 316.4, 317.1.a, 390 Phasen- und verzögerte Auslöser | 476–536, `effects.py:540–556` | ~~fehlt~~ behoben | **behoben: Auslöser zu Beginn der Beginning Phase und am Zugende (315.2.a, 317.1.a)** (PR #108, #84) |
 | L30 | 819.1.b–d Quick-Draw im Showdown | 1892–1909, `effects.py:22` | ~~fehlt~~ behoben | **behoben** (auch Jax); Reaction-Timing außerhalb von Showdowns fehlt |
 | L31 | 321, 158.3 kein Cleanup während der Auflösung | 1105, 1221, 1705 | ~~falsch~~ behoben | **behoben**: Tode und Showdowns erst nach der vollständigen Auflösung |
 | L32 | 127, 182, 191.2 Besitzer ≠ Kontrolleur | `Unit.owner` (108) | fehlt | gering |
@@ -54,6 +54,7 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L35 | 187 Token-Eigenschaften (Bird DEFLECT, Tags) | 46–54, `effects.py:342–344` | ~~falsch~~ behoben | **behoben** |
 | L36 | 831 Disarm | `effects.py:23–24` | ~~fehlt~~ behoben | **behoben**; verliehenes DISARM ("Your Mechs have DISARM") fehlt (Parser) |
 | L37 | 107.3.f, 128 verdeckte Karten privat (Bot-Ebene) | `determinize` 306–313 | falsch | gering |
+| L46 | 807.1.c, 814.1.c, 709 ASSAULT/SHIELD-Bonus zählt nicht zur Might | `might()` 450–478, `combat_might` 2387 | falsch | offen: Bonus nur in `combat_might`; Einheit wird dadurch nicht MIGHTY, "becomes Mighty" und "While I'm MIGHTY" (Fiora) greifen nicht (gemeldet aus #89) |
 
 ## Details
 

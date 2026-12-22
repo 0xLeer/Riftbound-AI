@@ -548,6 +548,7 @@ class Game:
         for g in [g for g in self.players[p].gear if g.script.static.get("temporary")]:
             self._remove_gear(p, g)
         battlefields.beginning_phase(self)        # L4: Schlachtfeld-Auslöser vor dem Werten
+        self._phasen_ausloeser(p, "beginning")    # L29: "At the start of your Beginning Phase" (315.2.a)
         for i, bf in enumerate(self.battlefields):
             if bf.controller == p and bf.units_of(p) and self.winner is None:
                 if not self._score(p, i, "hält"):
@@ -567,6 +568,7 @@ class Game:
         self._umkaempft_pruefen()                 # Ankünfte durch Auslöser der Beginning Phase (L28)
 
     def end_turn(self) -> None:
+        self._phasen_ausloeser(self.active, "end_turn")   # L29: "At the end of your turn" (317.1.a)
         for q in (0, 1):
             battlefields.end_of_turn(self, q)
         # Kein Spielfenster für den nicht aktiven Spieler am Zugende (L9): Im Neutral Open spielt nur
@@ -1503,6 +1505,12 @@ class Game:
 
     def _fx_channel(self, p, prm, bf, me): self._channel(p, prm["n"], prm["exhausted"])
 
+    def _fx_recycle_trash(self, p, prm, bf, me):
+        """"Recycle N from your trash": N Karten aus dem Abfall unter das Deck (älteste zuerst)."""
+        ps = self.players[p]
+        for _ in range(min(prm["n"], len(ps.trash))):
+            ps.library.insert(0, ps.trash.pop(0))       # unter das Deck (Oberseite = Listenende)
+
     def _fx_ready_runes(self, p, prm, bf, me):
         for r in [r for r in self.players[p].runes if r.exhausted][:prm["n"]]:
             r.exhausted = False
@@ -2058,6 +2066,24 @@ class Game:
             b = self.battlefields[i]
             return (bool(b.units_of(p)), b.controller == p, -len(b.units_of(1 - p)))
         return max(range(len(self.battlefields)), key=score)
+
+    def _phasen_ausloeser(self, p: int, event: str) -> None:
+        """Phasen-Auslöser eigener Einheiten (samt angehängter Ausrüstung) und freier Ausrüstung (L29)."""
+        if self.winner is not None:
+            return
+        for u in list(self.all_units(p)):
+            if self.winner is not None:
+                return
+            if any(x is u for x in self.all_units(p)):
+                self._trigger(u, event, loc=self.location(u))
+        for g in [g for g in self.players[p].gear if g.script.on(event)]:
+            if self.winner is not None:
+                return
+            prev, self._src_gear = self._src_gear, g
+            try:
+                self._resolve(p, g.script.on(event), source=g.card, combat_bf=g.loc if g.loc >= 0 else None)
+            finally:
+                self._src_gear = prev
 
     def _gear_trigger(self, p: int, event: str, loc: int) -> None:
         """Auslöser von DEPLOY-Ausrüstung an einem Schlachtfeld ("When you hold here" ...)."""
