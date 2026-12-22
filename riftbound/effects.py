@@ -112,6 +112,19 @@ def _p(m): return ("channel", {"n": int(m[1]), "exhausted": True})
 @pat(r"channels? (\d+) runes?")
 def _p(m): return ("channel", {"n": int(m[1]), "exhausted": False})
 
+# Kontrollwechsel (127, 182, 191.2; L32): Possession, Hostile Takeover
+@pat(r"^take control of it and recall it$")
+def _p(m): return ("take_control", {"recall": True})
+
+@pat(r"^take control of an enemy unit at a battlefield$")
+def _p(m): return ("take_control", {"recall": False, "bis_zugende": True})
+
+@pat(r"^ready it$")
+def _p(m): return ("noop", {})      # Hostile Takeover: die Engine macht die übernommene Einheit bereit
+
+@pat(r"^lose control of that unit and recall it at end of turn$")
+def _p(m): return ("noop", {})      # Hostile Takeover: Rückgabe am Zugende übernimmt die Engine
+
 @pat(r"ready up to (\d+) runes")
 def _p(m): return ("ready_runes", {"n": int(m[1])})
 
@@ -466,7 +479,8 @@ yours he she his her here there at in on for with from by as up one each this tu
 any all who which when if so than equal unit units friendly enemy""".split())
 
 # Platzhalter-Muster (Effektart "noop"), die nur zu einem anderen, echten Effekt gehören
-NOOP_BEGLEITER = (r"^disempower it at end of turn$", r"recycle that spell after you play it")
+NOOP_BEGLEITER = (r"^disempower it at end of turn$", r"recycle that spell after you play it", r"^ready it$",
+                  r"^lose control of that unit and recall it at end of turn$")
 
 
 # Reste ohne eigene Wirkung: die Engine wählt Ziele ohnehin am Schlachtfeld und setzt Might nie unter 1

@@ -72,7 +72,8 @@ Bericht: `results/top_decks_<commit>.md`.
 | Fehlende Bausteine für Top-Deck-Karten nach Kopien (vorläufige Zählung aus den Übersetzungen von #86): Deck oben durchsuchen 10, Zusatzkosten im Effekt 10, optionale Power-Zusatzkosten 7, Auslöser "an ein Schlachtfeld bewegen" 6, Bedingungen 12, Modus 5, verknüpfte Ziele 4 (Effektdaten-Thread) | in Arbeit | #91 |
 | XP (728), Hunt (823) und Level (824): Scuttle Crab, Shepherd's Heirloom, Poppy - Paragon | offen | #92 |
 | Effektdaten statt Regex für alle Sets (Grundlage der Karten, ein PR je Set) | in Arbeit | #86 |
-| Restliche Regel-Lücken: L11 (Rest der Zielwahl), L32, L46; mit geringer Wirkung L25, L26, L37 (L8, L12 und L29 erledigt, L11 teilweise) | in Arbeit | #84 |
+| Restliche Regel-Lücken L8, L11 (Teil), L12, L29, L32 nach der alten Übernahmeregel; offen bleiben der Rest von L11 (Zielwahl), Auslöser auf der Chain (L1) und mit geringer Wirkung L25, L26, L37 | erledigt (PR #85, #99, #106, #108, #111) | #84 |
+| Regel-Lücke L46: ASSAULT- und SHIELD-Bonus zählt zur Might, auch für MIGHTY (807.1.c, 814.1.c, 709) | offen | #112 |
 | Neues Set Legacy (ab 29.01.2027): Top-Decks neu bestimmen, Stufe 1 für die neuen Karten | offen, hinten | #36 |
 
 ## Stufe 2: Such-KI
@@ -106,7 +107,7 @@ Erst danach, und nur nach Kemals ausdrücklicher Entscheidung, dürfen Simulatio
 Listen-Empfehlungen mitbestimmen (Deck-Optimierer).
 **Ziel-Messwert Meta-Radar:** Erwartete Siegquote eines Stands sagt die echten Siegquoten des nächsten Stands mit
 Rangkorrelation **≥ 0,6** voraus; ein Update dauert **≤ 30 Min.** inkl. Exporte.
-**Stand Prüfstein (alle 165 Matchups, Messbasis `58c7cf7`):** Stärke + Simulation +3,9 % / +2,1 % gegen Stärke
+**Stand Prüfstein (alle 165 Matchups, Messbasis `764d573`):** Stärke + Simulation +3,9 % / +2,1 % gegen Stärke
 +0,7 % (Teilwert nur für Top-Deck-Matchups folgt mit #98).
 
 | Aufgabe | Status | Issue |
@@ -130,13 +131,13 @@ neuen Stufen aufgegangen. Ergebnisse im Einzelnen: `reports/arbeitslog.md`, `PRO
 | Arbeitsumfeld (CLAUDE.md, Skills, Hooks, CI), reproduzierbare Messbasis, Merge-Sperre | PR #1, PR #23 |
 | Kreuzvalidierung `crossval.py`, Messbot LookaheadBot (40 Partien), `messung.py` | #2, #37 |
 | Bot-Varianten und Legenden-Mechaniken (reaktive Decks, Bereitmachen, Azir, Orianna, Tausch/Kopie, XP/Level, Equip-Kosten, Evelynn, Showdown-/Konter-Lookahead, Self-Play-Gewichte): nur Azir und Tausch/Kopie übernommen, Matchup-r blieb ~0,2 | #3 bis #9, #42 |
-| Core Rules im Repo (`docs/regeln/`), Lückenliste mit 37 Einträgen; ganz oder teilweise behoben: L1 bis L24, L27 bis L31, L33 bis L36 | #63, #65, #70, #74, #75, #77, #82, #84 (L8, L11, L12, L29) |
+| Core Rules im Repo (`docs/regeln/`), Lückenliste mit 37 Einträgen; ganz oder teilweise behoben: L1 bis L24, L27 bis L36 | #63, #65, #70, #74, #75, #77, #82, #84 (L8, L11, L12, L29, L32) |
 | Parser-Abdeckung, Rückwärtstest (Stichprobe 0 von 20 korrekt), ehrliche Zählung, Gold-Set mit 60 Karten | #10 bis #13, #49, #50 |
 | Effekt-Inventur, Simulator-Diagnose, Karten-Bewertung und Deck-Baukasten ohne Simulation (schlagen Might/Kosten nicht) | #54, #56, #51, #58 |
 | Meta-Radar, Archiv `data/history/`, Skill `meta-update`, Konsens-Listen, Empfehlung Sett | PR #1 |
 | Parser-Abdeckung je Karte auf 80 % (#43): abgelöst durch Gold-Set (#50) und Effektdaten (#86) | #43 |
 
-**Messbasis aktuell** (`58c7cf7`, L29 / PR #108, LookaheadBot, 40 Partien, Seed 1 / 2): Matchup-r +0,25 / +0,22,
+**Messbasis aktuell** (`764d573`, L32 / PR #111, Werte gleich wie `58c7cf7`; LookaheadBot, 40 Partien, Seed 1 / 2): Matchup-r +0,25 / +0,22,
 MAE 18,6 / 19,8, Feld-r +0,45 / +0,45, Spearman +0,41 / +0,48, Kreuzvalidierung Simulation +4,6 % / +2,7 %,
 Stärke + Simulation +3,9 % / +2,1 % (Stärke +0,7 %). Gold-Set 12/40, 4/20. Die Simulation hat damit weiter keine
 belastbare Vorhersagekraft für Matchups.
