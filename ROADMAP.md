@@ -39,7 +39,7 @@ Reihenfolge: Stufe 1 und 4 laufen parallel, Stufe 2 danach, Stufe 3 erst, wenn S
 | Regel-Fix L4 + L33: Schlachtfeld-Fähigkeiten (22 Schlachtfelder), Schlachtfeld zufällig aus drei (MAE 21,6 / 21,5 → 20,7 / 21,3) | erledigt (PR #80) | #75 |
 | Regel-Fix L1 (Teil) + kleine Lücken L5, L10, L13–L24, L27, L28, L30, L31, L34–L36 | erledigt (PR #81) | #77 |
 | Regel-Fix L1 Rest: volle Chain mit Priorität | erledigt (PR #83) | #82 |
-| Restliche Lücken L8, L11, L12 (Bot), L29, L32 (Parser), alte Übernahmeregel | in Arbeit | #84 |
+| Restliche Lücken L8, L11, L12 (Bot), L29, L32 (Parser), alte Übernahmeregel | erledigt (PR #85, #99, #106, #108, #111) | #84 |
 | Simulator-Diagnose: 95 % der messbaren Text-Auslöser rufen einen Effekt auf; "Sim zählt nur Might" liegt nicht an fehlenden Auslösern (Lücke: DEATHKNELL, z. B. Scuttle Crab) | erledigt (PR #57) | #56 |
 
 ## Stufe 2: Neue Sets automatisch einlesen
@@ -152,3 +152,5 @@ von mehreren Orten), L29 (Phasen-Auslöser), L32 (Besitzer/Kontrolleur), je eige
 **Stand 18.12./19.12.:** L12 erledigt (PR #106), neue Messbasis `99d94dc`. **Nächster Schritt: #84** (restliche Lücken).
 
 **Stand 18.12./19.12.:** L29 erledigt (PR #108), neue Messbasis `58c7cf7`. **Nächster Schritt: #84** (restliche Lücken).
+
+**Stand 22.12.:** L32 erledigt (PR #111), neue Messbasis `764d573`; damit ist #84 abgeschlossen (L8, L11 Teil, L12, L29, L32). Offen aus der Lückenliste: L46 (ASSAULT/SHIELD zählen nicht zur Might) und die als gering eingestuften L25, L26, L37.

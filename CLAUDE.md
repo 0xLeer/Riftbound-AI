@@ -132,7 +132,8 @@ python scripts/rueckwaertstest.py            # Parser-Stand vor einem Set gegen 
 
 ## Messbasis
 
-Einzige Referenz für Vergleiche: **Commit `58c7cf7`** (Phasen-Auslöser L29, #84 / PR #108, alte Übernahmeregel erfüllt). Messdatei `results/messung_58c7cf7.json`; Vorgänger `99d94dc`
+Einzige Referenz für Vergleiche: **Commit `764d573`** (Kontrollwechsel L32, #84 / PR #111, alte Übernahmeregel erfüllt). Messdatei `results/messung_764d573.json`; Vorgänger `58c7cf7`
+(#84 L29 / PR #108), `99d94dc`
 (#84 L12 / PR #106), `d624865`
 (#84 L11 / PR #99), `58f041f`
 (#84 L8 / PR #85), `ab45687`
@@ -145,7 +146,7 @@ Einzige Referenz für Vergleiche: **Commit `58c7cf7`** (Phasen-Auslöser L29, #8
 (neuer Hash, Messdatei `results/messung_<hash>.json`). `--schnell` (GreedyBot) ist nur Vorprüfung
 und entscheidet nichts.
 
-| Messung (LookaheadBot, 40 Partien, Commit `58c7cf7`) | Seed 1 | Seed 2 |
+| Messung (LookaheadBot, 40 Partien, Commit `764d573`) | Seed 1 | Seed 2 |
 |---|---|---|
 | `matchups.py`: Matchup-r / MAE / Feld-r | +0,25 / 18,6 / +0,45 | +0,22 / 19,8 / +0,45 |
 | `validate.py`: Spearman vs. echte Siegquoten | +0,41 | +0,48 |

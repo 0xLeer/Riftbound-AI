@@ -48,7 +48,7 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L29 | 315.2.a, 316.4, 317.1.a, 390 Phasen- und verzögerte Auslöser | 476–536, `effects.py:540–556` | ~~fehlt~~ behoben | **behoben: Auslöser zu Beginn der Beginning Phase und am Zugende (315.2.a, 317.1.a)** (PR #108, #84) |
 | L30 | 819.1.b–d Quick-Draw im Showdown | 1892–1909, `effects.py:22` | ~~fehlt~~ behoben | **behoben** (auch Jax); Reaction-Timing außerhalb von Showdowns fehlt |
 | L31 | 321, 158.3 kein Cleanup während der Auflösung | 1105, 1221, 1705 | ~~falsch~~ behoben | **behoben**: Tode und Showdowns erst nach der vollständigen Auflösung |
-| L32 | 127, 182, 191.2 Besitzer ≠ Kontrolleur | `Unit.owner` (108) | fehlt | gering |
+| L32 | 127, 182, 191.2 Besitzer ≠ Kontrolleur | `Unit.owner` (108) | ~~fehlt~~ behoben | **behoben: Besitzer und Kontrolleur getrennt, Possession und Hostile Takeover (127, 182, 191.2)** (PR #111, #84) |
 | L33 | 487.5 Schlachtfeld zufällig aus drei | `meta.py:63`, 257 | ~~falsch~~ behoben | **behoben** in PR #80 (#75) |
 | L34 | 811.1.d.2 verdeckter Zauber zielt nur am eigenen Schlachtfeld | 717–723, 1016–1023 | ~~falsch~~ behoben | **behoben** |
 | L35 | 187 Token-Eigenschaften (Bird DEFLECT, Tags) | 46–54, `effects.py:342–344` | ~~falsch~~ behoben | **behoben** |
