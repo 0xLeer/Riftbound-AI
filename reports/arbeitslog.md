@@ -17,6 +17,21 @@ Vorlage:
 
 ---
 
+## 2026-12-22 · #84 / PR #111 · L32: Besitzer und Kontrolleur getrennt (Kontrollwechsel)
+
+- **Ziel:** Lücke L32 (127, 182, 191.2): Die Engine kannte nur einen Eigentümer je Einheit. Karten, die die Kontrolle
+  übernehmen (Possession, Hostile Takeover), waren nicht ausführbar, und eine Einheit ginge sonst beim Tod in den
+  falschen Abfall.
+- **Versucht:** `Unit.besitzer` (nur gesetzt, wenn Besitzer ≠ Kontrolleur) und Property `eigner`; Tod, Bounce,
+  Tuck, Rückkehr, Bounce-all und Blink nutzen den Besitzer. Neuer Effekt `take_control` (recall in die eigene Basis
+  oder bereit am Schlachtfeld; "bis Zugende" gibt am Zugende an den vorigen Kontrolleur zurück, `_kontrolle_zurueck`
+  in `end_turn` nach den Zugende-Auslösern aus L29). Parser-Muster für Possession und Hostile Takeover (eine
+  Parser-Runde). 4 Tests in `tests/test_parser_kontrollwechsel.py`. Alte Übernahmeregel.
+- **Nicht funktioniert:** nichts. Merge-Konflikt mit L29 in `end_turn` aufgelöst (beide Aufrufe bleiben).
+- **Messwerte:** `58c7cf7` → `764d573` (LookaheadBot, 40 Partien): Matchup-r +0,25 / +0,22 → +0,25 / +0,22, MAE 18,6 / 19,8 → 18,6 / 19,8,
+  Feld-r +0,45 / +0,45 → +0,45 / +0,45, Spearman +0,41 / +0,48 → +0,41 / +0,48, Crossval-Skill Simulation +4,6 % / +2,7 % → +4,6 % / +2,7 %,
+  Stärke + Simulation +3,9 % / +2,1 % → +3,9 % / +2,1 %.
+- **Offene Fragen:** keine.
 ## 2026-12-22 · #84 / PR #108 · L29: Phasen-Auslöser (Beginning Phase, Zugende)
 
 - **Ziel:** Lücke L29 (315.2.a, 317.1.a): Auslöser "at the start of your Beginning Phase" und "at the end of your turn"
