@@ -146,7 +146,7 @@ python scripts/rueckwaertstest.py            # Parser-Stand vor einem Set gegen 
 
 ## Messbasis
 
-Einzige Referenz für Vergleiche: **Commit `0eccfaf`** (Regel-Fixes aus dem Sett-Deck L38 bis L40 und Valley of Idols, #101, Übernahmeregel für Regel-Fixes, alte Übernahmeregel ebenfalls erfüllt). Messdatei `results/messung_0eccfaf.json`; Vorgänger `d624865`
+Einzige Referenz für Vergleiche: **Commit `99d94dc`** (Bewegung von mehreren Orten L12, #84 / PR #106, alte Übernahmeregel erfüllt). Messdatei `results/messung_99d94dc.json`; Vorgänger `0eccfaf` (Sett-Fixes #101 auf dem Stand vor L12, erste Messung), `d624865`
 (#84 L11 / PR #99), `58f041f`
 (#84 L8 / PR #85), `ab45687`
 (#82 / PR #83), `cb68c46`
@@ -158,11 +158,11 @@ Einzige Referenz für Vergleiche: **Commit `0eccfaf`** (Regel-Fixes aus dem Sett
 (neuer Hash, Messdatei `results/messung_<hash>.json`). `--schnell` (GreedyBot) ist nur Vorprüfung
 und entscheidet nichts.
 
-| Messung (LookaheadBot, 40 Partien, Commit `0eccfaf`) | Seed 1 | Seed 2 |
+| Messung (LookaheadBot, 40 Partien, Commit `99d94dc`) | Seed 1 | Seed 2 |
 |---|---|---|
-| `matchups.py`: Matchup-r / MAE / Feld-r | +0,24 / 18,5 / +0,44 | +0,23 / 19,7 / +0,46 |
-| `validate.py`: Spearman vs. echte Siegquoten | +0,49 | +0,49 |
-| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +4,2 % / +0,7 % / +3,4 % | +3,8 % / +0,7 % / +3,1 % |
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,26 / 18,6 / +0,46 | +0,22 / 19,8 / +0,45 |
+| `validate.py`: Spearman vs. echte Siegquoten | +0,42 | +0,48 |
+| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +4,7 % / +0,7 % / +4,0 % | +2,8 % / +0,7 % / +2,1 % |
 | `top_decks.py` (Hauptkennzahl Stufe 1, #87): korrekte Kartenplätze der sieben Top-Decks (Tests bisher fürs Sett-Deck) | 67/308 (21,8 %), Sett 32/44; 93/308 mit Test (51 Tests) | |
 | `gold_set.py` (#50): Gold-Karten korrekt, bekannte Sets / Radiance (zurückgehalten) | 12/40 (30 %) / 4/20 (20 %) | |
 | `parser_coverage.py` (Nebenwert, ehrliche Zählung): Turnierlisten / je Karte | 66,8 % / 44,7 % (alte Zählung bei der Umstellung 90,9 % / 63,5 %) | |

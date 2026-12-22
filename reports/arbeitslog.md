@@ -17,6 +17,20 @@ Vorlage:
 
 ---
 
+## 2026-12-22 · #84 / PR #106 · L12: Bewegung mehrerer Einheiten von verschiedenen Orten
+
+- **Ziel:** Lücke L12 (144.3, 144.3.b): Eine Bewegung mehrerer Einheiten zum selben Ziel darf von verschiedenen
+  Orten ausgehen. Basis-Einheiten und GANKING-Einheiten anderer Schlachtfelder konnten nicht gemeinsam angreifen.
+- **Versucht:** Neue Aktion `Move(..., src=MIXED, dst)` je Schlachtfeld: alle bereiten Basis-Einheiten plus alle
+  GANKING-Einheiten anderer Schlachtfelder; `_move` bestimmt die Herkunft je Einheit. 2 Tests in
+  `tests/test_bot_bewegung_mehrere_orte.py`. Nur der LookaheadBot nutzt die neue Aktion (GreedyBot betrachtet nur
+  Bewegungen aus der Basis). Alte Übernahmeregel.
+- **Nicht funktioniert:** nichts. Teilmengen (nur einige Einheiten je Ort) werden nicht angeboten.
+- **Messwerte:** `d624865` → `99d94dc` (LookaheadBot, 40 Partien): Matchup-r +0,26 / +0,21 → +0,26 / +0,22, MAE 18,3 / 19,8 → 18,6 / 19,8,
+  Feld-r +0,46 / +0,45 → +0,46 / +0,45, Spearman +0,43 / +0,48 → +0,42 / +0,48, Crossval-Skill Simulation +5,4 % / +2,3 % → +4,7 % / +2,8 %,
+  Stärke + Simulation +4,6 % / +1,7 % → +4,0 % / +2,1 %.
+- **Offene Fragen:** keine.
+
 ## 2026-12-19 · #101 / PR folgt · Regel-Fixes aus dem Sett-Deck: MIGHTY, AMBUSH, DEPLOY, Valley of Idols
 
 - **Ziel:** die Engine-Fehler beheben, an denen Karten des Sett-Decks im Prüfset (#87) scheiterten, ohne Bausteine
@@ -44,7 +58,6 @@ Vorlage:
   Bausteine der Top-Deck-Karten gelten soll, entscheidet Kemal (offen in `ROADMAP.md`).
 
 ## 2026-12-19 · #87 / PR #100 · Kurswechsel: Ziel, ROADMAP und Prüfset der Top-Decks
-
 - **Ziel:** Kemals Kurswechsel vom 18.12. umsetzen: Ziel und `ROADMAP.md` auf einen Trainingspartner auf
   Profi-Niveau umstellen (Top-Decks regelgetreu, Such-KI, spielbare Oberfläche, Prüfstein echte Matchups) und eine
   Kennzahl für die Regeltreue der Top-Decks schaffen (#87), zuerst für das Sett-Deck.
@@ -77,6 +90,20 @@ Vorlage:
   708), Rengar - Trophy Hunter (Ambush an ein Schlachtfeld nur mit Gegnern, Errata und 822.1.d), Sett - Kingpin,
   Showstopper ("in your base" ignoriert), Pillaged Armory (DEPLOY-Schlachtfeld wählt die Engine selbst statt des
   Spielers, 830.1.b.1, ähnlich L11) und Valley of Idols (L4).
+
+## 2026-12-19 · #84 / PR #99 · L11 (Teil): Abwerfen wählt der Abwerfende
+
+- **Ziel:** Lücke L11 teilweise schließen: Nach 423.1.a wählt der Spieler, der abwirft, die Karten selbst.
+  "Each opponent discards" warf bisher eine zufällige Karte des Gegners ab.
+- **Versucht:** `_fx_opp_discard` wirft die günstigste Karte des Gegners ab, wie `_fx_discard` beim eigenen
+  Abwerfen. Test `tests/test_bot_abwerfen_waehlt_selbst.py` (schlägt auf altem Code fehl). Alte Übernahmeregel.
+- **Nicht funktioniert:** nichts. Der Rest von L11 (Zielwahl per Faustregel, "you may" immer ausgeführt) bleibt
+  offen, weil er echte Bot-Entscheidungen braucht.
+- **Messwerte:** `58f041f` → `d624865` (LookaheadBot, 40 Partien): Matchup-r +0,26 / +0,21 → +0,26 / +0,21, MAE 18,4 / 19,7 → 18,3 / 19,8,
+  Feld-r +0,46 / +0,45 → +0,46 / +0,45, Spearman +0,45 / +0,49 → +0,43 / +0,48, Crossval-Skill Simulation +5,3 % / +2,4 % → +5,4 % / +2,3 %,
+  Stärke + Simulation +4,5 % / +1,8 % → +4,6 % / +1,7 %. Alte Übernahmeregel erfüllt. Messung mit
+  `messung_fortsetzbar.py` (Teilschritte nach Umgebungs-Neustarts fortgesetzt, deterministisch, kein Nachmessen).
+- **Offene Fragen:** übrige Zielwahl (L11 Rest).
 
 ## 2026-12-18 · #84 / PR #85 · L8: Kampfschaden auf die wertvollsten Einheiten
 
