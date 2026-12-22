@@ -61,6 +61,42 @@ Vorlage:
   Stärke + Simulation +4,6 % / +1,7 % → +4,0 % / +2,1 %.
 - **Offene Fragen:** keine.
 
+## 2026-12-19 · #101 / PR #115 · Regel-Fixes aus dem Sett-Deck: MIGHTY, AMBUSH, DEPLOY, Valley of Idols
+
+- **Ziel:** die Engine-Fehler beheben, an denen Karten des Sett-Decks im Prüfset (#87) scheiterten, ohne Bausteine
+  aus #91 vorwegzunehmen.
+- **Versucht:** L38 (478.4, 708, 710): `legal_actions` fragt GANKING über `Game._kw` ab, das die Might vorher berechnet
+  (MIGHTY und Auren von Ausrüstung am Ort waren zwischengespeichert). L39 (822.1.d, Errata Rengar, Trophy Hunter):
+  `showdown_options` bietet AMBUSH auch an Schlachtfeldern mit Gegnern an, wenn die Karte das erlaubt. L40 (830.1.b,
+  830.1.b.1): DEPLOY-Ausrüstung bekommt eine Option je Schlachtfeld. L4 (Rest): Valley of Idols in `battlefields.py`
+  (1 Energie für den Buff, 427.1.b), auch für Token "here" (350.2), nach den Auslösern mit Bedingung beim Ausspielen.
+  14 Tests in `tests/test_regel_sett_deck.py`, 9 davon schlagen auf dem alten Code fehl (die übrigen sind
+  Kontrollfälle). Prüfset-Ratsche `MIN_KORREKT` 54 → 67, vier Karten mehr in `PRUEF_KORREKT`.
+- **Nicht funktioniert:** DEFLECT als MIGHTY sah zuerst nach demselben Fehler aus; ein Test auf altem Code zeigte,
+  dass die Zielwahl die Might schon vorher berechnet. Die Änderung dort wurde zurückgenommen, der Test bleibt als
+  Absicherung. Die erste Fassung von Valley of Idols bufft vor dem Legenden-Haken, so zählte Volibear eine 4er-Einheit
+  als MIGHTY gespielt, und Token lösten nicht aus (Befunde von `code-reviewer` und `regel-pruefer`); behoben vor der
+  Messung, die erste Messung auf `5a8c4c3` wurde dafür abgebrochen, bevor sie Werte lieferte. Offen und als Issues
+  angelegt: L41/L42 (#102), Bot-Ortswahl für DEPLOY-Ausrüstung und TANK-Zwischenspeicher im Bot (#103).
+- **Messwerte:** Prüfset 54/308 → 67/308 (Sett 24/44 → 32/44, Fiora 13/44 → 17/44, Rengar 16/44 → 17/44). Gold-Set
+  12/40, 4/20 unverändert. `messung.py` (LookaheadBot, 40 Partien) `d624865` → `0eccfaf`, Seed 1 / Seed 2:
+  Matchup-r +0,26 → +0,24 / +0,21 → +0,23, MAE 18,3 → 18,5 / 19,8 → 19,7, Feld-r +0,46 → +0,44 / +0,45 → +0,46,
+  Spearman +0,43 → +0,49 / +0,48 → +0,49, Kreuzvalidierung Simulation +5,4 → +4,2 % / +2,3 → +3,8 %, Stärke +
+  Simulation +4,6 → +3,4 % / +1,7 → +3,1 % (Stärke +0,7 %). Alles im Rauschen zwischen den Seeds (~0,05); die alte
+  Übernahmeregel wäre ebenfalls erfüllt. Die Simulation hat weiter keine Vorhersagekraft für Matchups.
+- **Nach dem Merge mit `main` (22.12.):** L12, L29 und L32 (PR #106, #108, #111) ohne Konflikt im Code; Tests,
+  Prüfset (67/308), Gold-Set (12/40, 4/20) und Abdeckung (66,8 % / 45,1 %) wie vorher. Die Messung oben ist die erste
+  und zählt (Stand vor L12); der zusammengeführte Stand ist nicht gemessen, die Messbasis bleibt `764d573`. Die Messung
+  auf `5a8c4c3` wurde abgebrochen, bevor sie Werte lieferte (Code danach geändert, siehe oben), also kein Nachmessen.
+- **Review auf dem zusammengeführten Stand:** kein Fehler im Code von #101. Ergänzt: 3 Tests (L39 im Ablauf eines
+  Showdowns statt nur der Optionen, Valley of Idols zahlt nicht für gebuffte und nicht für verschwundene Einheiten),
+  jetzt 17 Tests, 11 davon rot auf dem alten Code (einer davon, weil die Valley-Funktion dort fehlt). In die Lückenliste:
+  Rest von L38 (DEFLECT in `_waehlbar` ohne Might-Filter, GANKING im L12-Mischzug über `u.kw`), Valley beim
+  Neu-Ausspielen (`_fx_blink`), L42 als klare Abweichung (466.1, 466.2.c.3). Die DEFLECT-Korrektur kommt mit #112, damit
+  der gemessene Code von #101 (`0eccfaf`) unverändert bleibt.
+- **Offene Fragen:** keine. Kemal hat am 22.12. entschieden, dass für diese Sett-Deck-Fixes einmalig die Übernahmeregel
+  für Regel-Fixes gilt (Messung ohne Veto); für weitere Bausteine, Legenden und Schlachtfelder fragt Claude vorher.
+
 ## 2026-12-19 · #87 / PR #100 · Kurswechsel: Ziel, ROADMAP und Prüfset der Top-Decks
 - **Ziel:** Kemals Kurswechsel vom 18.12. umsetzen: Ziel und `ROADMAP.md` auf einen Trainingspartner auf
   Profi-Niveau umstellen (Top-Decks regelgetreu, Such-KI, spielbare Oberfläche, Prüfstein echte Matchups) und eine

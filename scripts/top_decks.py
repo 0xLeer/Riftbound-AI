@@ -43,12 +43,13 @@ MIN_DECKS, MAX_DECKS = 6, 8
 
 # Ratsche für die CI (nach Verbesserungen anheben): korrekte Kartenplätze über alle Top-Decks, gültig für den
 # Datenstand RATSCHE_STAND (siehe datenstand()).
-MIN_KORREKT = 54
+MIN_KORREKT = 67
 RATSCHE_STAND = "c90b96218b79"
-# Diese Karten bestanden beim Ausgangswert alle Tests und dürfen nicht verloren gehen (nach Verbesserungen ergänzen).
-PRUEF_KORREKT = ['Call to Glory', 'First Mate', 'Irresistible Faefolk', 'Kayle - Justified', 'Monastery of Hirana',
-                 'Nidalee - Cat Form', 'Pit Rookie', 'Punch First', 'Ruin Runner', 'Sabotage', 'Sett - The Boss',
-                 'Sunken Temple', 'Vi - Peacekeeper']
+# Diese Karten bestehen alle Tests und dürfen nicht verloren gehen (nach Verbesserungen ergänzen).
+PRUEF_KORREKT = ['Call to Glory', 'Fiora - Victorious', 'First Mate', 'Irresistible Faefolk', 'Kayle - Justified',
+                 'Monastery of Hirana', 'Nidalee - Cat Form', 'Pillaged Armory', 'Pit Rookie', 'Punch First',
+                 'Rengar - Trophy Hunter', 'Ruin Runner', 'Sabotage', 'Sett - The Boss', 'Sunken Temple',
+                 'Valley of Idols', 'Vi - Peacekeeper']
 
 
 # ---------- Top-Decks aus echten Daten ----------
