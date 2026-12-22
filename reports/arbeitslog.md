@@ -17,6 +17,20 @@ Vorlage:
 
 ---
 
+## 2026-12-22 · #84 / PR #106 · L12: Bewegung mehrerer Einheiten von verschiedenen Orten
+
+- **Ziel:** Lücke L12 (144.3, 144.3.b): Eine Bewegung mehrerer Einheiten zum selben Ziel darf von verschiedenen
+  Orten ausgehen. Basis-Einheiten und GANKING-Einheiten anderer Schlachtfelder konnten nicht gemeinsam angreifen.
+- **Versucht:** Neue Aktion `Move(..., src=MIXED, dst)` je Schlachtfeld: alle bereiten Basis-Einheiten plus alle
+  GANKING-Einheiten anderer Schlachtfelder; `_move` bestimmt die Herkunft je Einheit. 2 Tests in
+  `tests/test_bot_bewegung_mehrere_orte.py`. Nur der LookaheadBot nutzt die neue Aktion (GreedyBot betrachtet nur
+  Bewegungen aus der Basis). Alte Übernahmeregel.
+- **Nicht funktioniert:** nichts. Teilmengen (nur einige Einheiten je Ort) werden nicht angeboten.
+- **Messwerte:** `d624865` → `99d94dc` (LookaheadBot, 40 Partien): Matchup-r +0,26 / +0,21 → +0,26 / +0,22, MAE 18,3 / 19,8 → 18,6 / 19,8,
+  Feld-r +0,46 / +0,45 → +0,46 / +0,45, Spearman +0,43 / +0,48 → +0,42 / +0,48, Crossval-Skill Simulation +5,4 % / +2,3 % → +4,7 % / +2,8 %,
+  Stärke + Simulation +4,6 % / +1,7 % → +4,0 % / +2,1 %.
+- **Offene Fragen:** keine.
+
 ## 2026-12-19 · #84 / PR #99 · L11 (Teil): Abwerfen wählt der Abwerfende
 
 - **Ziel:** Lücke L11 teilweise schließen: Nach 423.1.a wählt der Spieler, der abwirft, die Karten selbst.
