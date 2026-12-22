@@ -61,6 +61,40 @@ Vorlage:
   Stärke + Simulation +4,6 % / +1,7 % → +4,0 % / +2,1 %.
 - **Offene Fragen:** keine.
 
+## 2026-12-19 · #87 / PR #100 · Kurswechsel: Ziel, ROADMAP und Prüfset der Top-Decks
+- **Ziel:** Kemals Kurswechsel vom 18.12. umsetzen: Ziel und `ROADMAP.md` auf einen Trainingspartner auf
+  Profi-Niveau umstellen (Top-Decks regelgetreu, Such-KI, spielbare Oberfläche, Prüfstein echte Matchups) und eine
+  Kennzahl für die Regeltreue der Top-Decks schaffen (#87), zuerst für das Sett-Deck.
+- **Versucht:** Top-Decks aus dem Meta-Radar bestimmt (Tier S/A, mindestens 200 echte Partien): Sett, Draven, Fiora,
+  Rek'Sai, Vex, Irelia, Rengar; je Konsens-Liste 44 Kartenplätze (Legende, Champion, 39 Hauptdeck, 3 Schlachtfelder),
+  zusammen 308. Fehlende Bausteine aus den vorläufigen Übersetzungen von #86 nach Kopien in diesen Decks gewichtet und
+  mit dem Effektdaten-Thread aufgeteilt (Bausteine dort als #91; Legenden #89, Schlachtfelder #90, XP/Level #92 und
+  das Prüfset hier). `pruefset/` (Tisch auf Basis von `gold/harness.py`, Legenden und Schlachtfelder einschaltbar) mit
+  51 Verhaltenstests für alle 23 Karten des Sett-Decks; `scripts/top_decks.py` zählt korrekte Kartenplätze und
+  schreibt `results/top_decks_<commit>.md/.json`, `--check` läuft in der CI (Ratsche `MIN_KORREKT` für den Datenstand
+  `RATSCHE_STAND`, `PRUEF_KORREKT` immer, Zeitgrenze je Test). `ROADMAP.md` neu gegliedert, Issues #87 bis #98,
+  Labels der Stufen umbenannt, #43 abgelöst.
+- **Nicht funktioniert:** Der erste Entwurf stellte Bausteine für Top-Deck-Karten unter die Übernahmeregel für
+  Regel-Fixes (Messung ohne Veto). Die automatische Rechteprüfung hat diese Änderung einer Prüfregel ohne Kemals
+  ausdrücklichen Auftrag blockiert; sie steht jetzt als offene Frage in `ROADMAP.md`, bis dahin gilt die alte
+  Übernahmeregel. `regel-pruefer` fand einen falsch aufgebauten Test (Call to Glory: mit 18 Runen ist Buff-Ausgeben
+  keine erzwungene Wahl, jetzt 2 Runen), veraltete Kartentexte (Errata für Sett - The Boss und Rengar - Trophy Hunter)
+  und zu schwache Tests (Kosten nicht geprüft, Kontrollfälle fehlten); alles eingearbeitet. `code-reviewer` fand,
+  dass die erste Ratsche am Datenstand hing (ein Meta-Import hätte die CI rot gemacht) und fehlende Top-Decks still
+  übersprungen wurden; behoben und getestet. Die Galerie schreibt jedes Power-Symbol als "R" und führt Portable
+  Portal als Einheit; echte Symbole stehen in `data/playriftbound-cards.json`.
+- **Messwerte:** keine Änderung an `riftbound/`, deshalb keine Simulationsmessung. Prüfset-Ausgangswert (Engine
+  `d624865`, Datenstand `c90b96218b79`): 54/308 Kartenplätze korrekt (17,5 %), 93/308 mit Test, Sett-Deck 24/44.
+  Vor der Schärfung durch die Regelprüfung waren es 62/308; der Unterschied sind zwei Karten, deren neue Tests echte
+  Engine-Fehler zeigen (Showstopper, Pillaged Armory). Gold-Set unverändert 12/40, 4/20.
+- **Offene Fragen:** Übernahmeregel für Bausteine von Top-Deck-Karten (Kemal). Umgang mit den zwei Top-Deck-Karten,
+  die zurückgehaltene Gold-Karten sind (Battle Preparations, The Good Stuff); bis zur Entscheidung keine gezielten
+  Fixes. Am Sett-Deck scheitern zehn Karten: Trifarian Captain, Rampage, Kinkou Initiate und Portable Portal
+  (Bausteine im Effektdaten-Thread, #91), Fiora - Victorious (MIGHTY-Schlüsselwörter fehlen in den legalen Zügen,
+  708), Rengar - Trophy Hunter (Ambush an ein Schlachtfeld nur mit Gegnern, Errata und 822.1.d), Sett - Kingpin,
+  Showstopper ("in your base" ignoriert), Pillaged Armory (DEPLOY-Schlachtfeld wählt die Engine selbst statt des
+  Spielers, 830.1.b.1, ähnlich L11) und Valley of Idols (L4).
+
 ## 2026-12-19 · #84 / PR #99 · L11 (Teil): Abwerfen wählt der Abwerfende
 
 - **Ziel:** Lücke L11 teilweise schließen: Nach 423.1.a wählt der Spieler, der abwirft, die Karten selbst.

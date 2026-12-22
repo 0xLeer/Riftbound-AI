@@ -24,6 +24,8 @@ jobs:
         run: python scripts/parser_coverage.py --check
       - name: Gold-Kennzahl nicht gesunken (#50)
         run: python scripts/gold_set.py --check
+      - name: Prüfset Top-Decks nicht gesunken (#87)
+        run: python scripts/top_decks.py --check
       - name: Meta-Radar läuft durch (echte Daten)
         run: python scripts/meta_radar.py --legend Sett
 

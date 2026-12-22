@@ -1,13 +1,24 @@
 # Riftbound AI – Projektwissen
 
-Stand: 15.12.2026 · Besitzer: Kemal (GitHub: 0xLeer) · Lokaler Ordner: `Dokumente\riftbound-ai`
+Stand: 19.12.2026 (Abschnitt 1, Ziel); übrige Abschnitte teils vom 15./16.12.2026 · Besitzer: Kemal (GitHub: 0xLeer) · Lokaler Ordner: `Dokumente\riftbound-ai`
 
 ## 1. Ziel
 
-Ein Werkzeug, das zu jedem Set beantwortet:
+Ein Werkzeug, das zu jedem Set aus echten Turnierdaten beantwortet:
 1. Welche Legende/welches Deck hat gegen das aktuelle Meta die höchste Siegchance?
 2. Welche Liste genau, und welche Matchups sind kritisch?
-3. Langfristig: eine Simulation, mit der man Decks testen kann, bevor es echte Daten gibt.
+
+**Neues Ziel seit dem Kurswechsel (Kemal, 18.12.2026):** ein Trainingspartner auf Profi-Niveau für das aktuelle
+Meta. Vertikal statt breit: Zuerst spielt die Engine die Top-Decks des Meta-Radars (S- und A-Tier, heute Sett, Draven,
+Fiora, Rek'Sai, Vex, Irelia, Rengar) Karte für Karte regelgetreu, gemessen am Prüfset (`scripts/top_decks.py`). Dann
+spielt eine Such-KI (ISMCTS, später Self-Play) diese Decks stark, und man kann gegen sie üben. Die Simulation darf
+frühestens dann bei Deck-Empfehlungen mitreden, wenn sie die echten Matchups der Top-Decks trifft (Prüfstein), und erst
+nach Kemals ausdrücklicher Entscheidung. Bis dahin entscheiden nur echte Turnierdaten. Stufen und Ziel-Messwerte: `ROADMAP.md`.
+
+Grund: Die Übersetzung aller Sets in Effektdaten (#86) hat das Gold-Set kaum bewegt (laut Effektdaten-Thread bekannte
+Sets 12/40 unverändert, Radiance 4/20 → 5/20, noch nicht auf `main`), der Engpass sind
+fehlende Engine-Bausteine; Faustregel-Bots kommen nicht auf Profi-Niveau; und im Meta zählen nur ein paar Dutzend
+Decks, nicht rund 1.000 Karten.
 
 ## 2. Aktuelles Ergebnis (Radiance, nach dem Bann vom 23.11.2026)
 
@@ -191,7 +202,8 @@ Lookahead-Messbasis (40 Partien, Seed 1 / 2).
    verliert klar (43 %). Die Gewichte liegen schon in einem lokalen Optimum, nichts zu messen.
 
 Folgerung: Besseres Spiel der Bots bewegt die Matchup-Korrelation nicht über ~0,2. Die Lücke liegt
-eher darin, was die Engine von den Karten versteht (Stufe 2), als darin, wie die Bots spielen.
+eher darin, was die Engine von den Karten versteht (damals Stufe 2, seit dem Kurswechsel Stufe 1), als darin, wie die
+Bots spielen.
 
 **#8 EQUIP-Kosten (16.12.2026): verworfen.** Anlegen kostet 1 Power der Domäne (eine Rune recyceln),
 QUICK-DRAW kostenlos, lose Ausrüstung wird zu Beginn der Hauptphase angelegt. Matchup-r −0,01, MAE
@@ -211,7 +223,7 @@ Reaktive Decks und Decks mit Spezialmechaniken werden unterschätzt (Irelia, Azi
 Textabdeckung erklärt das nicht (Korrelation 0,16). Vermutete Ursachen: Spielweise der Bots
 und fehlende Spezialmechaniken.
 
-**Offene Baustellen (vermutete Wirkung absteigend):**
+**Offene Baustellen (Stand 16.12.2026, vermutete Wirkung absteigend; aktueller Plan in `ROADMAP.md`):**
 1. Bot-Spielweise reaktiver Decks: Ressourcen offen halten, Mehrfachangriffe durch Bereitmachen
 2. Spezialmechaniken: Sand-Soldaten/WEAPONMASTER (Azir), Ausrüstung → Einheit (Orianna),
    Tausch-/Kopiereffekte (Switcheroo, Tideturner, Temporal Breach, Mirror Image)
