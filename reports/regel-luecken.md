@@ -1,6 +1,6 @@
 # Regel-Lücken: engine.py gegen die Core Rules
 
-Stand: 2026-12-17, Abdeckungsprüfung 2026-12-18 · Issue #63 · Regelfassung: `docs/regeln/riftbound-core-rules-2026-10-09.txt`
+Stand: 2026-12-17, Abdeckungsprüfung 2026-12-18, Prüfset der Top-Decks 2026-12-19 · Issue #63 · Regelfassung: `docs/regeln/riftbound-core-rules-2026-10-09.txt`
 (offizielle Core Rules, "Last Updated: 2026-10-09") · Code: `riftbound/engine.py` auf `13f4ffe`
 
 Geprüft vom Subagenten `regel-pruefer` in zwei Durchgängen (A: Aufbau, Runen, Zug, Chain/Showdown,
@@ -20,7 +20,7 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L1 | 325–340 Chains, Priorität | 986–1030 (`_offer_counter`), 991, 1057–1062 | ~~fehlt~~ behoben | **behoben** (#77 PR #81, #82 PR #83): Chain für Zauber und aktivierte Fähigkeiten, auch im Showdown, Antworten in mehreren Stufen, Ziele fest. Rest: ausgelöste Fähigkeiten nicht auf der Chain, Antwortwahl als Mindestentscheidung |
 | L2 | 814.1.c Shield / 807.1.c Assault bei der Tödlichkeit | 1754–1759 (`_lethal`), 1858–1868 (`_assign`), 1870–1877 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
 | L3 | 191.3.a Zielwahl; Ziele auch in der Basis | 1075–1083 (`_enemy_targets`), 1176–1178, 806–825 | ~~falsch~~ behoben | **behoben** in #70 (Regel-Fix-PR) |
-| L4 | 170.8–170.10, 190.6 Schlachtfeld-Fähigkeiten | 166–172, 257, 291 (`Battlefield.card` nie gelesen) | ~~fehlt~~ Teil behoben | **teilweise behoben** in PR #80 (#75): 22 Schlachtfelder (ca. 2/3 der Schlachtfeld-Plätze in Turnierlisten) in `riftbound/battlefields.py`; übrige ohne Wirkung |
+| L4 | 170.8–170.10, 190.6 Schlachtfeld-Fähigkeiten | 166–172, 257, 291 (`Battlefield.card` nie gelesen) | ~~fehlt~~ Teil behoben | **teilweise behoben** in PR #80 (#75): 22 Schlachtfelder (ca. 2/3 der Schlachtfeld-Plätze in Turnierlisten) in `riftbound/battlefields.py`, dazu Valley of Idols aus dem Sett-Deck (#87, 19.12.2026); übrige ohne Wirkung |
 | L5 | 806.1.c.2 / 813.1.c.2 Fähigkeiten mit ACTION/REACTION im Showdown | 739–754 (`ability_actions`), 1839–1856 | ~~fehlt~~ behoben | **behoben** in PR #81 (#77); Wirkung gering, weil der Parser kaum ACTION/REACTION-Fähigkeiten mit Effekt erkennt (nur Azir) |
 | L6 | 719.5, 459.1 Ausrüstung bleibt beim Tod der Einheit | 1751 (`_kill`), 1198, 1486, 1496, 1513, 1619 | ~~falsch~~ behoben | **behoben** in #70 (Regel-Fix-PR) |
 | L7 | 468.3.a/d Kampf gewonnen nur bei alleinigem Überleben | 1904–1907 | ~~falsch~~ behoben | **behoben** in PR #68 (#65), von Kemal trotz Übernahmeregel übernommen |
@@ -54,6 +54,11 @@ Regelzitat, fehlschlagender Test, Gold-Set nicht schlechter, Messwerte berichtet
 | L35 | 187 Token-Eigenschaften (Bird DEFLECT, Tags) | 46–54, `effects.py:342–344` | ~~falsch~~ behoben | **behoben** |
 | L36 | 831 Disarm | `effects.py:23–24` | ~~fehlt~~ behoben | **behoben**; verliehenes DISARM ("Your Mechs have DISARM") fehlt (Parser) |
 | L37 | 107.3.f, 128 verdeckte Karten privat (Bot-Ebene) | `determinize` 306–313 | falsch | gering |
+| L38 | 478.4, 708, 710 MIGHTY-Schlüsselwörter nach aktueller Might | `Unit.kw` (`mighty` zwischengespeichert), `legal_actions` (Ganker) | ~~falsch~~ behoben | **behoben** (Prüfset Sett-Deck, #87): GANKING aus "While I'm MIGHTY" gilt sofort und endet sofort (Fiora, Victorious), ebenso GANKING aus "Friendly units here have" an Ausrüstung (Portable Portal) |
+| L39 | 822.1.d AMBUSH als Verb (Errata Rengar, Trophy Hunter) | `showdown_options` | ~~falsch~~ behoben | **behoben** (#87): im Showdown an ein Schlachtfeld mit Gegnern, auch ohne eigene Einheiten |
+| L40 | 830.1.b, 830.1.b.1 DEPLOY an jedes Schlachtfeld, Wahl des Spielers | `legal_actions` (eine Option, Ort wählte `_deploy_spot`) | ~~vereinfacht~~ behoben | **behoben** (#87): je Schlachtfeld eine Option |
+| L41 | 822.1.b AMBUSH im Showdown an andere Schlachtfelder mit eigenen Einheiten | `showdown_options` (nur das Showdown-Feld) | unklar | zu prüfen (#102) |
+| L42 | 466 Kampf nach einem Showdown ohne Kampf (Einheit per AMBUSH hineingespielt) | `_showdown_ablauf`, `_combat` (`kampf=False`) | unklar | zu prüfen (#102): Kampfschaden ohne Bezeichnungen und ohne attack/defend-Auslöser; betrifft Rengar - Trophy Hunter |
 | L46 | 807.1.c, 814.1.c, 709 ASSAULT/SHIELD-Bonus zählt nicht zur Might | `might()` 450–478, `combat_might` 2387 | falsch | offen: Bonus nur in `combat_might`; Einheit wird dadurch nicht MIGHTY, "becomes Mighty" und "While I'm MIGHTY" (Fiora) greifen nicht (gemeldet aus #89) |
 
 ## Details
@@ -222,6 +227,40 @@ Die Zeilennummern in L5, L9, L13–L25 stammen vom Stand `13f4ffe` und haben sic
 - **L35** (187.7 u. a.): Bird-Token ohne DEFLECT, Sprite mit falschem Tag, Sand Soldier ohne Shurima.
 - **L36** (831.1.d): DISARM ("When I attack, give an enemy unit here −X") fehlt (Radiance-Karten).
 - **L37** (107.3.f, 128): `determinize` mischt verdeckte Karten nicht neu; der LookaheadBot sieht sie.
+
+## Prüfset der Top-Decks (19.12.2026, #87)
+
+Die Verhaltenstests des Prüfsets (`pruefset/karten.py`, je Karte des Sett-Decks laut Kartentext) haben drei neue
+Lücken gezeigt, die keine einzelne Karte betreffen, sondern Engine-Regeln:
+- **L38** (478.4 mit dem Beispiel Fiora, Victorious; 708, 710): `Unit.kw` liest MIGHTY aus dem Feld `mighty`, das nur
+  `Game.might()` setzt. `legal_actions` fragte GANKING ab, ohne die Might vorher zu berechnen: eine gerade gebuffte
+  Fiora, Victorious (4 + 1) bekam keinen GANKING-Zug, eine nicht mehr mächtige behielt ihn. DEFLECT und SHIELD waren
+  nicht betroffen, weil Zielwahl und Kampf die Might vorher berechnen. Derselbe Zwischenspeicher (`aura_kw`) galt für
+  "Friendly units here have GANKING." an Ausrüstung am Ort der Einheit (Portable Portal): auch das wirkte im Bewegungszug
+  erst nach einer Might-Berechnung. Test: `tests/test_regel_sett_deck.py`.
+- **L39** (822.1.d, Errata Rengar, Trophy Hunter: "I can [Ambush] to a battlefield where there are enemy units, even if
+  you don't have units there"): `showdown_options` bot AMBUSH nur an Schlachtfeldern mit eigenen Einheiten an. Die
+  Hauptphase war schon richtig (`play_to_enemy_bf`). Die Kartendaten tragen noch den gedruckten Text; die Errata
+  ändert die Wirkung in der Engine nicht weiter. Achtung: `effects.py` erkennt nur den gedruckten Wortlaut ("can be
+  played to a battlefield where there are enemy units"). Kommt der Errata-Wortlaut ("I can [Ambush] to a battlefield
+  ...") in die Kartendaten, entfällt die Erlaubnis ohne Fehlermeldung; dann den Parser bzw. `data/effekte` anpassen.
+- **L40** (830.1.b, 830.1.b.1): DEPLOY-Ausrüstung (Pillaged Armory) bekam in `legal_actions` nur eine Option ohne
+  Ort, `_deploy_spot` wählte das Schlachtfeld selbst. Jetzt eine Option je Schlachtfeld, auch an offene und von
+  Gegnern besetzte (830.1.b.1); ein gewähltes Ziel hielt die Engine schon ein. Rest: reaktiv gespielte
+  DEPLOY-Ausrüstung ohne Ziel landet am Kampf-Schlachtfeld (betrifft Pillaged Armory nicht). Den Ort wählt jetzt der Bot;
+  `GreedyBot.value` bewertet ihn wie bei Einheiten (Folge-Issue #103).
+- **L4 (Rest):** Valley of Idols ("When a player plays a unit here, they may pay [1] to [Buff] it", 427.1.b) hatte keine
+  Wirkung. Umgesetzt in `battlefields.on_unit_played`: wer dort eine Einheit spielt, auch ein Token "here" (350.2), zahlt
+  1 Energie für den Buff, wenn die Einheit noch im Spiel ist, noch keinen Buff hat und die Energie reicht ("they" ist der
+  spielende Spieler, 190.6.c; Faustregel für "may" wie bei den übrigen Schlachtfeldern). Der Buff kommt nach den
+  Auslösern, deren Bedingung den Stand beim Ausspielen prüft (Volibear "When you play a MIGHTY unit"); die Reihenfolge
+  gleichzeitiger Auslöser ist fest statt gewählt (383.3.d). Reste: das Token aus der Legende LeBlanc wird ohne diesen
+  Haken an das Schlachtfeld gelegt, und "becomes Mighty" (Fiora, Grand Duelist) prüft die Engine nur beim Ausspielen,
+  nicht nach einem späteren Buff (beides #89).
+- **L41, L42 (offen, zu prüfen, #102):** `regel-pruefer` und `code-reviewer` fanden zwei unklare Stellen. AMBUSH bietet im
+  Showdown nur das Showdown-Schlachtfeld an; nach 822.1.b wäre jedes Schlachtfeld mit eigenen Einheiten möglich (L41).
+  Wird in einen Showdown ohne Kampf eine Einheit per AMBUSH hineingespielt (jetzt öfter: Rengar), rechnet `_combat`
+  danach Kampfschaden ohne Bezeichnungen und ohne attack/defend-Auslöser (L42, gegen 466 prüfen).
 
 **Reihenfolge danach (nach vermuteter Wirkung):** L1 und L4 (in Arbeit, mit L29 und L33), L5 + L30, L10,
 L8, L27, L28, L11, L36, L12–L14, L24, dann die geringen.
