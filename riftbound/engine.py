@@ -253,6 +253,9 @@ class Hide:
     bf: int
 
 
+MIXED = -2   # Move.src: Einheiten von verschiedenen Orten (144.3.b, L12)
+
+
 @dataclass(frozen=True)
 class Move:
     unit_ids: tuple[int, ...]
@@ -807,6 +810,14 @@ class Game:
                 for j in range(len(self.battlefields)):
                     if j != i and gankers:
                         actions.append(Move(tuple(u.uid for u in gankers), i, j))
+        # 144.3/144.3.b: eine Bewegung mehrerer Einheiten von verschiedenen Orten zum selben Ziel (L12):
+        # Basis-Einheiten zusammen mit GANKING-Einheiten anderer Schlachtfelder
+        for i in range(len(self.battlefields)):
+            fremd = [u for j, bf in enumerate(self.battlefields) if j != i
+                     for u in bf.units_of(p) if not u.exhausted and not u.cant_move
+                     and (u.kw("GANKING") or battlefields.ganking(self, j))]
+            if fremd and (ready_base or len({self.location(u) for u in fremd}) > 1):
+                actions.append(Move(tuple(u.uid for u in ready_base + fremd), MIXED, i))
         return actions
 
     def _ability_sources(self, p: int):
@@ -1341,9 +1352,10 @@ class Game:
         units = [self.find_unit(uid)[0] for uid in action.unit_ids]
         for u in units:
             assert not u.exhausted and u.owner == p
+            src = self.location(u) if action.src == MIXED else action.src   # 144.3.b: Herkunft je Einheit
             u.exhausted = True
-            self._trigger(u, "move_from", loc=action.src)
-            (ps.base if action.src == -1 else self.battlefields[action.src].units).remove(u)
+            self._trigger(u, "move_from", loc=src)
+            (ps.base if src == -1 else self.battlefields[src].units).remove(u)
         if action.dst == -1:
             ps.base.extend(units)
             return
