@@ -112,7 +112,7 @@ Erst danach, und nur nach Kemals ausdrücklicher Entscheidung, dürfen Simulatio
 Listen-Empfehlungen mitbestimmen (Deck-Optimierer).
 **Ziel-Messwert Meta-Radar:** Erwartete Siegquote eines Stands sagt die echten Siegquoten des nächsten Stands mit
 Rangkorrelation **≥ 0,6** voraus; ein Update dauert **≤ 30 Min.** inkl. Exporte.
-**Stand Prüfstein (alle 165 Matchups, Messbasis `d624865`):** Stärke + Simulation +4,6 % / +1,7 % gegen Stärke
+**Stand Prüfstein (alle 165 Matchups, Messbasis `0eccfaf`):** Stärke + Simulation +3,4 % / +3,1 % gegen Stärke
 +0,7 % (Teilwert nur für Top-Deck-Matchups folgt mit #98).
 
 | Aufgabe | Status | Issue |
@@ -142,10 +142,10 @@ neuen Stufen aufgegangen. Ergebnisse im Einzelnen: `reports/arbeitslog.md`, `PRO
 | Meta-Radar, Archiv `data/history/`, Skill `meta-update`, Konsens-Listen, Empfehlung Sett | PR #1 |
 | Parser-Abdeckung je Karte auf 80 % (#43): abgelöst durch Gold-Set (#50) und Effektdaten (#86) | #43 |
 
-**Messbasis aktuell** (`d624865`, L11 / PR #99, LookaheadBot, 40 Partien, Seed 1 / 2): Matchup-r +0,26 / +0,21,
-MAE 18,3 / 19,8, Feld-r +0,46 / +0,45, Spearman +0,43 / +0,48, Kreuzvalidierung Simulation +5,4 % / +2,3 %,
-Stärke + Simulation +4,6 % / +1,7 % (Stärke +0,7 %). Gold-Set 12/40, 4/20. Die Simulation hat damit weiter keine
-belastbare Vorhersagekraft für Matchups.
+**Messbasis aktuell** (`0eccfaf`, Sett-Deck-Regel-Fixes #101, LookaheadBot, 40 Partien, Seed 1 / 2): Matchup-r
++0,24 / +0,23, MAE 18,5 / 19,7, Feld-r +0,44 / +0,46, Spearman +0,49 / +0,49, Kreuzvalidierung Simulation +4,2 % /
++3,8 %, Stärke + Simulation +3,4 % / +3,1 % (Stärke +0,7 %). Gold-Set 12/40, 4/20. Die Simulation hat damit weiter
+keine belastbare Vorhersagekraft für Matchups.
 
 ## Nächster Schritt
 

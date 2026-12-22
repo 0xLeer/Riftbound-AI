@@ -146,7 +146,8 @@ python scripts/rueckwaertstest.py            # Parser-Stand vor einem Set gegen 
 
 ## Messbasis
 
-Einzige Referenz für Vergleiche: **Commit `d624865`** (Abwerfen wählt der Abwerfende L11, #84 / PR #99, alte Übernahmeregel erfüllt). Messdatei `results/messung_d624865.json`; Vorgänger `58f041f`
+Einzige Referenz für Vergleiche: **Commit `0eccfaf`** (Regel-Fixes aus dem Sett-Deck L38 bis L40 und Valley of Idols, #101, Übernahmeregel für Regel-Fixes, alte Übernahmeregel ebenfalls erfüllt). Messdatei `results/messung_0eccfaf.json`; Vorgänger `d624865`
+(#84 L11 / PR #99), `58f041f`
 (#84 L8 / PR #85), `ab45687`
 (#82 / PR #83), `cb68c46`
 (#77 / PR #81), `10a0bd6`
@@ -157,14 +158,14 @@ Einzige Referenz für Vergleiche: **Commit `d624865`** (Abwerfen wählt der Abwe
 (neuer Hash, Messdatei `results/messung_<hash>.json`). `--schnell` (GreedyBot) ist nur Vorprüfung
 und entscheidet nichts.
 
-| Messung (LookaheadBot, 40 Partien, Commit `d624865`) | Seed 1 | Seed 2 |
+| Messung (LookaheadBot, 40 Partien, Commit `0eccfaf`) | Seed 1 | Seed 2 |
 |---|---|---|
-| `matchups.py`: Matchup-r / MAE / Feld-r | +0,26 / 18,3 / +0,46 | +0,21 / 19,8 / +0,45 |
-| `validate.py`: Spearman vs. echte Siegquoten | +0,43 | +0,48 |
-| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +5,4 % / +0,7 % / +4,6 % | +2,3 % / +0,7 % / +1,7 % |
-| `top_decks.py` (Hauptkennzahl Stufe 1, #87): korrekte Kartenplätze der sieben Top-Decks (Tests bisher fürs Sett-Deck) | 54/308 (17,5 %), Sett 24/44; 93/308 mit Test (51 Tests) | |
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,24 / 18,5 / +0,44 | +0,23 / 19,7 / +0,46 |
+| `validate.py`: Spearman vs. echte Siegquoten | +0,49 | +0,49 |
+| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +4,2 % / +0,7 % / +3,4 % | +3,8 % / +0,7 % / +3,1 % |
+| `top_decks.py` (Hauptkennzahl Stufe 1, #87): korrekte Kartenplätze der sieben Top-Decks (Tests bisher fürs Sett-Deck) | 67/308 (21,8 %), Sett 32/44; 93/308 mit Test (51 Tests) | |
 | `gold_set.py` (#50): Gold-Karten korrekt, bekannte Sets / Radiance (zurückgehalten) | 12/40 (30 %) / 4/20 (20 %) | |
-| `parser_coverage.py` (Nebenwert, ehrliche Zählung): Turnierlisten / je Karte | 66,3 % / 44,5 % (alte Zählung 90,9 % / 63,5 %) | |
+| `parser_coverage.py` (Nebenwert, ehrliche Zählung): Turnierlisten / je Karte | 66,8 % / 44,7 % (alte Zählung bei der Umstellung 90,9 % / 63,5 %) | |
 
 Die Simulation hat keine Vorhersagekraft für Matchups: kreuzvalidiert kaum besser als pauschal 50 %.
 

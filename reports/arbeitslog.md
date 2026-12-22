@@ -35,7 +35,11 @@ Vorlage:
   Messung, die erste Messung auf `5a8c4c3` wurde dafür abgebrochen, bevor sie Werte lieferte. Offen und als Issues
   angelegt: L41/L42 (#102), Bot-Ortswahl für DEPLOY-Ausrüstung und TANK-Zwischenspeicher im Bot (#103).
 - **Messwerte:** Prüfset 54/308 → 67/308 (Sett 24/44 → 32/44, Fiora 13/44 → 17/44, Rengar 16/44 → 17/44). Gold-Set
-  12/40, 4/20 unverändert. `messung.py` gegen `d624865`: folgt.
+  12/40, 4/20 unverändert. `messung.py` (LookaheadBot, 40 Partien) `d624865` → `0eccfaf`, Seed 1 / Seed 2:
+  Matchup-r +0,26 → +0,24 / +0,21 → +0,23, MAE 18,3 → 18,5 / 19,8 → 19,7, Feld-r +0,46 → +0,44 / +0,45 → +0,46,
+  Spearman +0,43 → +0,49 / +0,48 → +0,49, Kreuzvalidierung Simulation +5,4 → +4,2 % / +2,3 → +3,8 %, Stärke +
+  Simulation +4,6 → +3,4 % / +1,7 → +3,1 % (Stärke +0,7 %). Alles im Rauschen zwischen den Seeds (~0,05); die alte
+  Übernahmeregel wäre ebenfalls erfüllt. Die Simulation hat weiter keine Vorhersagekraft für Matchups.
 - **Offene Fragen:** Für Regel-Fixes gilt die Übernahmeregel für Regel-Fixes (Messung ohne Veto); ob sie auch für
   Bausteine der Top-Deck-Karten gelten soll, entscheidet Kemal (offen in `ROADMAP.md`).
 
