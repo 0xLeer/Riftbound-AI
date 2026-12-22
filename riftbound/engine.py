@@ -1468,8 +1468,8 @@ class Game:
     def _fx_opp_discard(self, p, prm, bf, me):
         ps = self.players[1 - p]
         for _ in range(prm["n"]):
-            if ps.hand:
-                c = self.rng.choice(ps.hand)
+            if ps.hand:   # 423.1.a: der Abwerfende wählt selbst (L11): seine günstigste Karte, wie bei _fx_discard
+                c = min(ps.hand, key=lambda c: c.energy + c.power)
                 ps.hand.remove(c)
                 ps.trash.append(c)
 
