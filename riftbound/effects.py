@@ -128,6 +128,12 @@ def _p(m): return ("noop", {})      # Hostile Takeover: Rückgabe am Zugende üb
 @pat(r"ready up to (\d+) runes")
 def _p(m): return ("ready_runes", {"n": int(m[1])})
 
+@pat(r"^ready (\d+) (?:friendly )?runes$")             # Annie (L29)
+def _p(m): return ("ready_runes", {"n": int(m[1])})
+
+@pat(r"^recycle (\d+) from your trash$")               # Dr. Mundo (L29)
+def _p(m): return ("recycle_trash", {"n": int(m[1])})
+
 @pat(r"do\s+this (\d+) times?: deal (\d+) to a unit(?: at a battlefield)?")
 def _p(m): return ("damage", {"n": int(m[2]), "count": int(m[1]), "who": "enemy", **_bf(m)})
 
@@ -557,6 +563,7 @@ KEYWORD_COST_LINE = re.compile(r"^(?:spend \d+ xp|equip [\dR]+|[\dR]+(?: (?:or|/
                                r"[\dR]+ or exhaust a friendly unit)\.?$", re.I)
 
 TRIGGERS = [
+    (r"^when you play (?:me|this) or at the start of your beginning phase,?", ["play", "beginning"]),   # L29
     (r"^when you play me or i attack,?", ["play", "attack"]),
     (r"^when you play this or when you conquer here,?", ["play", "conquer"]),
     (r"^when you play (?:me|this)(?: from face down)?(?: on your turn)?(?: to a battlefield)?,?", ["play"]),
@@ -574,7 +581,11 @@ TRIGGERS = [
     (r"^when a combat that i was in ends,?", ["combat_end"]),
     (r"^when i become empowered,?", ["empowered"]),
     (r"^when this leaves the board,?", ["death"]),
+    # Phasen-Auslöser (315.2.a, 317.1.a, 390; L29). Bedingte Sätze bleiben ohne Wirkung (siehe script_for).
+    (r"^at the start of your beginning phase,?", ["beginning"]),
+    (r"^at the end of your turn,?", ["end_turn"]),
 ]
+PHASE_EVENTS = {"beginning", "end_turn"}
 
 
 @lru_cache(maxsize=None)
@@ -769,6 +780,7 @@ def script_for(card: Card) -> Script:
         clean = re.sub(r"Banish (a|a friendly) unit, then (?:its owner )?plays? it to (the same location|any battlefield|base), "
                        r"ignoring its cost", lambda m: f"blink {m[1].lower()} unit to {m[2]}", clean, flags=re.I)
         prelude = None      # "Choose a unit." – Zielwahl, deren Wirkung im nächsten Satz steht
+        phase_effs, phase_fehl = {}, False   # L29: Phasen-Auslöser nur, wenn die ganze Zeile verstanden ist
         for sentence in re.split(r"(?<=[.!])\s+|\.$|, then ", clean):
             if_paid = bool(re.match(r"(?:you may )?if you paid the additional cost", sentence.strip(), re.I))
             sentence_orig = sentence.strip()
@@ -815,12 +827,20 @@ def script_for(card: Card) -> Script:
                     sc.unparsed.insert(len(sc.unparsed) - 1, prelude)
                 sc.saetze.append({"satz": prelude, "streng": streng, "arten": [], "statisch": []})
                 prelude = None
+            if not ok or bedingung_weg or _teiltreffer(rest):
+                phase_fehl = True       # L29: ein Satz nicht (vollständig) verstanden
             for ev in events:
-                if ev != "static":
+                if ev in PHASE_EVENTS:
+                    phase_effs.setdefault(ev, []).extend(e for e in effs if e[0] != "noop")
+                elif ev != "static":
                     sc.triggers.setdefault(ev, []).extend(e for e in effs if e[0] != "noop")
         if prelude is not None:
             sc.unparsed.append(prelude)
             sc.saetze.append({"satz": prelude, "streng": False, "arten": [], "statisch": []})
+            phase_fehl = True
+        if not phase_fehl:
+            for ev, effs in phase_effs.items():
+                sc.triggers.setdefault(ev, []).extend(effs)
     if "Spell" in card.card_type and sc.counter is not None:
         sc.triggers.setdefault("resolve", [])
     for ab in [a for a in sc.abilities if a.get("sacrifice")]:

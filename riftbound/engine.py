@@ -260,6 +260,9 @@ class Hide:
     bf: int
 
 
+MIXED = -2   # Move.src: Einheiten von verschiedenen Orten (144.3.b, L12)
+
+
 @dataclass(frozen=True)
 class Move:
     unit_ids: tuple[int, ...]
@@ -552,6 +555,7 @@ class Game:
         for g in [g for g in self.players[p].gear if g.script.static.get("temporary")]:
             self._remove_gear(p, g)
         battlefields.beginning_phase(self)        # L4: Schlachtfeld-Auslöser vor dem Werten
+        self._phasen_ausloeser(p, "beginning")    # L29: "At the start of your Beginning Phase" (315.2.a)
         for i, bf in enumerate(self.battlefields):
             if bf.controller == p and bf.units_of(p) and self.winner is None:
                 if not self._score(p, i, "hält"):
@@ -571,6 +575,7 @@ class Game:
         self._umkaempft_pruefen()                 # Ankünfte durch Auslöser der Beginning Phase (L28)
 
     def end_turn(self) -> None:
+        self._phasen_ausloeser(self.active, "end_turn")   # L29: "At the end of your turn" (317.1.a)
         self._kontrolle_zurueck()                 # L32: "Lose control of that unit and recall it at end of turn"
         for q in (0, 1):
             battlefields.end_of_turn(self, q)
@@ -813,6 +818,14 @@ class Game:
                 for j in range(len(self.battlefields)):
                     if j != i and gankers:
                         actions.append(Move(tuple(u.uid for u in gankers), i, j))
+        # 144.3/144.3.b: eine Bewegung mehrerer Einheiten von verschiedenen Orten zum selben Ziel (L12):
+        # Basis-Einheiten zusammen mit GANKING-Einheiten anderer Schlachtfelder
+        for i in range(len(self.battlefields)):
+            fremd = [u for j, bf in enumerate(self.battlefields) if j != i
+                     for u in bf.units_of(p) if not u.exhausted and not u.cant_move
+                     and (u.kw("GANKING") or battlefields.ganking(self, j))]
+            if fremd and (ready_base or len({self.location(u) for u in fremd}) > 1):
+                actions.append(Move(tuple(u.uid for u in ready_base + fremd), MIXED, i))
         return actions
 
     def _ability_sources(self, p: int):
@@ -1349,9 +1362,10 @@ class Game:
         units = [self.find_unit(uid)[0] for uid in action.unit_ids]
         for u in units:
             assert not u.exhausted and u.owner == p
+            src = self.location(u) if action.src == MIXED else action.src   # 144.3.b: Herkunft je Einheit
             u.exhausted = True
-            self._trigger(u, "move_from", loc=action.src)
-            (ps.base if action.src == -1 else self.battlefields[action.src].units).remove(u)
+            self._trigger(u, "move_from", loc=src)
+            (ps.base if src == -1 else self.battlefields[src].units).remove(u)
         if action.dst == -1:
             ps.base.extend(units)
             return
@@ -1476,8 +1490,8 @@ class Game:
     def _fx_opp_discard(self, p, prm, bf, me):
         ps = self.players[1 - p]
         for _ in range(prm["n"]):
-            if ps.hand:
-                c = self.rng.choice(ps.hand)
+            if ps.hand:   # 423.1.a: der Abwerfende wählt selbst (L11): seine günstigste Karte, wie bei _fx_discard
+                c = min(ps.hand, key=lambda c: c.energy + c.power)
                 ps.hand.remove(c)
                 ps.trash.append(c)
 
@@ -1536,6 +1550,11 @@ class Game:
             u.owner, u.kontrolle_zurueck = u.kontrolle_zurueck, None
             u.besitzer = None if eigner == u.owner else eigner
             self.players[u.owner].base.append(u)
+    def _fx_recycle_trash(self, p, prm, bf, me):
+        """"Recycle N from your trash": N Karten aus dem Abfall unter das Deck (älteste zuerst)."""
+        ps = self.players[p]
+        for _ in range(min(prm["n"], len(ps.trash))):
+            ps.library.insert(0, ps.trash.pop(0))       # unter das Deck (Oberseite = Listenende)
 
     def _fx_ready_runes(self, p, prm, bf, me):
         for r in [r for r in self.players[p].runes if r.exhausted][:prm["n"]]:
@@ -2093,6 +2112,24 @@ class Game:
             return (bool(b.units_of(p)), b.controller == p, -len(b.units_of(1 - p)))
         return max(range(len(self.battlefields)), key=score)
 
+    def _phasen_ausloeser(self, p: int, event: str) -> None:
+        """Phasen-Auslöser eigener Einheiten (samt angehängter Ausrüstung) und freier Ausrüstung (L29)."""
+        if self.winner is not None:
+            return
+        for u in list(self.all_units(p)):
+            if self.winner is not None:
+                return
+            if any(x is u for x in self.all_units(p)):
+                self._trigger(u, event, loc=self.location(u))
+        for g in [g for g in self.players[p].gear if g.script.on(event)]:
+            if self.winner is not None:
+                return
+            prev, self._src_gear = self._src_gear, g
+            try:
+                self._resolve(p, g.script.on(event), source=g.card, combat_bf=g.loc if g.loc >= 0 else None)
+            finally:
+                self._src_gear = prev
+
     def _gear_trigger(self, p: int, event: str, loc: int) -> None:
         """Auslöser von DEPLOY-Ausrüstung an einem Schlachtfeld ("When you hold here" ...)."""
         for g in [g for g in self.players[p].gear if g.loc == loc and g.script.on(event)]:
@@ -2339,16 +2376,51 @@ class Game:
         Ohne Rolle (Effekte außerhalb des Kampfs) zählt die normale Might."""
         def zaeh(u: Unit) -> int:
             return self.might(u) if attacking is None else self.combat_might(u, attacking)
-        order = sorted(targets, key=lambda u: (u.has("damage_last"), not u.kw("TANK"), u.has("backline"),
-                                               zaeh(u) - u.damage))
-        for u in order:
+        def toedlich(u: Unit) -> int:
+            return 1 if getattr(self, "decree", False) or self._deathtouch(1 - u.owner) \
+                else max(1, zaeh(u) - u.damage + u.prevent)
+
+        # Reihenfolge der Gruppen ist Regel (TANK zuerst 815, Backline/"last" zuletzt); innerhalb einer Gruppe
+        # wählt der Spieler (467.2.c, L8): die Einheiten, deren Tod zusammen am meisten Wert hat.
+        def gruppe(u: Unit):
+            return (u.has("damage_last"), not u.kw("TANK"), u.has("backline"))
+        for g in sorted({gruppe(u) for u in targets}):
             if total <= 0:
                 break
-            lethal = 1 if getattr(self, "decree", False) or self._deathtouch(1 - u.owner) \
-                else max(1, zaeh(u) - u.damage + u.prevent)
-            dealt = min(total, lethal)
-            u.damage += dealt
-            total -= dealt
+            us = [u for u in targets if gruppe(u) == g]
+            wahl = self._beste_tode(us, total, toedlich)
+            for u in wahl:
+                n = toedlich(u)
+                u.damage += n
+                total -= n
+            rest = [u for u in us if u not in wahl]
+            if rest:                                  # 467.2.c.3: Rest an eine Einheit dieser Gruppe, dann fertig
+                if total > 0:
+                    max(rest, key=lambda u: u.value).damage += total
+                total = 0
+
+    @staticmethod
+    def _beste_tode(us: list, total: int, toedlich) -> list:
+        """Teilmenge mit tödlichem Schaden <= total und größtem Gesamtwert (Gleichstand: mehr Einheiten,
+        dann weniger verbrauchter Schaden). Bei sehr vielen Einheiten wie bisher die kleinsten zuerst."""
+        kosten = [toedlich(u) for u in us]
+        if len(us) > 8:
+            wahl, rest = [], total
+            for u, k in sorted(zip(us, kosten), key=lambda x: x[1]):
+                if k <= rest:
+                    wahl.append(u)
+                    rest -= k
+            return wahl
+        best, best_key = [], (0.0, 0, 0)
+        for maske in range(1, 1 << len(us)):
+            summe = sum(kosten[i] for i in range(len(us)) if maske >> i & 1)
+            if summe > total:
+                continue
+            teil = [us[i] for i in range(len(us)) if maske >> i & 1]
+            key = (sum(u.value for u in teil), len(teil), -summe)
+            if key > best_key:
+                best, best_key = teil, key
+        return best
 
     def combat_power(self, u: Unit, attacking: bool) -> int:
         """Ausgeteilter Kampfschaden: gestunnte Einheiten teilen keinen aus (424.1.b)."""
