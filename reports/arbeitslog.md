@@ -17,6 +17,21 @@ Vorlage:
 
 ---
 
+## 2026-12-22 · #84 / PR #108 · L29: Phasen-Auslöser (Beginning Phase, Zugende)
+
+- **Ziel:** Lücke L29 (315.2.a, 317.1.a): Auslöser "at the start of your Beginning Phase" und "at the end of your turn"
+  wurden weder erkannt noch ausgeführt.
+- **Versucht:** Parser: TRIGGERS für "when you play me or at the start of your beginning phase", "at the start of your
+  beginning phase" und "at the end of your turn" (Ereignisse `beginning`, `end_turn`); Muster "ready N runes" und
+  "recycle N from your trash". Phasen-Effekte werden verworfen, wenn ein Satz der Zeile nicht verstanden wurde (kein
+  Teil-Effekt ohne Bedingung). Engine: `_phasen_ausloeser` in `start_turn` (nach den Schlachtfeldern) und am Anfang von
+  `end_turn`. Betroffen: Sprite Queen, Annie (2 Fassungen), Dr. Mundo; Coalesced Energy verliert einen falschen Effekt.
+  5 Tests in `tests/test_parser_phasen_ausloeser.py`. Eine Parser-Runde, alte Übernahmeregel.
+- **Nicht funktioniert:** Karten mit Bedingung im Phasen-Auslöser bleiben unausgeführt (siehe oben, bewusst).
+- **Messwerte:** `99d94dc` → `58c7cf7` (LookaheadBot, 40 Partien): Matchup-r +0,26 / +0,22 → +0,25 / +0,22, MAE 18,6 / 19,8 → 18,6 / 19,8,
+  Feld-r +0,46 / +0,45 → +0,45 / +0,45, Spearman +0,42 / +0,48 → +0,41 / +0,48, Crossval-Skill Simulation +4,7 % / +2,8 % → +4,6 % / +2,7 %,
+  Stärke + Simulation +4,0 % / +2,1 % → +3,9 % / +2,1 %.
+- **Offene Fragen:** keine.
 ## 2026-12-22 · #84 / PR #106 · L12: Bewegung mehrerer Einheiten von verschiedenen Orten
 
 - **Ziel:** Lücke L12 (144.3, 144.3.b): Eine Bewegung mehrerer Einheiten zum selben Ziel darf von verschiedenen

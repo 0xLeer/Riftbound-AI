@@ -150,3 +150,5 @@ von mehreren Orten), L29 (Phasen-Auslöser), L32 (Besitzer/Kontrolleur), je eige
 **Stand 18.12./19.12.:** L11 erledigt (PR #99), neue Messbasis `d624865`. **Nächster Schritt: #84** (restliche Lücken).
 
 **Stand 18.12./19.12.:** L12 erledigt (PR #106), neue Messbasis `99d94dc`. **Nächster Schritt: #84** (restliche Lücken).
+
+**Stand 18.12./19.12.:** L29 erledigt (PR #108), neue Messbasis `58c7cf7`. **Nächster Schritt: #84** (restliche Lücken).
