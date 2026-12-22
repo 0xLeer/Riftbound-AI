@@ -146,7 +146,7 @@ python scripts/rueckwaertstest.py            # Parser-Stand vor einem Set gegen 
 
 ## Messbasis
 
-Einzige Referenz für Vergleiche: **Commit `764d573`** (Kontrollwechsel L32, #84 / PR #111, alte Übernahmeregel erfüllt). Messdatei `results/messung_764d573.json`; Vorgänger `0eccfaf` (Sett-Fixes #101, erste Messung auf dem Stand vor L12, Regel für Regel-Fixes), `58c7cf7`
+Einzige Referenz für Vergleiche: **Commit `764d573`** (Kontrollwechsel L32, #84 / PR #111, alte Übernahmeregel erfüllt). Messdatei `results/messung_764d573.json`; Vorgänger `58c7cf7`
 (#84 L29 / PR #108), `99d94dc`
 (#84 L12 / PR #106), `d624865`
 (#84 L11 / PR #99), `58f041f`
@@ -155,7 +155,9 @@ Einzige Referenz für Vergleiche: **Commit `764d573`** (Kontrollwechsel L32, #84
 (#77 / PR #81), `10a0bd6`
 (#75 / PR #80), `7f23cce`
 (#74 / PR #79), `41b11bc`
-(#70 / PR #76), `7a10aeb` (#65 / PR #68) und `a34a18b` (= Werte von `cf79be0`) in `results/messung_<hash>.json`. LookaheadBot, 40 Partien, 24 Legenden, reproduzierbar mit
+(#70 / PR #76), `7a10aeb` (#65 / PR #68) und `a34a18b` (= Werte von `cf79be0`) in `results/messung_<hash>.json`. Daneben gemessen, aber nie Messbasis: `0eccfaf` (#101, Regel-Fix, `d624865` →
+`0eccfaf` auf dem Stand vor L12); der Stand nach dem Merge von #101 ist ungemessen, der nächste Engine-PR misst zuerst
+seinen Ausgangswert auf `main`. LookaheadBot, 40 Partien, 24 Legenden, reproduzierbar mit
 `python scripts/messung.py`. Wird eine Änderung übernommen, ersetzt ihr Messwert diese Tabelle
 (neuer Hash, Messdatei `results/messung_<hash>.json`). `--schnell` (GreedyBot) ist nur Vorprüfung
 und entscheidet nichts.
@@ -165,7 +167,7 @@ und entscheidet nichts.
 | `matchups.py`: Matchup-r / MAE / Feld-r | +0,25 / 18,6 / +0,45 | +0,22 / 19,8 / +0,45 |
 | `validate.py`: Spearman vs. echte Siegquoten | +0,41 | +0,48 |
 | `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +4,6 % / +0,7 % / +3,9 % | +2,7 % / +0,7 % / +2,1 % |
-| `top_decks.py` (Hauptkennzahl Stufe 1, #87): korrekte Kartenplätze der sieben Top-Decks (Tests bisher fürs Sett-Deck) | 67/308 (21,8 %), Sett 32/44; 93/308 mit Test (51 Tests) | |
+| `top_decks.py` (Hauptkennzahl Stufe 1, #87, Stand `main` mit #101): korrekte Kartenplätze der sieben Top-Decks (Tests bisher fürs Sett-Deck) | 67/308 (21,8 %), Sett 32/44; 93/308 mit Test (51 Tests) | |
 | `gold_set.py` (#50): Gold-Karten korrekt, bekannte Sets / Radiance (zurückgehalten) | 12/40 (30 %) / 4/20 (20 %) | |
 | `parser_coverage.py` (Nebenwert, ehrliche Zählung): Turnierlisten / je Karte | 66,8 % / 45,1 % (alte Zählung bei der Umstellung 90,9 % / 63,5 %) | |
 

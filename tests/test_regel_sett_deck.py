@@ -2,8 +2,9 @@
 
 L38 (478.4 mit dem Beispiel Fiora, Victorious; 708, 710): MIGHTY gilt, solange die Might 5 oder mehr ist. "While I'm
      MIGHTY, I have GANKING" wirkte in den legalen Zügen erst, nachdem irgendwo die Might berechnet worden war
-     (zwischengespeicherter Status), ebenso "Friendly units here have GANKING" an Ausrüstung. DEFLECT war nicht
-     betroffen, weil die Zielwahl die Might vorher berechnet; der Test dazu sichert das nur ab.
+     (zwischengespeicherter Status), ebenso "Friendly units here have GANKING" an Ausrüstung. Der Test zu DEFLECT
+     sichert nur "Kill a unit." ab: Dort berechnet der Might-Filter der Zielwahl die Might vorher. Ohne diesen Filter
+     (Schaden, Stun) liest DEFLECT noch den Zwischenspeicher (Rest von L38, `reports/regel-luecken.md`).
 L39 (822.1.d, Errata Rengar - Trophy Hunter): "I can [Ambush] to a battlefield where there are enemy units, even if
      you don't have units there." AMBUSH galt im Showdown nur an Schlachtfeldern mit eigenen Einheiten.
 L40 (830.1.b, 830.1.b.1): DEPLOY-Ausrüstung darf an jedes Schlachtfeld gespielt werden; der Spieler wählt es. Vorher
@@ -12,6 +13,8 @@ L4  (Valley of Idols): "When a player plays a unit here, they may pay 1 to BUFF 
 """
 from gold.harness import Tisch, dummy, karte, zauber
 from pruefset.tisch import Tisch as PruefTisch
+from riftbound import battlefields
+from riftbound.bots import GreedyBot
 from riftbound.cards import Card
 from riftbound.engine import Move, PlayCard, Rune
 
@@ -84,6 +87,30 @@ def test_l39_rengar_ambush_an_schlachtfeld_nur_mit_gegnern():
     t.hand(0).append(r)
     opts = t.g.showdown_options(0, 0)
     assert any(isinstance(a, PlayCard) and a.card is r and a.dest == 0 for a in opts)
+
+
+def test_l39_rengar_ambush_im_ablauf_des_showdowns():
+    """Ablauf statt nur der Optionen: Spieler 1 zieht an ein leeres, freies Schlachtfeld (Showdown ohne Kampf).
+    Spieler 0 hat dort keine Einheiten und spielt Rengar - Trophy Hunter per AMBUSH dorthin (822.1.d)."""
+    t = _tisch()
+    r = karte("Rengar - Trophy Hunter")
+    t.hand(0).append(r)
+
+    class _Rengar(GreedyBot):
+        def showdown(self, game, p, i, options):
+            for a in options:
+                if isinstance(a, PlayCard) and a.card is r and a.dest == i:
+                    return a
+            return None
+
+    class _Passt(GreedyBot):
+        def showdown(self, game, p, i, options):
+            return None
+
+    t.g.bots = [_Rengar(), _Passt()]
+    t.bewege(1, [t.einheit(1, 2)], 0)
+    assert r not in t.hand(0), "Rengar im Showdown nicht an das Schlachtfeld mit Gegnern gespielt"
+    assert t.ort(_einzige(t, 0, "Rengar - Trophy Hunter")) == 0
 
 
 def test_l39_normales_ambush_braucht_eigene_einheiten():
@@ -201,3 +228,26 @@ def test_l4_valley_of_idols_nur_hier():
     bereit = t.bereite_runen(0)
     t.spiele(0, dummy(2, "Neu", energie=1))               # in die Basis
     assert _einzige(t, 0, "Neu").buff == 0 and t.bereite_runen(0) == bereit - 1
+
+
+def test_l4_valley_of_idols_zahlt_nicht_fuer_eine_gebuffte_einheit():
+    """427.1.b.1: Eine Einheit mit Buff bekommt keinen zweiten; für sie zahlt der Spieler nichts."""
+    t = _tisch("Valley of Idols")
+    u = t.einheit(0, 2, ort=0)
+    u.buff = 1
+    bereit = t.bereite_runen(0)
+    battlefields.on_unit_played(t.g, 0, u, 0)
+    assert u.buff == 1 and t.bereite_runen(0) == bereit, "für eine schon gebuffte Einheit bezahlt"
+
+
+def test_l4_valley_of_idols_zahlt_nicht_fuer_eine_einheit_die_weg_ist():
+    """Ist die gespielte Einheit beim Auflösen nicht mehr im Spiel (hier zurück auf der Hand), gibt es nichts zu buffen;
+    der Spieler zahlt nichts."""
+    t = _tisch("Valley of Idols")
+    t.einheit(0, 2, ort=0)
+    t.kontrolle(0, 0)
+    bereit = t.bereite_runen(0)
+    k = dummy(2, "Zurueck", energie=1, text="When you play me, return me to my owner's hand.")
+    t.spiele(0, k, ziel=0)
+    assert k in t.hand(0), "Testaufbau: die Einheit ist nicht zurück auf der Hand"
+    assert t.bereite_runen(0) == bereit - 1, "für eine Einheit bezahlt, die nicht mehr im Spiel ist"

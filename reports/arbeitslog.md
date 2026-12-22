@@ -86,7 +86,14 @@ Vorlage:
   Übernahmeregel wäre ebenfalls erfüllt. Die Simulation hat weiter keine Vorhersagekraft für Matchups.
 - **Nach dem Merge mit `main` (22.12.):** L12, L29 und L32 (PR #106, #108, #111) ohne Konflikt im Code; Tests,
   Prüfset (67/308), Gold-Set (12/40, 4/20) und Abdeckung (66,8 % / 45,1 %) wie vorher. Die Messung oben ist die erste
-  und zählt (Stand vor L12); der zusammengeführte Stand ist nicht gemessen, die Messbasis bleibt `764d573`.
+  und zählt (Stand vor L12); der zusammengeführte Stand ist nicht gemessen, die Messbasis bleibt `764d573`. Die Messung
+  auf `5a8c4c3` wurde abgebrochen, bevor sie Werte lieferte (Code danach geändert, siehe oben), also kein Nachmessen.
+- **Review auf dem zusammengeführten Stand:** kein Fehler im Code von #101. Ergänzt: 3 Tests (L39 im Ablauf eines
+  Showdowns statt nur der Optionen, Valley of Idols zahlt nicht für gebuffte und nicht für verschwundene Einheiten),
+  jetzt 17 Tests, 11 davon rot auf dem alten Code (einer davon, weil die Valley-Funktion dort fehlt). In die Lückenliste:
+  Rest von L38 (DEFLECT in `_waehlbar` ohne Might-Filter, GANKING im L12-Mischzug über `u.kw`), Valley beim
+  Neu-Ausspielen (`_fx_blink`), L42 als klare Abweichung (466.1, 466.2.c.3). Die DEFLECT-Korrektur kommt mit #112, damit
+  der gemessene Code von #101 (`0eccfaf`) unverändert bleibt.
 - **Offene Fragen:** keine. Kemal hat am 22.12. entschieden, dass für diese Sett-Deck-Fixes einmalig die Übernahmeregel
   für Regel-Fixes gilt (Messung ohne Veto); für weitere Bausteine, Legenden und Schlachtfelder fragt Claude vorher.
 
