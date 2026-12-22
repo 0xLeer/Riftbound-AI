@@ -1,0 +1,36 @@
+{
+ "commit": "58f041f475d329226f7a7ca4be26a87516f1a5b5",
+ "datum": "2026-12-18",
+ "bot": "lookahead",
+ "partien_matchups": 40,
+ "partien_validate": 40,
+ "legenden": 24,
+ "seeds": {
+  "1": {
+   "matchup_r": 0.26,
+   "mae": 18.4,
+   "feld_r": 0.46,
+   "spearman": 0.45
+  },
+  "2": {
+   "matchup_r": 0.21,
+   "mae": 19.7,
+   "feld_r": 0.45,
+   "spearman": 0.49
+  }
+ },
+ "crossval": {
+  "1": {
+   "50 %": 0.0,
+   "Stärke": 0.007,
+   "Simulation": 0.053,
+   "Stärke + Simulation": 0.045
+  },
+  "2": {
+   "50 %": 0.0,
+   "Stärke": 0.007,
+   "Simulation": 0.024,
+   "Stärke + Simulation": 0.018
+  }
+ }
+}

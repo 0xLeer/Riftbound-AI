@@ -132,8 +132,10 @@ python scripts/rueckwaertstest.py            # Parser-Stand vor einem Set gegen 
 
 ## Messbasis
 
-Einzige Referenz für Vergleiche: **Commit `cb68c46`** (Regel-Fix-Paket L1 Teil und kleine Lücken,
-#77 / PR #81, nach der Übernahmeregel für Regel-Fixes). Messdatei `results/messung_cb68c46.json`; Vorgänger `10a0bd6`
+Einzige Referenz für Vergleiche: **Commit `d624865`** (Abwerfen wählt der Abwerfende L11, #84 / PR #99, alte Übernahmeregel erfüllt). Messdatei `results/messung_d624865.json`; Vorgänger `58f041f`
+(#84 L8 / PR #85), `ab45687`
+(#82 / PR #83), `cb68c46`
+(#77 / PR #81), `10a0bd6`
 (#75 / PR #80), `7f23cce`
 (#74 / PR #79), `41b11bc`
 (#70 / PR #76), `7a10aeb` (#65 / PR #68) und `a34a18b` (= Werte von `cf79be0`) in `results/messung_<hash>.json`. LookaheadBot, 40 Partien, 24 Legenden, reproduzierbar mit
@@ -141,11 +143,11 @@ Einzige Referenz für Vergleiche: **Commit `cb68c46`** (Regel-Fix-Paket L1 Teil 
 (neuer Hash, Messdatei `results/messung_<hash>.json`). `--schnell` (GreedyBot) ist nur Vorprüfung
 und entscheidet nichts.
 
-| Messung (LookaheadBot, 40 Partien, Commit `cb68c46`) | Seed 1 | Seed 2 |
+| Messung (LookaheadBot, 40 Partien, Commit `d624865`) | Seed 1 | Seed 2 |
 |---|---|---|
-| `matchups.py`: Matchup-r / MAE / Feld-r | +0,25 / 19,0 / +0,44 | +0,24 / 19,2 / +0,45 |
-| `validate.py`: Spearman vs. echte Siegquoten | +0,44 | +0,48 |
-| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +4,8 % / +0,7 % / +4,1 % | +4,3 % / +0,7 % / +3,6 % |
+| `matchups.py`: Matchup-r / MAE / Feld-r | +0,26 / 18,3 / +0,46 | +0,21 / 19,8 / +0,45 |
+| `validate.py`: Spearman vs. echte Siegquoten | +0,43 | +0,48 |
+| `crossval.py`: Skill Simulation / Stärke / Stärke + Simulation | +5,4 % / +0,7 % / +4,6 % | +2,3 % / +0,7 % / +1,7 % |
 | `gold_set.py` (Hauptkennzahl Stufe 2, #50): Gold-Karten korrekt, bekannte Sets / Radiance (zurückgehalten) | 12/40 (30 %) / 4/20 (20 %) | |
 | `parser_coverage.py` (Nebenwert, ehrliche Zählung): Turnierlisten / je Karte | 66,3 % / 44,5 % (alte Zählung 90,9 % / 63,5 %) | |
 

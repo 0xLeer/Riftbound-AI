@@ -1468,8 +1468,8 @@ class Game:
     def _fx_opp_discard(self, p, prm, bf, me):
         ps = self.players[1 - p]
         for _ in range(prm["n"]):
-            if ps.hand:
-                c = self.rng.choice(ps.hand)
+            if ps.hand:   # 423.1.a: der Abwerfende wählt selbst (L11): seine günstigste Karte, wie bei _fx_discard
+                c = min(ps.hand, key=lambda c: c.energy + c.power)
                 ps.hand.remove(c)
                 ps.trash.append(c)
 
@@ -2320,16 +2320,51 @@ class Game:
         Ohne Rolle (Effekte außerhalb des Kampfs) zählt die normale Might."""
         def zaeh(u: Unit) -> int:
             return self.might(u) if attacking is None else self.combat_might(u, attacking)
-        order = sorted(targets, key=lambda u: (u.has("damage_last"), not u.kw("TANK"), u.has("backline"),
-                                               zaeh(u) - u.damage))
-        for u in order:
+        def toedlich(u: Unit) -> int:
+            return 1 if getattr(self, "decree", False) or self._deathtouch(1 - u.owner) \
+                else max(1, zaeh(u) - u.damage + u.prevent)
+
+        # Reihenfolge der Gruppen ist Regel (TANK zuerst 815, Backline/"last" zuletzt); innerhalb einer Gruppe
+        # wählt der Spieler (467.2.c, L8): die Einheiten, deren Tod zusammen am meisten Wert hat.
+        def gruppe(u: Unit):
+            return (u.has("damage_last"), not u.kw("TANK"), u.has("backline"))
+        for g in sorted({gruppe(u) for u in targets}):
             if total <= 0:
                 break
-            lethal = 1 if getattr(self, "decree", False) or self._deathtouch(1 - u.owner) \
-                else max(1, zaeh(u) - u.damage + u.prevent)
-            dealt = min(total, lethal)
-            u.damage += dealt
-            total -= dealt
+            us = [u for u in targets if gruppe(u) == g]
+            wahl = self._beste_tode(us, total, toedlich)
+            for u in wahl:
+                n = toedlich(u)
+                u.damage += n
+                total -= n
+            rest = [u for u in us if u not in wahl]
+            if rest:                                  # 467.2.c.3: Rest an eine Einheit dieser Gruppe, dann fertig
+                if total > 0:
+                    max(rest, key=lambda u: u.value).damage += total
+                total = 0
+
+    @staticmethod
+    def _beste_tode(us: list, total: int, toedlich) -> list:
+        """Teilmenge mit tödlichem Schaden <= total und größtem Gesamtwert (Gleichstand: mehr Einheiten,
+        dann weniger verbrauchter Schaden). Bei sehr vielen Einheiten wie bisher die kleinsten zuerst."""
+        kosten = [toedlich(u) for u in us]
+        if len(us) > 8:
+            wahl, rest = [], total
+            for u, k in sorted(zip(us, kosten), key=lambda x: x[1]):
+                if k <= rest:
+                    wahl.append(u)
+                    rest -= k
+            return wahl
+        best, best_key = [], (0.0, 0, 0)
+        for maske in range(1, 1 << len(us)):
+            summe = sum(kosten[i] for i in range(len(us)) if maske >> i & 1)
+            if summe > total:
+                continue
+            teil = [us[i] for i in range(len(us)) if maske >> i & 1]
+            key = (sum(u.value for u in teil), len(teil), -summe)
+            if key > best_key:
+                best, best_key = teil, key
+        return best
 
     def combat_power(self, u: Unit, attacking: bool) -> int:
         """Ausgeteilter Kampfschaden: gestunnte Einheiten teilen keinen aus (424.1.b)."""
