@@ -61,7 +61,7 @@ Vorlage:
   Stärke + Simulation +4,6 % / +1,7 % → +4,0 % / +2,1 %.
 - **Offene Fragen:** keine.
 
-## 2026-12-19 · #101 / PR folgt · Regel-Fixes aus dem Sett-Deck: MIGHTY, AMBUSH, DEPLOY, Valley of Idols
+## 2026-12-19 · #101 / PR #115 · Regel-Fixes aus dem Sett-Deck: MIGHTY, AMBUSH, DEPLOY, Valley of Idols
 
 - **Ziel:** die Engine-Fehler beheben, an denen Karten des Sett-Decks im Prüfset (#87) scheiterten, ohne Bausteine
   aus #91 vorwegzunehmen.

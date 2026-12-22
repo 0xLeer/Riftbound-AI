@@ -69,7 +69,7 @@ Bericht: `results/top_decks_<commit>.md`.
 | Aufgabe | Status | Issue |
 |---|---|---|
 | Prüfset: Gerüst, Kennzahl und erstes Deck (Sett), Ausgangswert 54/308 | erledigt (PR #100) | #87 |
-| Regel-Fixes aus dem Sett-Deck: L38 MIGHTY, L39 AMBUSH, L40 DEPLOY, Valley of Idols (67/308) | erledigt (PR folgt) | #101 |
+| Regel-Fixes aus dem Sett-Deck: L38 MIGHTY, L39 AMBUSH, L40 DEPLOY, Valley of Idols (67/308) | erledigt (PR #115) | #101 |
 | Regel-Lücken L41, L42 prüfen (AMBUSH-Ort im Showdown, Kampf nach Showdown ohne Kampf) | offen | #102 |
 | Prüfset: Tests für Draven, Fiora, Rek'Sai, Vex, Irelia, Rengar | offen | #88 |
 | Legenden der Top-Decks regelgetreu (7 Legenden) | offen | #89 |
